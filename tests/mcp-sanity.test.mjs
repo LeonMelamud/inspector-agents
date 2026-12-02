@@ -337,16 +337,19 @@ describe('MCP WebMCP Sanity Tests', () => {
   // ────────────────────── submit_feedback ────────────────────────────────
 
   describe('submit_feedback', () => {
-    it('submits feedback and returns success with ID', async () => {
+    // Runs in test mode so test runs never record feedback in production
+    it('submits feedback in test mode and returns success with a test ID', async () => {
       const { parsed } = await toolCall('submit_feedback', {
         type: 'feedback',
         message: 'Automated sanity test — please ignore.',
         source: 'mcp-sanity-test',
+        test: true,
       });
 
       assert.ok(parsed.success, 'Should return success: true');
-      assert.ok(parsed.id, 'Should return a feedback ID');
-      assert.ok(parsed.id.startsWith('fb_'), 'ID should start with fb_');
+      assert.equal(parsed.test, true, 'Should echo test: true (nothing recorded)');
+      assert.ok(parsed.id?.startsWith('fb_test_'), 'Test-mode ID should start with fb_test_');
+      assert.equal(parsed.replayed, false);
     });
   });
 
@@ -476,7 +479,8 @@ describe('MCP WebMCP Sanity Tests', () => {
       assert.ok(server.url.endsWith('/api/mcp/'), `URL should end with /api/mcp/, got ${server.url}`);
       assert.ok(server.requiredHeaders, 'Should declare requiredHeaders');
       assert.ok(server.requiredHeaders.Accept, 'Should declare required Accept header');
-      assert.ok(server.tools.length === 5, 'Should list 5 tools');
+      // The tool list is at the top level; mcpServers entries carry connection details
+      assert.equal(data.tools.length, 5, 'Should list 5 tools');
     });
 
     it('llms.txt is accessible and mentions MCP', async () => {

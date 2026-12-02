@@ -18,9 +18,11 @@ function jsonNotFound(path: string) {
         'POST /api/v1/feedback/': 'Submit feedback, corrections, or incident reports (Idempotency-Key supported)',
         'POST /api/agent-feedback/': 'Unversioned alias of POST /api/v1/feedback/',
         'POST /api/mcp/': 'MCP JSON-RPC endpoint (trailing slash required)',
+        'POST /api/mcp/docs/': 'Documentation MCP server: search_docs, get_doc (read-only)',
         'GET /?mode=agent': 'Machine-readable agent view of the site',
       },
       documentation: 'https://inspectagents.com/api/openapi.json',
+      testMode: 'Send X-Test-Mode: true (or ?test=1) to a POST endpoint to validate a request without recording anything',
       discovery: {
         mcp: 'https://inspectagents.com/.well-known/mcp.json',
         openapi: 'https://inspectagents.com/api/openapi.json',

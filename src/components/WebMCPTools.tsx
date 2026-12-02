@@ -109,9 +109,9 @@ function registerTools(mcp: WebMCPInstance, checklistCount: number): void {
     async (args) => callTool('get_failure', args)
   );
 
-  // 3. assess_risk
+  // 3. get_risk_assessment (calls the MCP tool assess_risk)
   mcp.registerTool(
-    'assess_risk',
+    'get_risk_assessment',
     'Run the AI risk assessment quiz. Returns risk level with recommendations.',
     {
       type: 'object',

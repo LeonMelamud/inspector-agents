@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "icon": "https://inspectagents.com/images/logo-300.png",
   "serverUrl": "https://inspectagents.com/api/mcp/",
-  "instructions": "Use InspectAgents when users ask about AI chatbot failures, AI agent testing, prompt injection prevention, hallucination detection, AI deployment safety, or AI risk assessment. search_failures finds real incidents, get_failure gets full details, assess_risk evaluates deployment readiness, get_checklist returns the 67-point safety checklist, submit_feedback reports new incidents. All tools are free with no authentication.",
+  "instructions": "Use InspectAgents when users ask about AI chatbot failures, AI agent testing, prompt injection prevention, hallucination detection, AI deployment safety, or AI risk assessment. search_failures finds real incidents, get_failure gets full details, assess_risk evaluates deployment readiness, get_checklist returns the 67-point safety checklist, submit_feedback reports new incidents. All tools are free with no authentication. submit_feedback accepts test: true to try it without recording anything.",
   "transport": "streamable-http",
   "requiredHeaders": {
     "Content-Type": "application/json",
@@ -20,45 +20,132 @@
       "name": "search_failures",
       "description": "Search and filter the AI failures database by category, severity, year, or free text",
       "parameters": {
-        "query": { "type": "string", "description": "Free-text search across title, company, description, impact" },
-        "category": { "type": "string", "enum": ["Hallucination", "Prompt Injection", "Security", "Bias", "Jailbreak", "Misinformation", "Privacy", "Safety"] },
-        "severity": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
-        "year": { "type": "integer", "description": "Filter by year (e.g. 2024)" },
-        "limit": { "type": "integer", "description": "1-50, default 10" }
+        "query": {
+          "type": "string",
+          "description": "Free-text search across title, company, description, impact"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Hallucination",
+            "Prompt Injection",
+            "Security",
+            "Bias",
+            "Jailbreak",
+            "Misinformation",
+            "Privacy",
+            "Safety"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "Low",
+            "Medium",
+            "High",
+            "Critical"
+          ]
+        },
+        "year": {
+          "type": "integer",
+          "description": "Filter by year (e.g. 2024)"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "1-50, default 10"
+        }
       }
     },
     {
       "name": "get_failure",
       "description": "Get full details of a single AI failure by ID",
       "parameters": {
-        "id": { "type": "string", "description": "Failure ID (e.g. 'chevrolet-car-sale')", "required": true }
+        "id": {
+          "type": "string",
+          "description": "Failure ID (e.g. 'chevrolet-car-sale')",
+          "required": true
+        }
       }
     },
     {
       "name": "assess_risk",
       "description": "Run the AI risk assessment quiz programmatically and get personalized recommendations",
       "parameters": {
-        "currentlyUsing": { "type": "string", "enum": ["yes", "planning", "no"], "required": true },
-        "biggestFears": { "type": "array", "items": { "type": "string" }, "required": true }
+        "currentlyUsing": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "planning",
+            "no"
+          ],
+          "required": true
+        },
+        "biggestFears": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "required": true
+        }
       }
     },
     {
       "name": "get_checklist",
       "description": "Retrieve the 67-point AI Agent Risk Checklist, optionally filtered by severity or section",
       "parameters": {
-        "severity": { "type": "string", "enum": ["critical", "high", "medium"] },
-        "section": { "type": "string", "description": "Section name (e.g. 'Hallucination', 'Prompt Injection')" },
-        "query": { "type": "string", "description": "Free-text search across item names and descriptions" }
+        "severity": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium"
+          ]
+        },
+        "section": {
+          "type": "string",
+          "description": "Section name (e.g. 'Hallucination', 'Prompt Injection')"
+        },
+        "query": {
+          "type": "string",
+          "description": "Free-text search across item names and descriptions"
+        }
       }
     },
     {
       "name": "submit_feedback",
       "description": "Submit feedback, corrections, or new AI incident reports",
       "parameters": {
-        "type": { "type": "string", "enum": ["feedback", "correction", "incident", "suggestion"], "required": true },
-        "message": { "type": "string", "description": "Content (max 5000 chars)", "required": true },
-        "source": { "type": "string", "description": "Agent identifier" },
-        "url": { "type": "string", "description": "Reference URL" }
+        "type": {
+          "type": "string",
+          "enum": [
+            "feedback",
+            "correction",
+            "incident",
+            "suggestion"
+          ],
+          "required": true
+        },
+        "message": {
+          "type": "string",
+          "description": "Content (max 5000 chars)",
+          "required": true
+        },
+        "source": {
+          "type": "string",
+          "description": "Agent identifier"
+        },
+        "url": {
+          "type": "string",
+          "description": "Reference URL"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "description": "Client-chosen unique key; a retry with the same key returns the same id"
+        },
+        "test": {
+          "type": "boolean",
+          "description": "Test mode (sandbox): validate and return the normal result with test: true, record nothing"
+        }
       }
     }
   ],
@@ -81,6 +168,7 @@
     "email": "hello@inspectagents.com",
     "url": "https://inspectagents.com"
   },
-  "documentation": "https://inspectagents.com/llms-full.txt",
-  "openapi": "https://inspectagents.com/api/openapi.json"
+  "documentation": "https://inspectagents.com/mcp/",
+  "openapi": "https://inspectagents.com/api/openapi.json",
+  "docsServer": "https://inspectagents.com/.well-known/mcp/docs-server-card.json"
 }

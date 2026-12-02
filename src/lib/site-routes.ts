@@ -24,6 +24,7 @@ export const SITEMAP_ROUTES = [
   '/about',
   '/contact',
   '/docs',
+  '/mcp',
   '/pricing',
   '/demo',
   '/how-it-works',

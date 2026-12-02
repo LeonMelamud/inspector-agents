@@ -58,7 +58,8 @@ export default function ModelContextTools() {
 
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    const toolNames = ['search_failures', 'get_failure', 'assess_risk', 'get_checklist', 'submit_feedback'];
+    // WebMCP names lead with a verb; get_risk_assessment calls the MCP tool assess_risk
+    const toolNames = ['search_failures', 'get_failure', 'get_risk_assessment', 'get_checklist', 'submit_feedback'];
 
     try {
       modelContext.registerTool({
@@ -99,7 +100,7 @@ export default function ModelContextTools() {
       }, options);
 
       modelContext.registerTool({
-        name: 'assess_risk',
+        name: 'get_risk_assessment',
         description:
           'Score the risk of an AI agent deployment from its stage and the failure types the team worries about. Returns a low, medium or high risk level with recommendations.',
         inputSchema: {
@@ -154,6 +155,7 @@ export default function ModelContextTools() {
             message: { type: 'string', maxLength: 5000, description: 'The feedback or incident details' },
             url: { type: 'string', description: 'Reference URL, if any' },
             idempotencyKey: { type: 'string', description: 'Unique key so a retry does not create a duplicate' },
+            test: { type: 'boolean', description: 'Test mode: validate the submission without recording it' },
           },
           required: ['type', 'message'],
         },

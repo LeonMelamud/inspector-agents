@@ -17,6 +17,16 @@
           "href": "https://inspectagents.com/.well-known/mcp/server-card.json",
           "type": "application/json",
           "title": "InspectAgents MCP Server Card"
+        },
+        {
+          "href": "https://inspectagents.com/.well-known/mcp/docs-server-card.json",
+          "type": "application/json",
+          "title": "InspectAgents Docs MCP Server Card"
+        },
+        {
+          "href": "https://inspectagents.com/docs/",
+          "type": "text/html",
+          "title": "InspectAgents API documentation"
         }
       ]
     }

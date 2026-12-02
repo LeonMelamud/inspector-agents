@@ -6,6 +6,9 @@
  *   Markdown twin (/<page>.md) does not answer 404
  * - every agent-skills index digest matches the served file's bytes
  * - ard.json and ai-catalog.json list the same entries
+ * - both MCP servers (product and docs) are in the discovery files, and their
+ *   tool lists match the code
+ * - the OpenAPI spec documents test mode on the feedback paths
  */
 
 import { describe, it } from 'node:test';
@@ -72,5 +75,58 @@ describe('ARD catalog', () => {
       assert.match(e.identifier, /^urn:air:inspectagents\.com:/);
       assert.ok(e.displayName && e.type && e.url, `${e.identifier} needs displayName, type and url`);
     }
+  });
+});
+
+function toolNamesFrom(file, constName) {
+  const src = readFileSync(join(ROOT, file), 'utf8');
+  const block = new RegExp(`${constName} = \\[([\\s\\S]*?)\\]`).exec(src)?.[1] ?? '';
+  return [...block.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+}
+
+describe('MCP discovery', () => {
+  const mcp = JSON.parse(readFileSync(join(ROOT, 'public/.well-known/mcp.json'), 'utf8'));
+  const productTools = toolNamesFrom('src/lib/mcp/tools.ts', 'TOOL_NAMES');
+  const docsTools = toolNamesFrom('src/lib/mcp/docs-server.ts', 'DOCS_TOOL_NAMES');
+
+  it('mcp.json lists the product and docs servers with their tools', () => {
+    assert.equal(productTools.length, 5);
+    assert.deepEqual(mcp.tools.map((t) => t.name), productTools);
+    assert.equal(mcp.mcpServers.inspectagents.url, 'https://inspectagents.com/api/mcp/');
+    const docs = mcp.mcpServers['inspectagents-docs'];
+    assert.equal(docs.url, 'https://inspectagents.com/api/mcp/docs/');
+    assert.deepEqual(docs.tools, docsTools);
+  });
+
+  it('the docs server card exists and matches the code', () => {
+    const card = JSON.parse(readFileSync(join(ROOT, 'public/.well-known/mcp/docs-server-card.json'), 'utf8'));
+    assert.equal(card.serverUrl, 'https://inspectagents.com/api/mcp/docs/');
+    assert.deepEqual(card.tools.map((t) => t.name), docsTools);
+    assert.ok(docsTools.length <= 3, 'a docs MCP server should stay focused (3 tools or fewer)');
+  });
+
+  it('ard.json lists a product and a docs MCP server whose cards exist', () => {
+    const ard = JSON.parse(readFileSync(join(ROOT, 'public/.well-known/ard.json'), 'utf8'));
+    const servers = ard.entries.filter((e) => e.type === 'application/mcp-server-card+json');
+    assert.deepEqual(servers.map((e) => e.tags.includes('docs') ? 'docs' : 'product').sort(), ['docs', 'product']);
+    for (const e of servers) {
+      const path = new URL(e.url).pathname;
+      assert.ok(statSync(join(ROOT, 'public', path)).isFile(), `${path} must exist`);
+    }
+    assert.deepEqual(servers.find((e) => e.tags.includes('docs')).capabilities, docsTools);
+    assert.deepEqual(servers.find((e) => !e.tags.includes('docs')).capabilities, productTools);
+  });
+});
+
+describe('OpenAPI test mode', () => {
+  it('feedback paths take X-Test-Mode and ?test, and the response has test', () => {
+    const spec = JSON.parse(readFileSync(join(ROOT, 'public/api/openapi.json'), 'utf8'));
+    for (const path of ['/api/v1/feedback/', '/api/agent-feedback/']) {
+      const names = spec.paths[path].post.parameters.map((p) => `${p.in}:${p.name}`);
+      assert.ok(names.includes('header:X-Test-Mode'), `${path} needs the X-Test-Mode header`);
+      assert.ok(names.includes('query:test'), `${path} needs the test query parameter`);
+    }
+    assert.equal(spec.components.schemas.FeedbackResponse.properties.test.type, 'boolean');
+    assert.ok(spec.paths['/api/mcp/docs/'], 'the docs MCP endpoint is documented');
   });
 });

@@ -3,6 +3,7 @@ import { sanitizeEmail, sanitizeName, sanitizeInput } from '@/lib/sanitize';
 import { rateLimiters, getClientIp } from '@/lib/ratelimit';
 import { logger } from '@/lib/logger';
 import { sendContactConfirmation, generateRefNumber, isConfigured } from '@/lib/resend';
+import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
 
 /**
  * POST /api/contact
@@ -12,6 +13,8 @@ import { sendContactConfirmation, generateRefNumber, isConfigured } from '@/lib/
  * - Rate limiting (2 requests per minute per IP)
  * - Input sanitization
  * - Length limits on all fields
+ * - Test mode (X-Test-Mode: true or ?test=1): validates the input and returns
+ *   { success, message, test: true } without logging the message or sending email
  */
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -63,6 +66,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Message must be at least 10 characters.' },
         { status: 400 },
+      );
+    }
+
+    // Test mode: input is valid; log nothing, send no email
+    if (isTestModeRequest(request)) {
+      return NextResponse.json(
+        {
+          success: true,
+          message: 'Test mode: the message is valid. Nothing was recorded and no email was sent.',
+          test: true,
+        },
+        { headers: TEST_MODE_RESPONSE_HEADERS },
       );
     }
 

@@ -14,6 +14,12 @@ export default function DocsPage() {
         <p className="text-xl text-gray-400 mb-12">
           Everything you need to integrate InspectAgents into your AI testing workflow. All endpoints are free with no authentication required.
         </p>
+        <p className="text-gray-400 -mt-8 mb-12">
+          On this page: <a href="#rest-api" className="text-green-400 hover:underline">REST API</a> ·{' '}
+          <a href="#test-mode" className="text-green-400 hover:underline">Test mode (sandbox)</a> ·{' '}
+          <a href="#mcp-server" className="text-green-400 hover:underline">MCP server</a>. Full MCP guide:{' '}
+          <a href="/mcp/" className="text-green-400 hover:underline">InspectAgents MCP Server</a>.
+        </p>
 
         {/* Quick Start */}
         <section className="mb-16">
@@ -33,7 +39,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
         </section>
 
         {/* REST API */}
-        <section className="mb-16">
+        <section className="mb-16" id="rest-api">
           <h2 className="text-2xl font-bold mb-4 text-green-400">InspectAgents REST API (v1)</h2>
           <p className="text-gray-300 mb-4">
             The REST API is versioned in the URL path (<code>/api/v1/</code>) and every v1 response carries an{' '}
@@ -121,11 +127,51 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
           </div>
         </section>
 
+        {/* Test mode */}
+        <section className="mb-16" id="test-mode">
+          <h2 className="text-2xl font-bold mb-4 text-green-400">Test mode (sandbox)</h2>
+          <p className="text-gray-300 mb-4">
+            Try the write endpoints without touching real data. There is no separate sandbox host: test mode runs on the
+            production server, validates the request exactly as usual and returns the normal response with{' '}
+            <code>&quot;test&quot;: true</code>, but records nothing, stores no idempotency key and sends no email. Rate limits
+            still apply. The read endpoints never change data, so they need no test mode.
+          </p>
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
+            <table className="w-full text-sm">
+              <thead><tr className="text-left text-gray-500"><th className="pb-2">Endpoint</th><th className="pb-2">How to turn on test mode</th></tr></thead>
+              <tbody className="text-gray-300">
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/feedback/ and /api/agent-feedback/</td><td><code>X-Test-Mode: true</code> header or <code>?test=1</code>; the id starts with <code>fb_test_</code></td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/subscribe/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: no contact is created and no welcome email is sent</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/contact/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: the message is not logged and no email is sent</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">MCP tool <code>submit_feedback</code></td><td><code>&quot;test&quot;: true</code> argument</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="bg-gray-800 rounded-sm p-3 overflow-x-auto">
+            <pre className="text-sm text-gray-300">
+{`curl -X POST https://inspectagents.com/api/v1/feedback/ \
+  -H "Content-Type: application/json" \
+  -H "X-Test-Mode: true" \
+  -d '{"type":"feedback","message":"Trying the API"}'
+
+{
+  "success": true,
+  "id": "fb_test_1764633600000_9f2c4a1b",
+  "message": "Test mode: the submission is valid. Nothing was recorded and nobody was notified.",
+  "note": "Send the same request without test mode to submit it for real.",
+  "test": true
+}`}
+            </pre>
+          </div>
+        </section>
+
         {/* MCP Server */}
-        <section className="mb-16">
+        <section className="mb-16" id="mcp-server">
           <h2 className="text-2xl font-bold mb-4 text-green-400">InspectAgents MCP Server (Model Context Protocol)</h2>
           <p className="text-gray-300 mb-4">
-            InspectAgents exposes a Streamable HTTP MCP server for direct AI agent integration.
+            InspectAgents exposes a Streamable HTTP MCP server for direct AI agent integration. Client setup, every tool&apos;s
+            arguments and the docs server are on the{' '}
+            <a href="/mcp/" className="text-green-400 hover:underline">InspectAgents MCP Server page</a>.
           </p>
           
           <div className="bg-gray-900 rounded-lg p-6 mb-6">
@@ -145,7 +191,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
                 <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">get_failure</code></td><td>Get full details of a single failure by ID</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">assess_risk</code></td><td>Run the AI risk assessment quiz</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">get_checklist</code></td><td>Retrieve the {CHECKLIST_ITEM_COUNT}-point testing checklist</td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">submit_feedback</code></td><td>Submit feedback or new incidents</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">submit_feedback</code></td><td>Submit feedback or new incidents (<code>test: true</code> for test mode)</td></tr>
               </tbody>
             </table>
           </div>
@@ -178,6 +224,16 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-bold mb-2">Documentation MCP server</h3>
+            <code className="text-green-400">POST https://inspectagents.com/api/mcp/docs/</code>
+            <p className="text-gray-400 mt-2">
+              A separate, read-only MCP server over these docs, llms.txt, the checklist, glossary and guides. Tools:{' '}
+              <code>search_docs</code> (query, limit) and <code>get_doc</code> (path, offset, maxChars). Same headers, errors and
+              rate limit as the product server.
+            </p>
           </div>
 
           <div className="bg-gray-900 rounded-lg p-6">
@@ -236,6 +292,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/api/openapi.json" className="text-green-400 hover:underline">/api/openapi.json</a></td><td>OpenAPI 3.1 specification</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/.well-known/mcp.json" className="text-green-400 hover:underline">/.well-known/mcp.json</a></td><td>MCP server discovery</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/.well-known/mcp/server-card.json" className="text-green-400 hover:underline">/.well-known/mcp/server-card.json</a></td><td>MCP server card</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2"><a href="/.well-known/mcp/docs-server-card.json" className="text-green-400 hover:underline">/.well-known/mcp/docs-server-card.json</a></td><td>Docs MCP server card</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/.well-known/agent-card.json" className="text-green-400 hover:underline">/.well-known/agent-card.json</a></td><td>A2A Agent Card</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/.well-known/ai-plugin.json" className="text-green-400 hover:underline">/.well-known/ai-plugin.json</a></td><td>ChatGPT Plugin manifest</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/.well-known/agent-skills/index.json" className="text-green-400 hover:underline">/.well-known/agent-skills/index.json</a></td><td>Agent Skills index (v0.2.0)</td></tr>
@@ -255,6 +312,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
               <thead><tr className="text-left text-gray-500"><th className="pb-2">Endpoint</th><th className="pb-2">Limit</th><th className="pb-2">Window</th></tr></thead>
               <tbody className="text-gray-300">
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/mcp/</td><td>30 requests</td><td>per minute per IP</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/mcp/docs/</td><td>30 requests</td><td>per minute per IP (separate budget)</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">GET /api/v1/* and /api/agent-view/</td><td>60 requests</td><td>per minute per IP (one shared budget)</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/feedback/ and /api/agent-feedback/</td><td>10 requests</td><td>per minute per IP</td></tr>
               </tbody>
@@ -271,6 +329,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
         <footer className="text-gray-500 text-sm border-t border-gray-800 pt-8">
           <p>Questions? Email <a href="mailto:hello@inspectagents.com" className="text-green-400 hover:underline">hello@inspectagents.com</a></p>
           <p className="mt-2">OpenAPI spec: <a href="/api/openapi.json" className="text-green-400 hover:underline">inspectagents.com/api/openapi.json</a></p>
+          <p className="mt-2">Source code: <a href="https://github.com/LeonMelamud/inspector-agents" className="text-green-400 hover:underline" rel="noopener noreferrer">github.com/LeonMelamud/inspector-agents</a></p>
         </footer>
       </div>
     </div>

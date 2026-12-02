@@ -24,8 +24,11 @@ InspectAgents maintains a growing public database of **documented AI chatbot fai
 
 ## For AI Agents
 
-- **MCP Server:** `POST https://inspectagents.com/api/mcp/` (trailing slash required)
-- **REST API:** `POST https://inspectagents.com/api/agent-feedback`
+- **MCP Server:** `POST https://inspectagents.com/api/mcp/` (trailing slash required); guide: https://inspectagents.com/mcp/
+- **Docs MCP Server:** `POST https://inspectagents.com/api/mcp/docs/` (`search_docs`, `get_doc`)
+- **InspectAgents API docs:** https://inspectagents.com/docs/ (REST API v1, test mode)
+- **REST API:** `POST https://inspectagents.com/api/v1/feedback/` (send `X-Test-Mode: true` to try it without recording anything)
+- **Source code:** https://github.com/LeonMelamud/inspector-agents
 - **OpenAPI Spec:** https://inspectagents.com/api/openapi.json
 - **LLM Context:** https://inspectagents.com/llms.txt | https://inspectagents.com/llms-full.txt
 

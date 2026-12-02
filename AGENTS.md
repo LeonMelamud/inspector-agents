@@ -136,16 +136,53 @@ Submit feedback, corrections, or new AI incident reports.
 | `url`    | string | No       | Reference URL |
 
 | `idempotencyKey` | string | No | Client-chosen unique key; a retry with the same key returns the same id |
+| `test` | boolean | No | Test mode: validate and return the normal result with `test: true`, record nothing |
 
-**Returns:** `{ success: true, id: "fb_...", message, note, replayed }`
+**Returns:** `{ success: true, id: "fb_...", message, note, replayed }` (plus `test: true` and an `fb_test_` id in test mode)
 
 ### Tool contract (all tools)
 
+- The HTTP handling (CORS, rate limit, the -32602 check below, 405s) is shared by both MCP servers:
+  `src/lib/mcp/http.ts` (`createMcpRoute`).
 - Every tool declares an `outputSchema`; results carry `structuredContent` plus the same JSON as text.
 - `tools/call` with an unknown tool name → JSON-RPC error `-32602` with `data.availableTools`
-  (checked in `src/app/api/mcp/route.ts` before the SDK, which would otherwise return an `isError` result).
+  (checked in `src/lib/mcp/http.ts` before the SDK, which would otherwise return an `isError` result).
 - Wrong arguments for a known tool → result with `isError: true` and a message saying what to fix.
 - Tool names live in `TOOL_NAMES` in `src/lib/mcp/tools.ts`; keep it in sync when adding a tool.
+
+## Documentation MCP server
+
+A second, read-only MCP server for the docs: `POST https://inspectagents.com/api/mcp/docs/` (same headers,
+own 30/min limit). Server: `src/lib/mcp/docs-server.ts` (`DOCS_TOOL_NAMES`); corpus and search:
+`src/lib/mcp/docs.ts` (`DOC_PATHS`). Pages come from `src/lib/markdown/page-markdown.ts` (the same code as the
+Markdown twins) and the static `index.md`, `llms.txt`, `llms-full.txt` are fetched from the request origin, so
+nothing is copied. Keep it to 3 tools or fewer (a docs server scores on focus).
+
+| Tool | Parameters | Returns |
+|------|-----------|---------|
+| `search_docs` | `query` (required), `limit` 1-20 (default 5) | `{ query, total, returned, results: [{ path, url, title, section, snippet, score }] }` |
+| `get_doc` | `path` (required; path or inspectagents.com URL), `offset`, `maxChars` 1000-100000 | `{ path, url, title, description, markdown, totalChars, offset, nextOffset }`; unknown path → `isError` with `available_paths` |
+
+Discovery: `mcpServers["inspectagents-docs"]` in `mcp.json`, `/.well-known/mcp/docs-server-card.json`,
+`urn:air:inspectagents.com:mcp:mcp-1` in `ard.json` and `ai-catalog.json`. Human guide: `/mcp/` (`src/app/mcp/page.tsx`).
+
+---
+
+## Test mode (sandbox)
+
+Write endpoints have a test mode on the production server (there is no separate sandbox host):
+
+| Surface | Turn on | Skipped |
+|---------|---------|---------|
+| `POST /api/v1/feedback/`, `/api/agent-feedback/` | `X-Test-Mode: true` (or `1`) header, or `?test=1` | the `Agent feedback received` log record and the idempotency entry; id is `fb_test_...` |
+| `POST /api/subscribe/` | same | Resend contact and welcome email |
+| `POST /api/contact/` | same | the submission log line and the confirmation email |
+| MCP `submit_feedback` | `"test": true` argument | as REST feedback |
+
+Input is validated exactly as for a real call; the response has the usual shape plus `"test": true`
+(REST also sends `X-Test-Mode: true`). Rate limits still apply. Code: `src/lib/test-mode.ts`,
+`recordFeedback(..., { test })` in `src/lib/feedback.ts`. A test call never stores its idempotency key,
+so a later real call with the same key is still recorded.
 
 ---
 
@@ -226,7 +263,8 @@ repeated welcome email with the same key for 24 hours. Supports two modes:
 | `robots.txt` | https://inspectagents.com/robots.txt | MCP endpoint + headers documented in comments |
 | `llms.txt` | https://inspectagents.com/llms.txt | Structured site overview for AI assistants |
 | `llms-full.txt` | https://inspectagents.com/llms-full.txt | Full context with stats, FAQ, curl examples |
-| `mcp.json` | https://inspectagents.com/.well-known/mcp.json | MCP server discovery (URL, required headers, tools) |
+| `mcp.json` | https://inspectagents.com/.well-known/mcp.json | MCP server discovery (URL, required headers, tools; both servers under `mcpServers`) |
+| `mcp/server-card.json`, `mcp/docs-server-card.json` | https://inspectagents.com/.well-known/mcp/ | Server cards for the product and docs MCP servers |
 | `openapi.json` | https://inspectagents.com/api/openapi.json | OpenAPI 3.1 spec for REST + MCP endpoints |
 | `ard.json` | https://inspectagents.com/.well-known/ard.json | Agentic Resource Discovery catalog (copy without trustManifest at `ai-catalog.json`) |
 | `agent-skills/index.json` | https://inspectagents.com/.well-known/agent-skills/index.json | Skills index v0.2.0; `digest` = sha256 of each skill file, recompute after editing one |
@@ -251,6 +289,8 @@ ai:feedback_url = https://inspectagents.com/api/agent-feedback
 `src/components/ModelContextTools.tsx` registers the five tools on `document.modelContext`
 (fallback `navigator.modelContext`). Each `execute` calls `/api/mcp/`. Keep the definitions
 literal (no loops or computed names) so they stay readable in the bundle.
+WebMCP names are independent of MCP tool names and lead with a verb: the risk tool is registered as
+`get_risk_assessment` and calls the MCP tool `assess_risk` (renaming that would break MCP clients).
 `public/webmcp.js` + `WebMCPTools.tsx` is the separate third-party chat widget.
 
 ## Markdown for agents
@@ -279,9 +319,13 @@ Integration tests that call the live endpoint are in `tests/mcp-sanity.test.mjs`
 node --test tests/mcp-sanity.test.mjs
 # against a local server (the MCP limit is 30 requests/min, so restart between runs):
 MCP_URL=http://localhost:3100/api/mcp/ node --test tests/mcp-sanity.test.mjs
-# offline consistency checks (routes, skill digests, ARD catalog):
+# offline consistency checks (routes, skill digests, ARD catalog, MCP discovery):
 node --test tests/site-checks.test.mjs
+# docs MCP server and REST test mode (default: production; own rate-limit budgets):
+MCP_URL=http://localhost:3100/api/mcp/ node --test tests/docs-mcp.test.mjs tests/test-mode.test.mjs
 ```
+
+The sanity test's `submit_feedback` call runs in test mode, so test runs no longer record feedback.
 
 Covers: initialize, tools/list, all 5 tool calls, resources/list, resources/read,
 error handling, CORS, 406/405 rejection, and discovery file validation.
@@ -293,7 +337,8 @@ error handling, CORS, 406/405 rejection, and discovery file validation.
 When you add a new endpoint or MCP tool, update these files:
 
 1. **Implementation:**
-   - MCP tool → `src/lib/mcp/tools.ts` (register in `registerTools()`)
+   - MCP tool → `src/lib/mcp/tools.ts` (register in `registerTools()`); docs-server tool →
+     `src/lib/mcp/docs-server.ts` (add to `DOCS_TOOL_NAMES`)
    - MCP resource → `src/lib/mcp/resources.ts` (register in `registerResources()`)
    - REST endpoint → `src/app/api/v1/<name>/route.ts` (use `src/lib/api-v1.ts`)
    - WebMCP → add a literal `registerTool({...})` in `src/components/ModelContextTools.tsx`
@@ -305,7 +350,9 @@ When you add a new endpoint or MCP tool, update these files:
    - `public/.well-known/mcp.json` — add to `tools` array
    - `public/api/openapi.json` — add path + schema (typed parameters and responses)
    - `src/lib/mcp/tools.ts` — add the name to `TOOL_NAMES` and an `outputSchema`
-   - `src/app/layout.tsx` — update hidden AI section text
+   - `src/app/layout.tsx` — update the `ai:*` meta tags
+   - `src/app/mcp/page.tsx` and `src/app/docs/page.tsx` — the human-readable MCP and API docs
+   - a write endpoint also gets a test mode (`isTestModeRequest` in `src/lib/test-mode.ts`)
 
 3. **Testing:**
    - `tests/mcp-sanity.test.mjs` — add test case for the new tool
