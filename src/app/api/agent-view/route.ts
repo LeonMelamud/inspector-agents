@@ -50,12 +50,25 @@ export async function GET(request: NextRequest) {
           'Accept': 'application/json, text/event-stream'
         },
         tools: ['search_failures', 'get_failure', 'assess_risk', 'get_checklist', 'submit_feedback'],
-        discovery: 'https://inspectagents.com/.well-known/mcp.json'
+        discovery: 'https://inspectagents.com/.well-known/mcp.json',
+        documentation: 'https://inspectagents.com/mcp/'
+      },
+      docsMcp: {
+        endpoint: 'https://inspectagents.com/api/mcp/docs/',
+        transport: 'streamable-http',
+        description: 'Read-only documentation MCP server',
+        tools: ['search_docs', 'get_doc']
       },
       rest: {
-        feedbackEndpoint: 'POST https://inspectagents.com/api/agent-feedback',
-        openapi: 'https://inspectagents.com/api/openapi.json'
-      }
+        feedbackEndpoint: 'POST https://inspectagents.com/api/v1/feedback/',
+        openapi: 'https://inspectagents.com/api/openapi.json',
+        docs: 'https://inspectagents.com/docs/'
+      },
+      testMode: {
+        description:
+          'Sandbox for the write endpoints: send X-Test-Mode: true (or ?test=1) to POST /api/v1/feedback/, /api/agent-feedback/, /api/subscribe/ or /api/contact/, or pass test: true to the MCP submit_feedback tool. Input is validated and the normal response comes back with test: true, but nothing is recorded and no email is sent.'
+      },
+      sourceCode: 'https://github.com/LeonMelamud/inspector-agents'
     },
 
     discovery: {
@@ -64,6 +77,7 @@ export async function GET(request: NextRequest) {
       openapi: 'https://inspectagents.com/api/openapi.json',
       mcp_discovery: 'https://inspectagents.com/.well-known/mcp.json',
       mcp_server_card: 'https://inspectagents.com/.well-known/mcp/server-card.json',
+      docs_mcp_server_card: 'https://inspectagents.com/.well-known/mcp/docs-server-card.json',
       agent_card: 'https://inspectagents.com/.well-known/agent-card.json',
       ai_plugin: 'https://inspectagents.com/.well-known/ai-plugin.json',
       api_catalog: 'https://inspectagents.com/.well-known/api-catalog',

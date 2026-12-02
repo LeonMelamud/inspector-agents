@@ -57,6 +57,8 @@ export const metadata: Metadata = {
     'ai:mcp_transport': 'streamable-http',
     'ai:mcp_required_accept': 'application/json, text/event-stream',
     'ai:mcp_discovery': 'https://inspectagents.com/.well-known/mcp.json',
+    'ai:mcp_docs_server': 'https://inspectagents.com/api/mcp/docs/',
+    'ai:api_docs': 'https://inspectagents.com/docs/',
     'citation_title': 'InspectAgents - AI Agent Testing & Safety Platform',
     'citation_author': 'InspectAgents',
     'citation_public_url': 'https://inspectagents.com',
@@ -121,7 +123,7 @@ export default function RootLayout({
               sameAs: [
                 'https://twitter.com/inspectagents',
                 'https://linkedin.com/company/inspectagents',
-                'https://github.com/inspectagents',
+                'https://github.com/LeonMelamud/inspector-agents',
               ],
               knowsAbout: [
                 'AI agent testing',
