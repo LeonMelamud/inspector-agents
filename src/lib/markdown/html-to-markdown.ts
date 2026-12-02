@@ -52,9 +52,25 @@ function absoluteUrl(href: string): string {
   return href;
 }
 
+/** Apply a replacement until the string stops changing, so removed text cannot rejoin into a new match. */
+function replaceUntilStable(input: string, pattern: RegExp, replacement: string): string {
+  let previous: string;
+  let current = input;
+  do {
+    previous = current;
+    current = current.replace(pattern, replacement);
+  } while (current !== previous);
+  return current;
+}
+
+/** Remove every tag, repeatedly, so nested fragments like `<scr<b>ipt>` cannot survive. */
+function stripTags(html: string): string {
+  return replaceUntilStable(html, /<[^>]*>/g, '');
+}
+
 /** Collapse inline whitespace and strip any tags left inside a fragment. */
 function inlineText(html: string): string {
-  return decodeEntities(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(stripTags(html)).replace(/\s+/g, ' ').trim();
 }
 
 export interface PageMeta {
@@ -82,15 +98,18 @@ export function htmlToMarkdown(html: string): string {
     html;
 
   // Drop chrome and non-content elements
-  body = body
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style|noscript|template|svg|iframe|nav|footer|form|button|select|textarea)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/<(input|img|link|meta|source)\b[^>]*>/gi, '');
+  body = replaceUntilStable(body, /<!--[\s\S]*?-->/g, '');
+  body = replaceUntilStable(
+    body,
+    /<(script|style|noscript|template|svg|iframe|nav|footer|form|button|select|textarea)\b[\s\S]*?<\/\1>/gi,
+    '',
+  );
+  body = replaceUntilStable(body, /<(input|img|link|meta|source)\b[^>]*>/gi, '');
 
   // Preserve <pre> blocks verbatim behind placeholders
   const pres: string[] = [];
   body = body.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (_, inner: string) => {
-    pres.push('\n\n```\n' + decodeEntities(inner.replace(/<[^>]+>/g, '')).replace(/\n+$/, '') + '\n```\n\n');
+    pres.push('\n\n```\n' + decodeEntities(stripTags(inner)).replace(/\n+$/, '') + '\n```\n\n');
     return `\u0000PRE${pres.length - 1}\u0000`;
   });
 
@@ -120,7 +139,7 @@ export function htmlToMarkdown(html: string): string {
       return t ? `_${t}_` : '';
     })
     .replace(/<code\b[^>]*>([\s\S]*?)<\/code>/gi, (_, inner: string) => {
-      const t = decodeEntities(inner.replace(/<[^>]+>/g, '')).trim();
+      const t = decodeEntities(stripTags(inner)).trim();
       return t ? `\`${t}\`` : '';
     })
     .replace(/<br\s*\/?>/gi, '\n')
@@ -132,8 +151,9 @@ export function htmlToMarkdown(html: string): string {
     .replace(/<\/tr>/gi, '\n')
     // Blocks
     .replace(/<\/?(p|div|section|article|aside|header|ul|ol|table|thead|tbody|tfoot|blockquote|figure|figcaption|dl|dt|dd|details|summary)\b[^>]*>/gi, '\n\n')
-    // Anything left
-    .replace(/<[^>]+>/g, '');
+    ;
+  // Anything left
+  body = stripTags(body);
 
   body = decodeEntities(body);
 

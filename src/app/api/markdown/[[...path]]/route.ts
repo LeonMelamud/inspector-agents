@@ -89,8 +89,7 @@ function failureMarkdown(id: string): string | null {
   return lines.join('\n');
 }
 
-function normalizePath(raw: string | null): string | null {
-  if (raw === null) return null;
+function normalizePath(raw: string): string | null {
   let path = raw.trim();
   if (!path.startsWith('/')) path = `/${path}`;
   path = path.replace(/\/index$/, '').replace(/\/+$/, '');
