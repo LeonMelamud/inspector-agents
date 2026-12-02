@@ -5,7 +5,7 @@
  * - Can be extended to integrate with external logging services
  */
 
-type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'security';
+type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'security' | 'record';
 
 interface LogMeta {
   [key: string]: unknown;
@@ -84,6 +84,14 @@ export const logger = {
     }
   },
   
+  /**
+   * Records - shown in all environments. For submissions that must survive in
+   * production logs because there is no database (e.g. agent feedback).
+   */
+  record: (message: string, meta?: LogMeta): void => {
+    console.log(formatLog('record', message, meta));
+  },
+
   /**
    * Warning logs - shown in all environments
    */

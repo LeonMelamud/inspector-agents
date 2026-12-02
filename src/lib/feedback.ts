@@ -4,7 +4,8 @@
  *   - POST /api/agent-feedback/    (unversioned alias kept for existing clients)
  *   - MCP tool submit_feedback
  *
- * Submissions are recorded in the structured log (there is no database).
+ * Submissions are written to the runtime log with logger.record, which prints
+ * in production (there is no database); the team reviews them from there.
  */
 
 import { randomBytes } from 'node:crypto';
@@ -75,12 +76,14 @@ export function recordFeedback(
     ? idFromKey('fb', IDEMPOTENCY_SCOPE, key)
     : `fb_${Date.now()}_${randomBytes(4).toString('hex')}`;
 
-  logger.info('Agent feedback received', {
+  // logger.record prints in production too: the runtime log is where
+  // submissions are kept for review (there is no database)
+  logger.record('Agent feedback received', {
     id,
     type: normalized.type,
     source: normalized.source,
     url: normalized.url,
-    messageLength: normalized.message.length,
+    feedbackMessage: normalized.message,
     channel: options.channel,
     idempotent: Boolean(key),
   });
