@@ -19,6 +19,7 @@
       "description": "Production"
     }
   ],
+  "security": [],
   "paths": {
     "/api/v1/failures/": {
       "get": {
@@ -75,7 +76,13 @@
             "description": "Page size"
           },
           {
-            "$ref": "#/components/parameters/Cursor"
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque cursor from pagination.next_cursor of the previous page"
           }
         ],
         "responses": {
@@ -449,7 +456,13 @@
             "description": "Page size"
           },
           {
-            "$ref": "#/components/parameters/Cursor"
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque cursor from pagination.next_cursor of the previous page"
           }
         ],
         "responses": {
@@ -616,7 +629,16 @@
         ],
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKey"
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x21-\\x7e]+$"
+            },
+            "description": "Client-chosen unique key (a UUID works well) that makes retries safe: the same key always yields the same feedback id, and a repeat within 24 hours on the same server instance replays the stored response instead of recording a duplicate."
           }
         ],
         "requestBody": {
@@ -866,7 +888,16 @@
         ],
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKey"
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x21-\\x7e]+$"
+            },
+            "description": "Client-chosen unique key (a UUID works well) that makes retries safe: the same key always yields the same feedback id, and a repeat within 24 hours on the same server instance replays the stored response instead of recording a duplicate."
           }
         ],
         "requestBody": {
@@ -1198,7 +1229,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "$ref": "#/components/schemas/JsonRpcResponse"
                     },
@@ -1306,6 +1337,86 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AgentView"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (60 requests per minute per IP)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1489,8 +1600,25 @@
               "protocolVersion": {
                 "type": "string",
                 "description": "For initialize"
+              },
+              "capabilities": {
+                "type": "object",
+                "description": "Client capabilities, for initialize"
+              },
+              "clientInfo": {
+                "type": "object",
+                "description": "Client name and version, for initialize",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                }
               }
-            }
+            },
+            "additionalProperties": true
           }
         }
       },
@@ -1938,29 +2066,6 @@
             "$ref": "#/components/schemas/Pagination"
           }
         }
-      }
-    },
-    "parameters": {
-      "IdempotencyKey": {
-        "in": "header",
-        "name": "Idempotency-Key",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255,
-          "pattern": "^[\\x21-\\x7e]+$"
-        },
-        "description": "Client-chosen unique key (a UUID works well) that makes retries safe: the same key always yields the same feedback id, and a repeat within 24 hours on the same server instance replays the stored response instead of recording a duplicate."
-      },
-      "Cursor": {
-        "in": "query",
-        "name": "cursor",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "description": "Opaque cursor from pagination.next_cursor of the previous page"
       }
     }
   },

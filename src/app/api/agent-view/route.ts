@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { limitRead } from '@/lib/api-v1';
 import { failures } from '@/app/failures/data';
 import { CHECKLIST_ITEM_COUNT } from '@/lib/mcp/data/checklist';
 
@@ -8,7 +9,10 @@ import { CHECKLIST_ITEM_COUNT } from '@/lib/mcp/data/checklist';
  * Dedicated agent mode view — returns structured JSON designed for AI agents.
  * Triggered by ?mode=agent on any page.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const rl = limitRead(request);
+  if (rl.rejected) return rl.rejected;
+
   return NextResponse.json({
     name: 'InspectAgents',
     tagline: 'AI Agent Testing & Safety Platform',
@@ -116,6 +120,7 @@ export async function GET() {
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'public, max-age=3600',
+      ...rl.headers,
     }
   });
 }
