@@ -1,3 +1,11 @@
+---
+title: "AI Deployment Risk Assessment"
+name: assess-ai-risk
+description: "Run an interactive AI risk assessment quiz to evaluate deployment readiness. Returns a risk score (Low/Medium/High) with personalized testing recommendations and prioritized checklist items."
+url: https://inspectagents.com/.well-known/agent-skills/assess-risk.md
+last-updated: 2026-12-02
+---
+
 # AI Deployment Risk Assessment
 
 ## Skill: assess-ai-risk

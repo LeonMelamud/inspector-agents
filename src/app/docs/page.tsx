@@ -2,15 +2,15 @@ import type { Metadata } from 'next';
 import { CHECKLIST_ITEM_COUNT } from '@/lib/mcp/data/checklist';
 
 export const metadata: Metadata = {
-  title: 'API & SDK Documentation',
-  description: 'Integrate InspectAgents into your AI testing workflow. REST API, MCP server, webhooks, and SDK documentation for automated safety checks.',
+  title: 'InspectAgents API Documentation: REST API and MCP Server',
+  description: 'InspectAgents API docs: the versioned REST API (/api/v1/) and the InspectAgents MCP server for searching documented AI failures, the AI Agent Risk Checklist, and agent feedback. Free, no authentication.',
 };
 
 export default function DocsPage() {
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <div className="container mx-auto px-4 lg:px-8 py-16 max-w-4xl">
-        <h1 className="text-4xl font-bold mb-4">API & Integration Documentation</h1>
+        <h1 className="text-4xl font-bold mb-4">InspectAgents API &amp; MCP Server Documentation</h1>
         <p className="text-xl text-gray-400 mb-12">
           Everything you need to integrate InspectAgents into your AI testing workflow. All endpoints are free with no authentication required.
         </p>
@@ -34,16 +34,65 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
 
         {/* REST API */}
         <section className="mb-16">
-          <h2 className="text-2xl font-bold mb-4 text-green-400">REST API</h2>
-          
+          <h2 className="text-2xl font-bold mb-4 text-green-400">InspectAgents REST API (v1)</h2>
+          <p className="text-gray-300 mb-4">
+            The REST API is versioned in the URL path (<code>/api/v1/</code>) and every v1 response carries an{' '}
+            <code>API-Version: 1</code> header. Changes inside v1 are additive only; a breaking change would ship under{' '}
+            <code>/api/v2/</code>. Paths end with a slash. Full schemas:{' '}
+            <a href="/api/openapi.json" className="text-green-400 hover:underline">OpenAPI 3.1 spec</a>.
+          </p>
+
           <div className="bg-gray-900 rounded-lg p-6 mb-6">
-            <h3 className="text-lg font-bold mb-2">POST /api/agent-feedback</h3>
-            <p className="text-gray-400 mb-3">Submit feedback, corrections, or new AI incident reports.</p>
-            <p className="text-sm text-gray-500 mb-3">Rate limit: 10 requests/minute per IP</p>
+            <h3 className="text-lg font-bold mb-2">GET /api/v1/failures/</h3>
+            <p className="text-gray-400 mb-3">
+              List documented AI failures. Filters: <code>q</code>, <code>category</code>, <code>severity</code>,{' '}
+              <code>year</code>. Pagination: <code>limit</code> (1-50, default 10) and <code>cursor</code>.
+            </p>
             <div className="bg-gray-800 rounded-sm p-3 overflow-x-auto">
               <pre className="text-sm text-gray-300">
-{`curl -X POST https://inspectagents.com/api/agent-feedback \\
+{`curl "https://inspectagents.com/api/v1/failures/?category=Prompt%20Injection&limit=5"
+
+{
+  "data": [ { "id": "...", "title": "...", "severity": "Critical", ... } ],
+  "pagination": { "limit": 5, "total": 9, "has_more": true, "next_cursor": "bzo1" }
+}`}
+              </pre>
+            </div>
+            <p className="text-sm text-gray-500 mt-3">
+              Pass <code>next_cursor</code> back as <code>cursor</code> for the next page; a <code>Link: rel=&quot;next&quot;</code>{' '}
+              header carries the same URL.
+            </p>
+          </div>
+
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-bold mb-2">GET /api/v1/failures/&#123;id&#125;/</h3>
+            <p className="text-gray-400">Full record of one failure, including source URL and prevention steps. Unknown ids return 404.</p>
+          </div>
+
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-bold mb-2">GET /api/v1/checklist/</h3>
+            <p className="text-gray-400">
+              AI Agent Risk Checklist items. Filters: <code>severity</code>, <code>section</code>, <code>q</code>. Pagination:{' '}
+              <code>limit</code> (1-100, default 25) and <code>cursor</code>.
+            </p>
+          </div>
+
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-bold mb-2">POST /api/v1/feedback/</h3>
+            <p className="text-gray-400 mb-3">
+              Submit feedback, corrections, or new AI incident reports. <code>POST /api/agent-feedback/</code> is the same
+              endpoint without the version prefix.
+            </p>
+            <p className="text-sm text-gray-500 mb-3">
+              Rate limit: 10 requests/minute per IP. Send an <code>Idempotency-Key</code> header to make retries safe: the
+              same key always gets the same feedback id, and a repeat within 24 hours that reaches the same server instance
+              returns the stored response (<code>Idempotent-Replayed: true</code>) instead of recording a duplicate.
+            </p>
+            <div className="bg-gray-800 rounded-sm p-3 overflow-x-auto">
+              <pre className="text-sm text-gray-300">
+{`curl -X POST https://inspectagents.com/api/v1/feedback/ \\
   -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: 4f1c2e8a-9b7d-4c3e-a5f6-0d8b1e2c3a4f" \\
   -d '{
     "type": "incident",
     "message": "AI chatbot leaked internal data",
@@ -67,14 +116,14 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
           </div>
 
           <div className="bg-gray-900 rounded-lg p-6">
-            <h3 className="text-lg font-bold mb-2">GET /api/agent-feedback</h3>
-            <p className="text-gray-400">Returns self-documenting API docs as JSON. Useful for agent discovery.</p>
+            <h3 className="text-lg font-bold mb-2">GET /api/agent-feedback/</h3>
+            <p className="text-gray-400">Returns usage notes for the feedback endpoint as JSON.</p>
           </div>
         </section>
 
         {/* MCP Server */}
         <section className="mb-16">
-          <h2 className="text-2xl font-bold mb-4 text-green-400">MCP Server (Model Context Protocol)</h2>
+          <h2 className="text-2xl font-bold mb-4 text-green-400">InspectAgents MCP Server (Model Context Protocol)</h2>
           <p className="text-gray-300 mb-4">
             InspectAgents exposes a Streamable HTTP MCP server for direct AI agent integration.
           </p>
@@ -155,7 +204,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
                 <tr className="border-t border-gray-800"><td className="py-2">404</td><td>Unknown API endpoint</td><td>JSON with available endpoints</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">405</td><td>Wrong HTTP method</td><td>JSON with allowed methods</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">406</td><td>Missing Accept header (MCP only)</td><td>Include <code>Accept: application/json, text/event-stream</code></td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2">429</td><td>Rate limit exceeded</td><td>JSON with rate limit info; <code>X-RateLimit-*</code> headers</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">429</td><td>Rate limit exceeded</td><td>JSON with rate limit info and a <code>Retry-After</code> header</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">500</td><td>Internal server error</td><td>JSON-RPC error with message</td></tr>
               </tbody>
             </table>
@@ -181,6 +230,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
             <table className="w-full text-sm">
               <thead><tr className="text-left text-gray-500"><th className="pb-2">File</th><th className="pb-2">Purpose</th></tr></thead>
               <tbody className="text-gray-300">
+                <tr className="border-t border-gray-800"><td className="py-2"><a href="/.well-known/ard.json" className="text-green-400 hover:underline">/.well-known/ard.json</a></td><td>Agentic Resource Discovery catalog (also at /.well-known/ai-catalog.json)</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/llms.txt" className="text-green-400 hover:underline">/llms.txt</a></td><td>LLM-optimized site overview</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/llms-full.txt" className="text-green-400 hover:underline">/llms-full.txt</a></td><td>Full context with statistics and examples</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><a href="/api/openapi.json" className="text-green-400 hover:underline">/api/openapi.json</a></td><td>OpenAPI 3.1 specification</td></tr>
@@ -205,12 +255,15 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
               <thead><tr className="text-left text-gray-500"><th className="pb-2">Endpoint</th><th className="pb-2">Limit</th><th className="pb-2">Window</th></tr></thead>
               <tbody className="text-gray-300">
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/mcp/</td><td>30 requests</td><td>per minute per IP</td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2">POST /api/agent-feedback</td><td>10 requests</td><td>per minute per IP</td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2">POST /api/subscribe</td><td>5 requests</td><td>per minute per IP</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">GET /api/v1/*</td><td>60 requests</td><td>per minute per IP</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/feedback/ and /api/agent-feedback/</td><td>10 requests</td><td>per minute per IP</td></tr>
               </tbody>
             </table>
             <p className="text-gray-400 text-sm mt-4">
-              Rate limit info is returned in <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> headers.
+              Every response from these endpoints carries <code>RateLimit-Policy</code>, <code>RateLimit</code>,{' '}
+              <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> and <code>RateLimit-Reset</code> (seconds) headers,
+              plus the legacy <code>X-RateLimit-*</code> set. A 429 also carries <code>Retry-After</code>. Limits are counted per
+              server instance.
             </p>
           </div>
         </section>

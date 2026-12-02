@@ -1,3 +1,11 @@
+---
+title: "Search AI Failures Database"
+name: search-ai-failures
+description: "Search and filter documented AI chatbot failures by category (Hallucination, Prompt Injection, Security, Bias, Jailbreak), severity, year, or free text. Returns incident details, root cause analysis, cost impact, and prevention strategies."
+url: https://inspectagents.com/.well-known/agent-skills/search-failures.md
+last-updated: 2026-12-02
+---
+
 # Search AI Failures Database
 
 ## Skill: search-ai-failures

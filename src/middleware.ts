@@ -25,6 +25,7 @@ export function middleware(request: NextRequest) {
       '<https://inspectagents.com/llms.txt>; rel="alternate"; type="text/plain"',
       '<https://inspectagents.com/index.md>; rel="alternate"; type="text/markdown"',
       '<https://inspectagents.com/.well-known/mcp.json>; rel="describedby"; type="application/json"',
+      '<https://inspectagents.com/.well-known/ard.json>; rel="ard"; type="application/json"',
     ];
     response.headers.set('Link', links.join(', '));
   }
