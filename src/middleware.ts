@@ -1,33 +1,79 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  MARKDOWN_RENDER_HEADER,
+  isAgentWantingAnyFormat,
+  prefersMarkdown,
+} from '@/lib/markdown/negotiation';
+
+/** Markdown files served as-is from /public */
+const STATIC_MARKDOWN = new Set(['/index.md', '/pricing.md']);
+
+/** Response varies by these request headers on every page */
+const PAGE_VARY = 'Accept, User-Agent';
+
+const LINKS = [
+  '<https://inspectagents.com/sitemap.xml>; rel="sitemap"',
+  '<https://inspectagents.com/api/openapi.json>; rel="service-desc"',
+  '<https://inspectagents.com/.well-known/api-catalog>; rel="api-catalog"',
+  '<https://inspectagents.com/llms.txt>; rel="alternate"; type="text/plain"',
+  '<https://inspectagents.com/index.md>; rel="alternate"; type="text/markdown"',
+  '<https://inspectagents.com/.well-known/mcp.json>; rel="describedby"; type="application/json"',
+  '<https://inspectagents.com/.well-known/ard.json>; rel="ard"; type="application/json"',
+].join(', ');
+
+function markdownTwin(request: NextRequest, pagePath: string): NextResponse {
+  // Path-based (a rewrite drops the destination's query string here)
+  const trimmed = pagePath.replace(/^\/+|\/+$/g, '');
+  const url = new URL(`/api/markdown/${trimmed ? `${trimmed}/` : ''}`, request.url);
+  url.search = '';
+  const response = NextResponse.rewrite(url);
+  response.headers.set('Vary', PAGE_VARY);
+  return response;
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const accept = request.headers.get('accept') || '';
-
-  // Content negotiation: Accept: text/markdown → serve index.md
-  if (pathname === '/' && accept.includes('text/markdown')) {
-    return NextResponse.rewrite(new URL('/index.md', request.url));
-  }
+  const userAgent = request.headers.get('user-agent') || '';
 
   // ?mode=agent → serve machine-readable agent view
   if (request.nextUrl.searchParams.get('mode') === 'agent') {
     return NextResponse.rewrite(new URL('/api/agent-view', request.url));
   }
 
+  const isApi = pathname.startsWith('/api/') || pathname.startsWith('/_next/');
+  const isWellKnown = pathname.startsWith('/.well-known/');
+
+  // <page>.md → Markdown twin of the page (static .md files are served as-is)
+  if (!isApi && !isWellKnown && pathname.endsWith('.md') && !STATIC_MARKDOWN.has(pathname)) {
+    return markdownTwin(request, pathname.slice(0, -'.md'.length));
+  }
+
+  // Extension-less page paths can be negotiated to Markdown
+  const lastSegment = pathname.split('/').pop() ?? '';
+  const isPagePath = !isApi && !isWellKnown && !lastSegment.includes('.');
+
+  if (isPagePath && !request.headers.get(MARKDOWN_RENDER_HEADER)) {
+    const wantsMarkdown =
+      prefersMarkdown(accept) || isAgentWantingAnyFormat(userAgent, accept);
+    if (wantsMarkdown) {
+      if (pathname === '/') {
+        const response = NextResponse.rewrite(new URL('/index.md', request.url));
+        response.headers.set('Vary', PAGE_VARY);
+        response.headers.set('Content-Type', 'text/markdown; charset=utf-8');
+        response.headers.set('Link', '<https://inspectagents.com/>; rel="canonical"');
+        return response;
+      }
+      return markdownTwin(request, pathname);
+    }
+  }
+
   const response = NextResponse.next();
 
-  // Add HTTP Link headers (RFC 8288) to all HTML pages
-  if (!pathname.startsWith('/api/') && !pathname.startsWith('/_next/')) {
-    const links = [
-      '<https://inspectagents.com/sitemap.xml>; rel="sitemap"',
-      '<https://inspectagents.com/api/openapi.json>; rel="service-desc"',
-      '<https://inspectagents.com/.well-known/api-catalog>; rel="api-catalog"',
-      '<https://inspectagents.com/llms.txt>; rel="alternate"; type="text/plain"',
-      '<https://inspectagents.com/index.md>; rel="alternate"; type="text/markdown"',
-      '<https://inspectagents.com/.well-known/mcp.json>; rel="describedby"; type="application/json"',
-      '<https://inspectagents.com/.well-known/ard.json>; rel="ard"; type="application/json"',
-    ];
-    response.headers.set('Link', links.join(', '));
+  // RFC 8288 Link headers on HTML pages; Vary because the same URL can serve Markdown
+  if (isPagePath) {
+    response.headers.set('Link', LINKS);
+    response.headers.set('Vary', PAGE_VARY);
   }
 
   return response;

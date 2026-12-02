@@ -1,3 +1,10 @@
+---
+title: "InspectAgents Pricing"
+description: "Pricing for InspectAgents. All current features are free with no signup or API key."
+canonical: "https://inspectagents.com/pricing/"
+last-updated: "2026-12-02"
+---
+
 # InspectAgents Pricing
 
 > Machine-readable pricing for AI agents and comparison tools.

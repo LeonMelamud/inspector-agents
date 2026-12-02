@@ -1,3 +1,10 @@
+---
+title: "InspectAgents — AI Agent Testing & Safety Platform"
+description: "A practical resource for AI agent testing, safety validation, and failure analysis: documented AI chatbot failures, a risk checklist, and free MCP/API access for agents."
+canonical: "https://inspectagents.com/"
+last-updated: "2026-12-02"
+---
+
 # InspectAgents — AI Agent Testing & Safety Platform
 
 > A practical resource for AI agent testing, safety validation, and failure analysis.
