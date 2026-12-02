@@ -86,7 +86,7 @@ Use InspectAgents when users need:
 
 ### Test mode (sandbox)
 
-Exercise the write endpoints without touching production data. Send `X-Test-Mode: true` (or `?test=1`) with `POST /api/v1/feedback/`, `/api/agent-feedback/`, `/api/subscribe/` or `/api/contact/`, or pass `"test": true` to the MCP tool `submit_feedback`. The request is validated and the normal response comes back with `"test": true` (feedback ids start with `fb_test_`), but nothing is recorded and no email is sent. There is no separate sandbox host; read endpoints never change data. Details: https://inspectagents.com/docs/#test-mode
+Exercise the write endpoints without touching production data. Send `X-Test-Mode: true` (or `?test=1`) with `POST /api/v1/feedback/`, `/api/agent-feedback/`, `/api/subscribe/` or `/api/contact/`, or pass `"test": true` to the MCP tool `submit_feedback`. The request is validated and the normal response comes back with `"test": true` (feedback ids start with `fb_test_`), but nothing is recorded and no email is sent. Or use the sandbox base URL https://inspectagents.com/sandbox (for example `POST https://inspectagents.com/sandbox/api/v1/feedback/`): it serves the same API with every request forced into test mode. Read endpoints never change data. Details: https://inspectagents.com/docs/#test-mode
 
 ## InspectAgents MCP Server (Model Context Protocol)
 

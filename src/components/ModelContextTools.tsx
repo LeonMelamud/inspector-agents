@@ -58,8 +58,9 @@ export default function ModelContextTools() {
 
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    // WebMCP names lead with a verb; get_risk_assessment calls the MCP tool assess_risk
-    const toolNames = ['search_failures', 'get_failure', 'get_risk_assessment', 'get_checklist', 'submit_feedback'];
+    // WebMCP names lead with a verb and say what they do; get_risk_assessment calls the MCP
+    // tool assess_risk and create_feedback_report calls submit_feedback (MCP names stay stable)
+    const toolNames = ['search_failures', 'get_failure', 'get_risk_assessment', 'get_checklist', 'create_feedback_report'];
 
     try {
       modelContext.registerTool({
@@ -141,9 +142,9 @@ export default function ModelContextTools() {
       }, options);
 
       modelContext.registerTool({
-        name: 'submit_feedback',
+        name: 'create_feedback_report',
         description:
-          'Send feedback, a correction, a suggestion or a new AI incident report to the InspectAgents team. Returns a submission id; with test: true the submission is validated but not recorded.',
+          'Create a feedback report for the InspectAgents team: general feedback, a correction to an incident, a suggestion, or a new AI incident report. Returns the new submission id; with test: true the report is validated but not recorded.',
         inputSchema: {
           type: 'object',
           properties: {

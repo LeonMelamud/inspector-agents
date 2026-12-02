@@ -19,8 +19,8 @@
       "description": "Production"
     },
     {
-      "url": "https://inspectagents.com",
-      "description": "Sandbox (test mode): the same host. Send X-Test-Mode: true (or ?test=1) on write requests; they are validated and answered normally with \"test\": true, but nothing is recorded and no email is sent. Read endpoints never change data."
+      "url": "https://inspectagents.com/sandbox",
+      "description": "Sandbox: the same API with every request forced into test mode. Write requests are validated and answered normally with \"test\": true, but nothing is recorded and no email is sent. Read endpoints return the same public data."
     }
   ],
   "security": [],
@@ -2387,6 +2387,7 @@
     "queryParameter": "test=1",
     "mcp": "submit_feedback argument test: true",
     "responseMarker": "\"test\": true",
-    "documentation": "https://inspectagents.com/docs/#test-mode"
+    "documentation": "https://inspectagents.com/docs/#test-mode",
+    "baseUrl": "https://inspectagents.com/sandbox"
   }
 }

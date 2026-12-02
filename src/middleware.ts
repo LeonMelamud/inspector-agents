@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { TEST_MODE_HEADER } from '@/lib/test-mode';
 import {
   MARKDOWN_RENDER_HEADER,
   isAgentWantingAnyFormat,
@@ -35,6 +36,22 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const accept = request.headers.get('accept') || '';
   const userAgent = request.headers.get('user-agent') || '';
+
+  // /sandbox/api/... → the same API in test mode: every request is forced into
+  // test mode (validated and answered normally, nothing recorded, no email),
+  // whatever X-Test-Mode the client sent. Reads behave exactly as in production.
+  if (pathname === '/sandbox' || pathname === '/sandbox/') {
+    return NextResponse.rewrite(new URL('/api/sandbox/', request.url));
+  }
+  if (pathname.startsWith('/sandbox/api/')) {
+    const target = new URL(pathname.slice('/sandbox'.length) + request.nextUrl.search, request.url);
+    const headers = new Headers(request.headers);
+    headers.set(TEST_MODE_HEADER, 'true');
+    const response = NextResponse.rewrite(target, { request: { headers } });
+    response.headers.set(TEST_MODE_HEADER, 'true');
+    response.headers.set('X-Sandbox', 'true');
+    return response;
+  }
 
   // ?mode=agent → serve machine-readable agent view
   if (request.nextUrl.searchParams.get('mode') === 'agent') {

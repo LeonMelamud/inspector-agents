@@ -131,8 +131,10 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
         <section className="mb-16" id="test-mode">
           <h2 className="text-2xl font-bold mb-4 text-green-400">Test mode (sandbox)</h2>
           <p className="text-gray-300 mb-4">
-            Try the write endpoints without touching real data. There is no separate sandbox host: test mode runs on the
-            production server, validates the request exactly as usual and returns the normal response with{' '}
+            Try the write endpoints without touching real data. Use the sandbox base URL{' '}
+            <code>https://inspectagents.com/sandbox</code> (for example <code>POST /sandbox/api/v1/feedback/</code>), where every
+            request is forced into test mode, or turn test mode on per request on the production paths. Test mode validates the
+            request exactly as usual and returns the normal response with{' '}
             <code>&quot;test&quot;: true</code>, but records nothing, stores no idempotency key and sends no email. Rate limits
             still apply. The read endpoints never change data, so they need no test mode.
           </p>

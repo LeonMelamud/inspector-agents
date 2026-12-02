@@ -249,7 +249,7 @@ Append `.md` to any page URL (for example https://inspectagents.com/about.md or 
 
 ## WebMCP
 
-Pages on inspectagents.com register five tools with the browser's `document.modelContext` (WebMCP), so a browser agent on the site can call them directly: `search_failures`, `get_failure`, `get_risk_assessment` (the MCP tool `assess_risk`), `get_checklist` and `submit_feedback`.
+Pages on inspectagents.com register five tools with the browser's `document.modelContext` (WebMCP), so a browser agent on the site can call them directly: `search_failures`, `get_failure`, `get_risk_assessment` (the MCP tool `assess_risk`), `get_checklist` and `create_feedback_report` (the MCP tool `submit_feedback`).
 
 ## Source Code
 
