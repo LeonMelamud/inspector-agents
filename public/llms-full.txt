@@ -253,7 +253,7 @@ Pages on inspectagents.com register five tools with the browser's `document.mode
 
 ## Source Code
 
-InspectAgents is open on GitHub: https://github.com/LeonMelamud/inspector-agents
+The InspectAgents source code is in a public GitHub repository: https://github.com/LeonMelamud/inspector-agents
 
 ---
 Last updated: December 2026

@@ -5,9 +5,10 @@
  *   MCP_URL=http://localhost:3100/api/mcp/ node --test tests/test-mode.test.mjs
  *
  * The site origin comes from MCP_URL (or SITE_URL). Every request here runs in
- * test mode, so nothing is recorded and no email is sent. The subscribe and
- * contact cases only run when the feedback probe shows the server supports
- * test mode, so an older deployment never receives a real signup from here.
+ * test mode, so nothing is recorded and no email is sent. Support is probed
+ * first with a read-only GET (the feedback self-doc lists testMode); against a
+ * server without test mode every case is skipped, so an older deployment never
+ * receives a real submission or signup from this file.
  */
 
 import { describe, it, before } from 'node:test';
@@ -31,15 +32,17 @@ describe('Test mode (sandbox)', () => {
   let supported = false;
 
   before(async () => {
-    const { res, body } = await post(
-      '/api/v1/feedback/',
-      { type: 'feedback', message: 'test-mode probe, please ignore', source: 'test-mode-test' },
-      TEST
-    );
-    supported = res.status === 200 && body.test === true;
+    const res = await fetch(new URL('/api/agent-feedback/', SITE_URL));
+    const doc = res.ok ? await res.json() : {};
+    supported = typeof doc.testMode === 'string';
   });
 
-  it('POST /api/v1/feedback/ with X-Test-Mode returns the normal shape plus test: true', async () => {
+  it('the server documents test mode (otherwise the write cases are skipped)', (t) => {
+    if (!supported) t.skip('server has no test mode yet; not sending real submissions');
+  });
+
+  it('POST /api/v1/feedback/ with X-Test-Mode returns the normal shape plus test: true', async (t) => {
+    if (!supported) return t.skip('server has no test mode');
     const { res, body } = await post(
       '/api/v1/feedback/',
       { type: 'incident', message: 'test-mode check, please ignore', source: 'test-mode-test' },
@@ -54,7 +57,8 @@ describe('Test mode (sandbox)', () => {
     assert.ok(body.message && body.note);
   });
 
-  it('?test=1 on /api/agent-feedback/ turns on test mode too', async () => {
+  it('?test=1 on /api/agent-feedback/ turns on test mode too', async (t) => {
+    if (!supported) return t.skip('server has no test mode');
     const { res, body } = await post('/api/agent-feedback/?test=1', {
       type: 'feedback',
       message: 'test-mode query check, please ignore',
@@ -64,13 +68,15 @@ describe('Test mode (sandbox)', () => {
     assert.equal(body.test, true);
   });
 
-  it('test mode still validates input', async () => {
+  it('test mode still validates input', async (t) => {
+    if (!supported) return t.skip('server has no test mode');
     const { res, body } = await post('/api/v1/feedback/', { type: 'nonsense', message: 'x' }, TEST);
     assert.equal(res.status, 400);
     assert.equal(body.code, 'VALIDATION_ERROR');
   });
 
-  it('test mode stores no idempotency entry (same key twice is never a replay)', async () => {
+  it('test mode stores no idempotency entry (same key twice is never a replay)', async (t) => {
+    if (!supported) return t.skip('server has no test mode');
     const key = `test-mode-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const payload = { type: 'feedback', message: 'test-mode idempotency check', source: 'test-mode-test' };
     const a = await post('/api/v1/feedback/', payload, { ...TEST, 'Idempotency-Key': key });

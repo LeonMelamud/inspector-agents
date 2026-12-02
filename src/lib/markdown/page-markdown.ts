@@ -83,8 +83,7 @@ function failureMarkdown(id: string): PageMarkdown | null {
  * Normalize a page path: leading slash, no trailing slash, '' for the homepage.
  * Returns null for anything that is not a lowercase slug path.
  */
-export function normalizePagePath(raw: string | null): string | null {
-  if (raw === null) return null;
+export function normalizePagePath(raw: string): string | null {
   let path = raw.trim();
   if (!path.startsWith('/')) path = `/${path}`;
   path = path.replace(/\/index$/, '').replace(/\/+$/, '');

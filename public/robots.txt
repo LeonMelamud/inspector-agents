@@ -163,6 +163,7 @@ Crawl-delay: 10
 # /pricing.md — Machine-readable pricing information
 # /.well-known/mcp.json — MCP server discovery metadata
 # /.well-known/mcp/server-card.json — MCP server card
+# /.well-known/mcp/docs-server-card.json — docs MCP server card
 # /.well-known/agent-card.json — A2A Agent Card (Google Agent-to-Agent protocol)
 # /.well-known/agent-facts — NANDA AgentFacts metadata for AI agent discovery
 # /.well-known/schemamap.xml — NLWeb Schema Map feed
@@ -179,6 +180,9 @@ Crawl-delay: 10
 # Tools: search_failures, get_failure, assess_risk, get_checklist, submit_feedback
 # Discovery: https://inspectagents.com/.well-known/mcp.json
 # Server Card: https://inspectagents.com/.well-known/mcp/server-card.json
+# Guide: https://inspectagents.com/mcp/
+# Docs MCP server (read-only, search_docs + get_doc): POST https://inspectagents.com/api/mcp/docs/
+# Test mode: submit_feedback with "test": true, or X-Test-Mode: true on REST POSTs, records nothing
 # Full docs: https://inspectagents.com/llms-full.txt
 #
 # ===== Agent Mode =====

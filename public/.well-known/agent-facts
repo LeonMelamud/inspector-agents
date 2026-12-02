@@ -6,7 +6,7 @@
   "description": "AI agent testing and safety platform with documented AI chatbot failures, risk assessment, deployment checklist, and MCP tools.",
   "homepage": "https://inspectagents.com",
   "endpoints": {
-    "mcp": ["https://inspectagents.com/api/mcp/"],
+    "mcp": ["https://inspectagents.com/api/mcp/", "https://inspectagents.com/api/mcp/docs/"],
     "static": ["https://inspectagents.com/api/agent-feedback"],
     "openapi": "https://inspectagents.com/api/openapi.json",
     "agent_view": "https://inspectagents.com/api/agent-view"
@@ -31,6 +31,7 @@
     "llms_full_txt": "https://inspectagents.com/llms-full.txt",
     "mcp_manifest": "https://inspectagents.com/.well-known/mcp.json",
     "mcp_server_card": "https://inspectagents.com/.well-known/mcp/server-card.json",
+    "mcp_docs_server_card": "https://inspectagents.com/.well-known/mcp/docs-server-card.json",
     "agent_card": "https://inspectagents.com/.well-known/agent-card.json",
     "agent_skills": "https://inspectagents.com/.well-known/agent-skills/index.json",
     "schema_map": "https://inspectagents.com/.well-known/schemamap.xml"
