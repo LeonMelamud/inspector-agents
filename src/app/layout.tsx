@@ -7,6 +7,7 @@ import { CHECKLIST_ITEM_COUNT, CHECKLIST_SECTIONS } from '@/lib/mcp/data/checkli
 import { StickyCtaBar } from '@/components/StickyCtaBar';
 import { Navbar } from '@/components/Navbar';
 import WebMCPTools from '@/components/WebMCPTools';
+import ModelContextTools from '@/components/ModelContextTools';
 import './globals.css';
 
 const sourceSans = Source_Sans_3({ subsets: ['latin'], weight: ['400', '600', '700'] });
@@ -182,6 +183,7 @@ export default function RootLayout({
         <SpeedInsights />
         <script src="/webmcp.js" defer />
         <WebMCPTools checklistCount={CHECKLIST_ITEM_COUNT} />
+        <ModelContextTools />
       </body>
     </html>
   );
