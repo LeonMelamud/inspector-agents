@@ -136,6 +136,7 @@ InspectAgents exposes a fully functional MCP server for AI agents to connect pro
 
 - **Endpoint**: `POST https://inspectagents.com/api/mcp/` (IMPORTANT: include the trailing slash)
 - **Discovery**: https://inspectagents.com/.well-known/mcp.json
+- **Guide**: https://inspectagents.com/mcp/ (InspectAgents MCP Server: client config, tools, test mode)
 - **Mode**: Stateless (no session tracking required)
 - **Transport**: JSON responses (no SSE streaming)
 
@@ -158,7 +159,7 @@ Accept: application/json, text/event-stream
 | `get_failure` | Get full details of a single failure by its unique ID (e.g. "chevrolet-car-sale") |
 | `assess_risk` | Run the AI risk assessment — provide currentlyUsing (yes/planning/no) and biggestFears array to get risk level and recommendations |
 | `get_checklist` | Retrieve the 67-point AI Agent Risk Checklist, optionally filtered by severity, section name, or search query |
-| `submit_feedback` | Submit feedback, corrections, or new AI incident reports for review by the InspectAgents team. Optional `idempotencyKey` makes retries safe |
+| `submit_feedback` | Submit feedback, corrections, or new AI incident reports for review by the InspectAgents team. Optional `idempotencyKey` makes retries safe; `"test": true` runs it in test mode (validated, nothing recorded) |
 
 Every tool declares an `outputSchema` and returns `structuredContent` (the same JSON is also in the text content). A `tools/call` for an unknown tool name returns JSON-RPC error `-32602` with the list of available tools; wrong arguments for a known tool return a result with `isError: true` and a message saying what to fix.
 
@@ -199,6 +200,17 @@ curl -X POST https://inspectagents.com/api/mcp/ \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_failures","arguments":{"query":"prompt injection","limit":5}}}'
 ```
 
+### Documentation MCP Server
+
+A separate, read-only MCP server at `POST https://inspectagents.com/api/mcp/docs/` (same headers) answers questions from the InspectAgents documentation: the API docs, the MCP guide, llms.txt, this file, the checklist, glossary, playbook and blog guides.
+
+| Tool | Description |
+|------|-------------|
+| `search_docs` | `query`, `limit` (1-20, default 5): ranked documentation sections with page path, URL, heading and snippet |
+| `get_doc` | `path` (e.g. `/docs/`, `/llms-full.txt`) or https://inspectagents.com URL, `offset`, `maxChars`: one page as Markdown, with `nextOffset` for long pages |
+
+Server card: https://inspectagents.com/.well-known/mcp/docs-server-card.json
+
 ### Common Mistakes
 
 | Mistake | Symptom | Fix |
@@ -218,6 +230,17 @@ Versioned in the URL path; every response carries `API-Version: 1`, RateLimit he
 | `GET /api/v1/checklist/` | Checklist items. Filters `severity`, `section`, `q`; pagination `limit` (1-100) and `cursor` |
 | `POST /api/v1/feedback/` | Submit feedback or an incident report; send `Idempotency-Key` to make retries safe (`/api/agent-feedback/` is the same endpoint) |
 
+### Test mode (sandbox)
+
+To exercise the write endpoints without touching production data, send `X-Test-Mode: true` (or `?test=1`) with `POST /api/v1/feedback/`, `/api/agent-feedback/`, `/api/subscribe/` or `/api/contact/`, or pass `"test": true` to the MCP tool `submit_feedback`. The request is validated and you get the normal response with `"test": true` (feedback ids start with `fb_test_`), but nothing is recorded, no idempotency key is stored and no email is sent. There is no separate sandbox host, and read endpoints never change data.
+
+```bash
+curl -X POST https://inspectagents.com/api/v1/feedback/ \
+  -H "Content-Type: application/json" \
+  -H "X-Test-Mode: true" \
+  -d '{"type":"feedback","message":"Trying the API"}'
+```
+
 List responses look like `{ "data": [...], "pagination": { "limit", "total", "has_more", "next_cursor" } }`; pass `next_cursor` as `cursor` for the next page.
 
 ## Markdown Versions of Pages
@@ -226,7 +249,11 @@ Append `.md` to any page URL (for example https://inspectagents.com/about.md or 
 
 ## WebMCP
 
-Pages on inspectagents.com register the same five tools with the browser's `document.modelContext` (WebMCP), so a browser agent on the site can call them directly.
+Pages on inspectagents.com register five tools with the browser's `document.modelContext` (WebMCP), so a browser agent on the site can call them directly: `search_failures`, `get_failure`, `get_risk_assessment` (the MCP tool `assess_risk`), `get_checklist` and `submit_feedback`.
+
+## Source Code
+
+InspectAgents is open on GitHub: https://github.com/LeonMelamud/inspector-agents
 
 ---
 Last updated: December 2026

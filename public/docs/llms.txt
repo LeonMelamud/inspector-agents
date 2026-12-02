@@ -9,10 +9,18 @@
 - **GET /api/agent-feedback** — Self-documenting API reference as JSON
 
 ### MCP Server (Model Context Protocol)
-- **POST /api/mcp/** — Streamable HTTP MCP endpoint (JSON-RPC 2.0)
+- **POST /api/mcp/** — Streamable HTTP MCP endpoint (JSON-RPC 2.0); guide: https://inspectagents.com/mcp/
 - Required Accept header: `application/json, text/event-stream`
 - Trailing slash required
 - Rate limit: 30 req/min per IP
+
+### Documentation MCP Server
+- **POST /api/mcp/docs/** — Read-only docs MCP server: `search_docs`, `get_doc`
+- Same headers and rate limit as the product server
+
+### Test mode (sandbox)
+- Send `X-Test-Mode: true` (or `?test=1`) to POST /api/v1/feedback/, /api/agent-feedback/, /api/subscribe/ or /api/contact/, or pass `"test": true` to the MCP tool `submit_feedback`
+- Validated as usual, normal response plus `"test": true`; nothing recorded, no email sent
 
 ### Agent Mode
 - **GET /?mode=agent** — Machine-readable JSON view of the full site

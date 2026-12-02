@@ -69,6 +69,8 @@ export async function GET() {
     versionedEndpoint: 'POST https://inspectagents.com/api/v1/feedback/',
     rateLimit: `${FEEDBACK_RATE_LIMIT.limit} requests per ${FEEDBACK_RATE_LIMIT.windowSeconds} seconds per IP (RateLimit headers on every response)`,
     idempotency: `Send an Idempotency-Key header (1-255 visible ASCII characters). A retry with the same key gets the same feedback id; repeats reaching the same server instance within ${IDEMPOTENCY_WINDOW_SECONDS / 3600} hours replay the stored response without recording the submission again.`,
+    testMode:
+      'Send an X-Test-Mode: true header (or ?test=1) to validate a submission without recording it: the response has the normal shape plus "test": true, the id starts with fb_test_, and nothing is logged, stored or emailed.',
     contact: 'hello@inspectagents.com',
     mainSite: 'https://inspectagents.com',
     relatedResources: {

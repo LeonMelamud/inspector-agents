@@ -42,4 +42,8 @@ Required headers:
 - `get_checklist`
 - `submit_feedback`
 
-All tools are public and require no authentication.
+All tools are public and require no authentication. `submit_feedback` takes `"test": true` for test mode
+(validated, nothing recorded); the REST write endpoints take an `X-Test-Mode: true` header.
+
+A separate read-only documentation MCP server is at `https://inspectagents.com/api/mcp/docs/` with
+`search_docs` and `get_doc`. Guide for both servers: https://inspectagents.com/mcp/
