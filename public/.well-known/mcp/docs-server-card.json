@@ -1,0 +1,43 @@
+{
+  "name": "InspectAgents Docs",
+  "description": "Read-only documentation MCP server for InspectAgents: search and read the InspectAgents API docs, MCP server guide, llms.txt, the AI Agent Risk Checklist page, glossary, playbook and blog guides. Free, no authentication.",
+  "version": "1.0.0",
+  "icon": "https://inspectagents.com/images/logo-300.png",
+  "serverUrl": "https://inspectagents.com/api/mcp/docs/",
+  "instructions": "Use search_docs to find the documentation sections that answer a question, then get_doc to read a whole page as Markdown. For the failures database, risk assessment or feedback, use the product MCP server at https://inspectagents.com/api/mcp/.",
+  "transport": "streamable-http",
+  "requiredHeaders": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream"
+  },
+  "capabilities": {
+    "tools": true,
+    "resources": false,
+    "prompts": false
+  },
+  "tools": [
+    {
+      "name": "search_docs",
+      "description": "Search the InspectAgents documentation and return the best-matching sections with page path, URL, heading and snippet",
+      "parameters": {
+        "query": { "type": "string", "description": "Question or keywords", "required": true },
+        "limit": { "type": "integer", "description": "1-20, default 5" }
+      }
+    },
+    {
+      "name": "get_doc",
+      "description": "Read one InspectAgents documentation page as Markdown by path or URL, in parts for long pages",
+      "parameters": {
+        "path": { "type": "string", "description": "Document path (e.g. '/docs/') or https://inspectagents.com URL", "required": true },
+        "offset": { "type": "integer", "description": "Character offset, default 0" },
+        "maxChars": { "type": "integer", "description": "1000-100000, default 30000" }
+      }
+    }
+  ],
+  "contact": {
+    "email": "hello@inspectagents.com",
+    "url": "https://inspectagents.com"
+  },
+  "documentation": "https://inspectagents.com/mcp/",
+  "productServer": "https://inspectagents.com/.well-known/mcp/server-card.json"
+}

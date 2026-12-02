@@ -34,6 +34,21 @@
       ]
     },
     {
+      "identifier": "urn:air:inspectagents.com:mcp:mcp-1",
+      "displayName": "InspectAgents MCP server (docs)",
+      "type": "application/mcp-server-card+json",
+      "url": "https://inspectagents.com/.well-known/mcp/docs-server-card.json",
+      "description": "InspectAgents documentation MCP server (Streamable HTTP, read-only, no auth): search and read the API docs, MCP guide, llms.txt, checklist, glossary and guides.",
+      "tags": [
+        "mcp",
+        "docs"
+      ],
+      "capabilities": [
+        "search_docs",
+        "get_doc"
+      ]
+    },
+    {
       "identifier": "urn:air:inspectagents.com:api:openapi",
       "displayName": "InspectAgents API (OpenAPI)",
       "type": "application/vnd.oai.openapi+json;version=3.1",
