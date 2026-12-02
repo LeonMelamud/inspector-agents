@@ -381,7 +381,8 @@ export function registerTools(server: McpServer): void {
       description:
         'Send feedback, a correction to an existing incident, a suggestion, or a report of a new AI failure to the ' +
         'InspectAgents team for review. Use it only when the user wants to contribute or correct data. Returns a ' +
-        'submission id; pass idempotencyKey so a retry returns the same id instead of creating a duplicate.',
+        'submission id; pass idempotencyKey so a retry returns the same id instead of creating a duplicate. ' +
+        'Pass test: true to try the call in test mode: it is validated but nothing is recorded.',
       inputSchema: {
         type: z
           .enum(['feedback', 'correction', 'incident', 'suggestion'])
@@ -405,6 +406,12 @@ export function registerTools(server: McpServer): void {
           .max(255)
           .optional()
           .describe('Client-chosen unique key (e.g. a UUID). Retrying with the same key returns the same submission id.'),
+        test: z
+          .boolean()
+          .optional()
+          .describe(
+            'Test mode (sandbox): true validates the submission and returns the normal result with test: true, but records nothing and notifies nobody.'
+          ),
       },
       outputSchema: {
         success: z.boolean(),
@@ -412,6 +419,7 @@ export function registerTools(server: McpServer): void {
         message: z.string(),
         note: z.string(),
         replayed: z.boolean().describe('True when this is a repeat of an earlier call with the same idempotencyKey'),
+        test: z.boolean().optional().describe('True when the call ran in test mode and nothing was recorded'),
       },
       annotations: {
         title: 'Submit Feedback',
@@ -421,12 +429,15 @@ export function registerTools(server: McpServer): void {
         openWorldHint: false,
       },
     },
-    async ({ type, message, source, url, idempotencyKey }) => {
+    async ({ type, message, source, url, idempotencyKey, test }) => {
       if (idempotencyKey) {
         const keyError = validateIdempotencyKey(idempotencyKey);
         if (keyError) return toolError({ error: keyError, code: 'INVALID_IDEMPOTENCY_KEY' });
       }
-      const outcome = recordFeedback({ type, message, source, url }, { channel: 'mcp', idempotencyKey });
+      const outcome = recordFeedback(
+        { type, message, source, url },
+        { channel: 'mcp', idempotencyKey, test: test === true }
+      );
       if (outcome.kind === 'conflict') {
         return toolError({
           error: 'This idempotencyKey was already used with different arguments. Use a new key for a new submission.',

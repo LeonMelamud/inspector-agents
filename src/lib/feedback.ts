@@ -6,12 +6,17 @@
  *
  * Submissions are written to the runtime log with logger.record, which prints
  * in production (there is no database); the team reviews them from there.
+ *
+ * Test mode (src/lib/test-mode.ts) validates a submission and answers with the
+ * normal shape plus `test: true`, but records nothing: no log line and no
+ * idempotency entry, so a later real call with the same key is still recorded.
  */
 
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
 import { createRateLimiter, getClientIp } from '@/lib/ratelimit';
+import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
 import {
   fingerprint,
   idFromKey,
@@ -41,12 +46,26 @@ export interface FeedbackResult {
   id: string;
   message: string;
   note: string;
+  /** Present (true) only in test mode */
+  test?: true;
 }
 
 export type RecordOutcome =
   | { kind: 'recorded'; result: FeedbackResult }
   | { kind: 'replayed'; result: FeedbackResult }
+  | { kind: 'test'; result: FeedbackResult }
   | { kind: 'conflict' };
+
+/** Response for a validated test-mode submission; nothing is recorded. */
+function testResult(key?: string): FeedbackResult {
+  return {
+    success: true,
+    id: key ? idFromKey('fb_test', IDEMPOTENCY_SCOPE, key) : `fb_test_${Date.now()}_${randomBytes(4).toString('hex')}`,
+    message: 'Test mode: the submission is valid. Nothing was recorded and nobody was notified.',
+    note: 'Send the same request without test mode to submit it for real.',
+    test: true,
+  };
+}
 
 /**
  * Record a feedback submission. With an idempotency key the id is derived from
@@ -55,8 +74,11 @@ export type RecordOutcome =
  */
 export function recordFeedback(
   input: FeedbackInput,
-  options: { channel: 'rest' | 'mcp'; idempotencyKey?: string },
+  options: { channel: 'rest' | 'mcp'; idempotencyKey?: string; test?: boolean },
 ): RecordOutcome {
+  // Test mode: validated by the caller, never logged or remembered
+  if (options.test) return { kind: 'test', result: testResult(options.idempotencyKey) };
+
   const normalized = {
     type: input.type,
     message: input.message.slice(0, 5000),
@@ -113,7 +135,12 @@ export async function handleFeedbackPost(
   extraHeaders: Record<string, string> = {},
 ): Promise<NextResponse> {
   const rl = feedbackLimiter.limit(getClientIp(request));
-  const headers = { ...extraHeaders, ...feedbackLimiter.headers(rl) };
+  const test = isTestModeRequest(request);
+  const headers = {
+    ...extraHeaders,
+    ...feedbackLimiter.headers(rl),
+    ...(test ? TEST_MODE_RESPONSE_HEADERS : {}),
+  };
 
   if (!rl.success) {
     logger.security('rate_limit_exceeded', { endpoint: 'feedback', retryAfter: rl.retryAfter });
@@ -178,7 +205,7 @@ export async function handleFeedbackPost(
       source: body.source ? String(body.source) : undefined,
       url: body.url ? String(body.url) : undefined,
     },
-    { channel: 'rest', idempotencyKey: idem.key },
+    { channel: 'rest', idempotencyKey: idem.key, test },
   );
 
   if (outcome.kind === 'conflict') {

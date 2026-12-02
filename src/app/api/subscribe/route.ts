@@ -10,6 +10,7 @@ import {
 import { logger } from '@/lib/logger';
 import { createContact, sendWelcomeEmail, isConfigured } from '@/lib/resend';
 import { readIdempotencyKey } from '@/lib/idempotency';
+import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
 
 /**
  * POST /api/subscribe
@@ -22,6 +23,8 @@ import { readIdempotencyKey } from '@/lib/idempotency';
  * - Optional Idempotency-Key header: passed to Resend, which drops a repeated
  *   welcome email with the same key for 24 hours (contact creation is already
  *   idempotent: an existing contact is not duplicated)
+ * - Test mode (X-Test-Mode: true or ?test=1): validates the input and returns
+ *   { success, message, test: true } without creating a contact or sending email
  */
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -63,6 +66,20 @@ export async function POST(request: NextRequest) {
 
     // Determine if this is a waitlist-only signup (no quiz data)
     const isWaitlistOnly = !riskLevel || Object.keys(quizAnswers).length === 0;
+
+    // Test mode: input is valid; create no contact, send no email, log nothing
+    if (isTestModeRequest(request)) {
+      return NextResponse.json(
+        {
+          success: true,
+          message: `Test mode: valid ${isWaitlistOnly ? 'waitlist' : 'quiz'} signup. No contact was created and no email was sent.`,
+          source,
+          ...(isWaitlistOnly ? {} : { riskLevel }),
+          test: true,
+        },
+        { headers: TEST_MODE_RESPONSE_HEADERS }
+      );
+    }
 
     if (!isConfigured()) {
       logger.warn('Resend not configured — subscription logged only', { email, source });
