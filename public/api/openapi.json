@@ -17,6 +17,10 @@
     {
       "url": "https://inspectagents.com",
       "description": "Production"
+    },
+    {
+      "url": "https://inspectagents.com",
+      "description": "Sandbox (test mode): the same host. Send X-Test-Mode: true (or ?test=1) on write requests; they are validated and answered normally with \"test\": true, but nothing is recorded and no email is sent. Read endpoints never change data."
     }
   ],
   "security": [],
