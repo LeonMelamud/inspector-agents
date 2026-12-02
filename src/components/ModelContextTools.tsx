@@ -143,7 +143,7 @@ export default function ModelContextTools() {
       modelContext.registerTool({
         name: 'submit_feedback',
         description:
-          'Send feedback, a correction, a suggestion or a new AI incident report to the InspectAgents team. Returns a submission id. Ask the person before sending.',
+          'Send feedback, a correction, a suggestion or a new AI incident report to the InspectAgents team. Returns a submission id; with test: true the submission is validated but not recorded.',
         inputSchema: {
           type: 'object',
           properties: {
