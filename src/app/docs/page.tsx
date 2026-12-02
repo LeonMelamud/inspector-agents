@@ -255,7 +255,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
               <thead><tr className="text-left text-gray-500"><th className="pb-2">Endpoint</th><th className="pb-2">Limit</th><th className="pb-2">Window</th></tr></thead>
               <tbody className="text-gray-300">
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/mcp/</td><td>30 requests</td><td>per minute per IP</td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2">GET /api/v1/*</td><td>60 requests</td><td>per minute per IP</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">GET /api/v1/* and /api/agent-view/</td><td>60 requests</td><td>per minute per IP (one shared budget)</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/feedback/ and /api/agent-feedback/</td><td>10 requests</td><td>per minute per IP</td></tr>
               </tbody>
             </table>
