@@ -104,6 +104,12 @@ export function htmlToMarkdown(html: string): string {
     /<(script|style|noscript|template|svg|iframe|nav|footer|form|button|select|textarea)\b[\s\S]*?<\/\1>/gi,
     '',
   );
+  // Any unpaired opening or closing tag of those elements (e.g. an unclosed <iframe) goes too
+  body = replaceUntilStable(
+    body,
+    /<\/?(script|style|noscript|template|svg|iframe|nav|footer|form|button|select|textarea)\b[^>]*>?/gi,
+    '',
+  );
   body = replaceUntilStable(body, /<(input|img|link|meta|source)\b[^>]*>/gi, '');
 
   // Preserve <pre> blocks verbatim behind placeholders
