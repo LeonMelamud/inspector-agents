@@ -290,7 +290,7 @@ ai:feedback_url = https://inspectagents.com/api/agent-feedback
 (fallback `navigator.modelContext`). Each `execute` calls `/api/mcp/`. Keep the definitions
 literal (no loops or computed names) so they stay readable in the bundle.
 WebMCP names are independent of MCP tool names and lead with a verb: the risk tool is registered as
-`get_risk_assessment` and calls the MCP tool `assess_risk` (renaming that would break MCP clients).
+`get_risk_assessment` and calls the MCP tool `assess_risk`, and `create_feedback_report` calls `submit_feedback` (renaming that would break MCP clients).
 `public/webmcp.js` + `WebMCPTools.tsx` is the separate third-party chat widget.
 
 ## Markdown for agents
