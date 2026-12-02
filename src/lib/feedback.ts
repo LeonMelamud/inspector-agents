@@ -1,0 +1,198 @@
+/**
+ * Agent feedback: one implementation shared by
+ *   - POST /api/v1/feedback/       (versioned REST)
+ *   - POST /api/agent-feedback/    (unversioned alias kept for existing clients)
+ *   - MCP tool submit_feedback
+ *
+ * Submissions are recorded in the structured log (there is no database).
+ */
+
+import { randomBytes } from 'node:crypto';
+import { NextRequest, NextResponse } from 'next/server';
+import { logger } from '@/lib/logger';
+import { createRateLimiter, getClientIp } from '@/lib/ratelimit';
+import {
+  fingerprint,
+  idFromKey,
+  lookupIdempotent,
+  readIdempotencyKey,
+  rememberIdempotent,
+} from '@/lib/idempotency';
+
+export const FEEDBACK_TYPES = ['feedback', 'correction', 'incident', 'suggestion'] as const;
+export type FeedbackType = (typeof FEEDBACK_TYPES)[number];
+
+/** 10 submissions per minute per IP, shared by the REST routes */
+export const FEEDBACK_RATE_LIMIT = { limit: 10, windowSeconds: 60 };
+const feedbackLimiter = createRateLimiter({ ...FEEDBACK_RATE_LIMIT, prefix: 'feedback' });
+
+const IDEMPOTENCY_SCOPE = 'feedback';
+
+export interface FeedbackInput {
+  type: FeedbackType;
+  message: string;
+  source?: string;
+  url?: string;
+}
+
+export interface FeedbackResult {
+  success: true;
+  id: string;
+  message: string;
+  note: string;
+}
+
+export type RecordOutcome =
+  | { kind: 'recorded'; result: FeedbackResult }
+  | { kind: 'replayed'; result: FeedbackResult }
+  | { kind: 'conflict' };
+
+/**
+ * Record a feedback submission. With an idempotency key the id is derived from
+ * the key, and a repeat within the replay window returns the first result
+ * without logging the submission again.
+ */
+export function recordFeedback(
+  input: FeedbackInput,
+  options: { channel: 'rest' | 'mcp'; idempotencyKey?: string },
+): RecordOutcome {
+  const normalized = {
+    type: input.type,
+    message: input.message.slice(0, 5000),
+    source: input.source ? input.source.slice(0, 200) : 'unknown',
+    url: input.url ? input.url.slice(0, 500) : undefined,
+  };
+  const key = options.idempotencyKey;
+  const fp = fingerprint(normalized);
+
+  if (key) {
+    const prior = lookupIdempotent(IDEMPOTENCY_SCOPE, key, fp);
+    if (prior.kind === 'conflict') return { kind: 'conflict' };
+    if (prior.kind === 'replay') return { kind: 'replayed', result: prior.body as FeedbackResult };
+  }
+
+  const id = key
+    ? idFromKey('fb', IDEMPOTENCY_SCOPE, key)
+    : `fb_${Date.now()}_${randomBytes(4).toString('hex')}`;
+
+  logger.info('Agent feedback received', {
+    id,
+    type: normalized.type,
+    source: normalized.source,
+    url: normalized.url,
+    messageLength: normalized.message.length,
+    channel: options.channel,
+    idempotent: Boolean(key),
+  });
+
+  const result: FeedbackResult = {
+    success: true,
+    id,
+    message: 'Thank you for your submission. InspectAgents reviews all agent feedback.',
+    note: 'For urgent corrections or new incident reports, also email hello@inspectagents.com',
+  };
+
+  if (key) rememberIdempotent(IDEMPOTENCY_SCOPE, key, fp, 200, result);
+  return { kind: 'recorded', result };
+}
+
+function errorJson(
+  status: number,
+  body: Record<string, unknown>,
+  headers: Record<string, string>,
+): NextResponse {
+  return NextResponse.json({ status, ...body }, { status, headers });
+}
+
+/** Shared POST handler for the REST feedback routes. */
+export async function handleFeedbackPost(
+  request: NextRequest,
+  extraHeaders: Record<string, string> = {},
+): Promise<NextResponse> {
+  const rl = feedbackLimiter.limit(getClientIp(request));
+  const headers = { ...extraHeaders, ...feedbackLimiter.headers(rl) };
+
+  if (!rl.success) {
+    logger.security('rate_limit_exceeded', { endpoint: 'feedback', retryAfter: rl.retryAfter });
+    return errorJson(
+      429,
+      {
+        error: 'Too many requests',
+        code: 'RATE_LIMITED',
+        message: `Limit is ${FEEDBACK_RATE_LIMIT.limit} submissions per ${FEEDBACK_RATE_LIMIT.windowSeconds} seconds. Retry after ${rl.retryAfter} seconds.`,
+      },
+      headers,
+    );
+  }
+
+  const idem = readIdempotencyKey(request);
+  if (idem.error) {
+    return errorJson(400, { error: idem.error, code: 'INVALID_IDEMPOTENCY_KEY' }, headers);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const parsed = await request.json();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object');
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return errorJson(
+      400,
+      { error: 'Invalid request body. Send JSON with { type, message }.', code: 'INVALID_JSON' },
+      headers,
+    );
+  }
+
+  if (!body.type || !body.message) {
+    return errorJson(
+      400,
+      {
+        error: 'Missing required fields',
+        code: 'VALIDATION_ERROR',
+        required: ['type', 'message'],
+        optional: ['source', 'url'],
+        types: [...FEEDBACK_TYPES],
+      },
+      headers,
+    );
+  }
+
+  if (!FEEDBACK_TYPES.includes(body.type as FeedbackType)) {
+    return errorJson(
+      400,
+      {
+        error: `Invalid type. Must be one of: ${FEEDBACK_TYPES.join(', ')}`,
+        code: 'VALIDATION_ERROR',
+      },
+      headers,
+    );
+  }
+
+  const outcome = recordFeedback(
+    {
+      type: body.type as FeedbackType,
+      message: String(body.message),
+      source: body.source ? String(body.source) : undefined,
+      url: body.url ? String(body.url) : undefined,
+    },
+    { channel: 'rest', idempotencyKey: idem.key },
+  );
+
+  if (outcome.kind === 'conflict') {
+    return errorJson(
+      422,
+      {
+        error: 'This Idempotency-Key was already used with a different request body.',
+        code: 'IDEMPOTENCY_KEY_REUSED',
+      },
+      headers,
+    );
+  }
+
+  const responseHeaders: Record<string, string> = { ...headers };
+  if (idem.key) {
+    responseHeaders['Idempotency-Key'] = idem.key;
+    responseHeaders['Idempotent-Replayed'] = outcome.kind === 'replayed' ? 'true' : 'false';
+  }
+  return NextResponse.json(outcome.result, { status: 200, headers: responseHeaders });
+}

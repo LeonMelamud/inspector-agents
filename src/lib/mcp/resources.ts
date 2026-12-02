@@ -11,6 +11,9 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { failures } from '@/app/failures/data';
 import { CHECKLIST_SECTIONS, CHECKLIST_ITEM_COUNT } from '@/lib/mcp/data/checklist';
 
+/** MIME type MCP Apps hosts expect for UI resources (MCP Apps extension, SEP-1865) */
+const MCP_APP_MIME_TYPE = 'text/html;profile=mcp-app';
+
 export function registerResources(server: McpServer): void {
   // ── Failures database ─────────────────────────────────────────────────
   server.resource(
@@ -98,13 +101,13 @@ export function registerResources(server: McpServer): void {
     {
       description:
         'MCP Apps-compatible HTML overview of InspectAgents capabilities, tools, and recommended next actions.',
-      mimeType: 'text/html',
+      mimeType: MCP_APP_MIME_TYPE,
     },
     async () => ({
       contents: [
         {
           uri: 'ui://inspectagents/overview',
-          mimeType: 'text/html',
+          mimeType: MCP_APP_MIME_TYPE,
           text: `<!doctype html>
 <html lang="en">
   <head>

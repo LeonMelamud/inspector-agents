@@ -50,13 +50,17 @@
     {
       "uri": "ui://inspectagents/overview",
       "description": "MCP Apps-compatible HTML overview for agent UI surfaces",
-      "mimeType": "text/html"
+      "mimeType": "text/html;profile=mcp-app"
     }
   ],
   "mcpServers": {
     "inspectagents": {
       "url": "https://inspectagents.com/api/mcp/",
-      "transport": "streamable-http"
+      "transport": "streamable-http",
+      "requiredHeaders": {
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream"
+      }
     }
   }
 }

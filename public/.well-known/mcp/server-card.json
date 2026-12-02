@@ -74,7 +74,7 @@
     {
       "uri": "ui://inspectagents/overview",
       "description": "MCP Apps-compatible HTML overview of InspectAgents tools and recommended use cases",
-      "mimeType": "text/html"
+      "mimeType": "text/html;profile=mcp-app"
     }
   ],
   "contact": {
