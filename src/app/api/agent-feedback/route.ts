@@ -1,83 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { logger } from '@/lib/logger';
+import { FEEDBACK_RATE_LIMIT, handleFeedbackPost } from '@/lib/feedback';
+import { IDEMPOTENCY_WINDOW_SECONDS } from '@/lib/idempotency';
 
 /**
- * POST /api/agent-feedback
- * 
- * Endpoint for AI agents to submit feedback, corrections, or new incident reports.
- * This makes InspectAgents discoverable and interactive for AI systems.
- * 
+ * POST /api/agent-feedback/
+ *
+ * Unversioned alias of POST /api/v1/feedback/, kept for existing clients.
+ * Same handler: rate limited, supports the Idempotency-Key header.
+ *
  * Expected body:
  * {
  *   type: "feedback" | "correction" | "incident" | "suggestion",
  *   message: string,
  *   source?: string,      // Which AI agent is submitting (e.g., "ChatGPT", "Claude", "Perplexity")
- *   url?: string,         // URL reference if applicable
- *   metadata?: object     // Any additional context
+ *   url?: string          // URL reference if applicable
  * }
  */
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-
-    // Validate required fields
-    if (!body.type || !body.message) {
-      return NextResponse.json(
-        {
-          error: 'Missing required fields',
-          required: ['type', 'message'],
-          optional: ['source', 'url', 'metadata'],
-          types: ['feedback', 'correction', 'incident', 'suggestion'],
-        },
-        { status: 400 }
-      );
-    }
-
-    const validTypes = ['feedback', 'correction', 'incident', 'suggestion'];
-    if (!validTypes.includes(body.type)) {
-      return NextResponse.json(
-        {
-          error: `Invalid type. Must be one of: ${validTypes.join(', ')}`,
-        },
-        { status: 400 }
-      );
-    }
-
-    // Sanitize and limit input sizes
-    const feedback = {
-      type: String(body.type).slice(0, 50),
-      message: String(body.message).slice(0, 5000),
-      source: body.source ? String(body.source).slice(0, 200) : 'unknown',
-      url: body.url ? String(body.url).slice(0, 500) : undefined,
-      timestamp: new Date().toISOString(),
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      userAgent: request.headers.get('user-agent') || 'unknown',
-    };
-
-    // Log the feedback (in production, this would go to a database)
-    logger.info('Agent feedback received', {
-      type: feedback.type,
-      source: feedback.source,
-      messageLength: feedback.message.length,
-      timestamp: feedback.timestamp,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: 'Thank you for your feedback. InspectAgents reviews all agent submissions.',
-      id: `fb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-      note: 'For urgent corrections or new incident reports, also email hello@inspectagents.com',
-    });
-  } catch (error) {
-    logger.error('Agent feedback error', {
-      error: error instanceof Error ? error.message : String(error),
-    });
-
-    return NextResponse.json(
-      { error: 'Invalid request body. Send JSON with { type, message }.' },
-      { status: 400 }
-    );
-  }
+  return handleFeedbackPost(request);
 }
 
 /**
@@ -126,7 +66,9 @@ export async function GET() {
         },
       },
     },
-    rateLimit: '10 requests per minute',
+    versionedEndpoint: 'POST https://inspectagents.com/api/v1/feedback/',
+    rateLimit: `${FEEDBACK_RATE_LIMIT.limit} requests per ${FEEDBACK_RATE_LIMIT.windowSeconds} seconds per IP (RateLimit headers on every response)`,
+    idempotency: `Send an Idempotency-Key header (1-255 visible ASCII characters). A retry with the same key gets the same feedback id; repeats reaching the same server instance within ${IDEMPOTENCY_WINDOW_SECONDS / 3600} hours replay the stored response without recording the submission again.`,
     contact: 'hello@inspectagents.com',
     mainSite: 'https://inspectagents.com',
     relatedResources: {

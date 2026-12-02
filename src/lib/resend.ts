@@ -83,6 +83,8 @@ export async function sendWelcomeEmail(input: {
   firstName: string;
   riskLevel: 'low' | 'medium' | 'high';
   topPainPoints: string[];
+  /** Client Idempotency-Key; Resend drops a repeat send with the same key for 24 hours */
+  idempotencyKey?: string;
 }): Promise<void> {
   try {
     const r = ensureResend();
@@ -106,7 +108,7 @@ export async function sendWelcomeEmail(input: {
       to: input.email,
       subject: subjects[input.riskLevel],
       react: createElement(Template, { firstName: input.firstName, topPainPoints: input.topPainPoints }),
-    });
+    }, input.idempotencyKey ? { idempotencyKey: `welcome/${input.idempotencyKey}` } : undefined);
 
     if (result.error) {
       logger.error('Resend API error sending welcome email', {
