@@ -9,6 +9,7 @@
  * All API routes delegate to this module instead of initializing Resend themselves.
  */
 
+import { createHash } from 'node:crypto';
 import { Resend } from 'resend';
 import { createElement } from 'react';
 import { logger } from '@/lib/logger';
@@ -75,6 +76,11 @@ export async function createContact(input: CreateContactInput): Promise<string |
 
 // ─── Transactional emails ───────────────────────────────────────────────────────
 
+/** Resend caps idempotency keys at 256 characters, so send a fixed-length hash */
+function welcomeIdempotencyKey(clientKey: string): string {
+  return `welcome/${createHash('sha256').update(clientKey).digest('hex')}`;
+}
+
 /**
  * Send a welcome email based on the user's quiz risk level.
  */
@@ -83,6 +89,8 @@ export async function sendWelcomeEmail(input: {
   firstName: string;
   riskLevel: 'low' | 'medium' | 'high';
   topPainPoints: string[];
+  /** Client Idempotency-Key; Resend drops a repeat send with the same key for 24 hours */
+  idempotencyKey?: string;
 }): Promise<void> {
   try {
     const r = ensureResend();
@@ -106,7 +114,7 @@ export async function sendWelcomeEmail(input: {
       to: input.email,
       subject: subjects[input.riskLevel],
       react: createElement(Template, { firstName: input.firstName, topPainPoints: input.topPainPoints }),
-    });
+    }, input.idempotencyKey ? { idempotencyKey: welcomeIdempotencyKey(input.idempotencyKey) } : undefined);
 
     if (result.error) {
       logger.error('Resend API error sending welcome email', {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sanitizeEmail, sanitizeName, sanitizeInput } from '@/lib/sanitize';
-import { rateLimiters, getClientIp, getRateLimitHeaders } from '@/lib/ratelimit';
+import { rateLimiters, getClientIp } from '@/lib/ratelimit';
 import { logger } from '@/lib/logger';
 import { sendContactConfirmation, generateRefNumber, isConfigured } from '@/lib/resend';
 
@@ -9,7 +9,7 @@ import { sendContactConfirmation, generateRefNumber, isConfigured } from '@/lib/
  * Receive a contact form submission and forward it via Resend email.
  *
  * Security features:
- * - Rate limiting (2 requests per 5 minutes per IP)
+ * - Rate limiting (2 requests per minute per IP)
  * - Input sanitization
  * - Length limits on all fields
  */
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
         },
         {
           status: 429,
-          headers: getRateLimitHeaders(rateLimitResult),
+          headers: rateLimiters.strict.headers(rateLimitResult),
         },
       );
     }

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "InspectAgents API",
-    "description": "API for AI agents to interact with InspectAgents — a public database of documented AI chatbot failures. Includes REST endpoints for feedback submission and a Model Context Protocol (MCP) server for programmatic access to the failures database, risk assessment, and deployment checklists.",
-    "version": "1.1.0",
+    "description": "InspectAgents API: REST and Model Context Protocol (MCP) access to the InspectAgents database of documented, source-cited AI chatbot and agent failures, the AI Agent Risk Checklist, and agent feedback submission. No authentication.\n\n**Versioning.** The REST API is versioned in the URL path: the current major version is `/api/v1/`, and every v1 response carries an `API-Version: 1` header. Changes inside v1 are additive only (new fields or new optional parameters). A breaking change ships under a new path version (`/api/v2/`); the replaced version then answers with `Deprecation` and `Sunset` response headers before it is removed. `POST /api/agent-feedback/` is an unversioned alias of `POST /api/v1/feedback/`, kept for existing clients.\n\n**Pagination.** List endpoints take `limit` and an opaque `cursor` and return `{ data, pagination: { limit, total, has_more, next_cursor } }`, plus a `Link: <...>; rel=\"next\"` header when another page exists. Pass `next_cursor` back as `cursor` to get the next page.\n\n**Rate limits.** Every response from a rate-limited endpoint carries `RateLimit-Policy`, `RateLimit`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers; a 429 also carries `Retry-After`. Limits are counted per IP per server instance.\n\n**Idempotency.** Feedback submissions accept an `Idempotency-Key` header. The returned id is derived from the key, so a retry with the same key gets the same id; a repeat that reaches the same server instance within 24 hours returns the stored response (`Idempotent-Replayed: true`) without recording the submission again, and a reused key with a different body gets 422.",
+    "version": "1.2.0",
     "contact": {
       "email": "hello@inspectagents.com",
       "url": "https://inspectagents.com"
@@ -19,13 +19,628 @@
       "description": "Production"
     }
   ],
+  "security": [],
   "paths": {
-    "/api/agent-feedback": {
+    "/api/v1/failures/": {
+      "get": {
+        "operationId": "listFailures",
+        "summary": "List documented AI failures",
+        "description": "Lists documented AI chatbot and agent failures, filtered by keyword, category, severity or year, with cursor pagination. Use it to find real incidents to cite; fetch one record with getFailure.",
+        "tags": [
+          "Failures"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Free-text search across title, company, description and impact"
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "$ref": "#/components/schemas/FailureCategory"
+            },
+            "description": "Filter by category"
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "schema": {
+              "$ref": "#/components/schemas/FailureSeverity"
+            },
+            "description": "Filter by severity"
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            },
+            "description": "Filter by incident year, e.g. 2024"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "description": "Page size"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque cursor from pagination.next_cursor of the previous page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of failures",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              },
+              "Link": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "RFC 8288 link to the next page (rel=\"next\"), present when has_more is true"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailurePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/failures/{id}/": {
+      "get": {
+        "operationId": "getFailure",
+        "summary": "Get one documented AI failure",
+        "description": "Returns the full record of one documented AI failure, including source URL and prevention strategies.",
+        "tags": [
+          "Failures"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Failure id from listFailures, e.g. chevrolet-car-sale"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The failure record",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No failure with that id",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/checklist/": {
+      "get": {
+        "operationId": "listChecklistItems",
+        "summary": "List AI Agent Risk Checklist items",
+        "description": "Lists items of the AI Agent Risk Checklist (pre-deployment tests for AI agents), filtered by severity, section or keyword, with cursor pagination.",
+        "tags": [
+          "Checklist"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "severity",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "critical",
+                "high",
+                "medium"
+              ]
+            },
+            "description": "Filter by severity"
+          },
+          {
+            "in": "query",
+            "name": "section",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by section name (substring match), e.g. Prompt Injection"
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Free-text search across item names and descriptions"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "description": "Page size"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque cursor from pagination.next_cursor of the previous page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of checklist items",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              },
+              "Link": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "RFC 8288 link to the next page (rel=\"next\"), present when has_more is true"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feedback/": {
       "post": {
-        "operationId": "submitAgentFeedback",
-        "summary": "Submit feedback, correction, or incident report",
-        "description": "AI agents can submit feedback, suggest corrections to existing entries, or report new AI chatbot incidents for inclusion in the database. No authentication required.",
-        "tags": ["Feedback"],
+        "operationId": "submitFeedback",
+        "summary": "Submit feedback, a correction, or an incident report",
+        "description": "Send feedback, a correction to an existing incident, a suggestion, or a new AI incident report for review. Limited to 10 submissions per minute per IP. Send an Idempotency-Key to make retries safe.",
+        "tags": [
+          "Feedback"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x21-\\x7e]+$"
+            },
+            "description": "Client-chosen unique key (a UUID works well) that makes retries safe: the same key always yields the same feedback id, and a repeat within 24 hours on the same server instance replays the stored response instead of recording a duplicate."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -57,7 +672,57 @@
         },
         "responses": {
           "200": {
-            "description": "Feedback received successfully",
+            "description": "Feedback recorded (or replayed for a repeated Idempotency-Key)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              },
+              "Idempotency-Key": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Echo of the request's Idempotency-Key"
+              },
+              "Idempotent-Replayed": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "true when this response is a replay of an earlier request with the same key"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -67,57 +732,387 @@
             }
           },
           "400": {
-            "description": "Invalid request — missing required fields or invalid type",
+            "description": "Invalid JSON, missing or invalid fields, or a malformed Idempotency-Key",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key reused with a different request body",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
                 },
-                "example": {
-                  "error": "Missing required fields",
-                  "required": ["type", "message"],
-                  "optional": ["source", "url", "metadata"],
-                  "types": ["feedback", "correction", "incident", "suggestion"]
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
           },
           "429": {
-            "description": "Rate limit exceeded (10 requests per minute per IP)",
+            "description": "Rate limit exceeded",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            },
-            "headers": {
-              "X-RateLimit-Limit": { "schema": { "type": "integer" }, "description": "Maximum requests per window" },
-              "X-RateLimit-Remaining": { "schema": { "type": "integer" }, "description": "Remaining requests in current window" },
-              "X-RateLimit-Reset": { "schema": { "type": "integer" }, "description": "Unix timestamp when the rate limit resets" }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
-              }
             }
           }
         }
-      },
-      "get": {
-        "operationId": "getAgentFeedbackDocs",
-        "summary": "Get API documentation for the feedback endpoint",
-        "description": "Returns self-documenting API documentation with usage examples and parameter descriptions.",
-        "tags": ["Feedback"],
+      }
+    },
+    "/api/agent-feedback/": {
+      "post": {
+        "operationId": "submitAgentFeedback",
+        "summary": "Submit feedback (unversioned alias)",
+        "description": "Unversioned alias of submitFeedback (POST /api/v1/feedback/), kept for existing clients. Same validation, rate limit and Idempotency-Key handling. A GET on this path returns human-readable usage notes.",
+        "tags": [
+          "Feedback"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x21-\\x7e]+$"
+            },
+            "description": "Client-chosen unique key (a UUID works well) that makes retries safe: the same key always yields the same feedback id, and a repeat within 24 hours on the same server instance replays the stored response instead of recording a duplicate."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              },
+              "examples": {
+                "incident": {
+                  "summary": "Report a new AI incident",
+                  "value": {
+                    "type": "incident",
+                    "message": "Company X AI chatbot leaked internal pricing data when asked about competitors",
+                    "source": "Claude",
+                    "url": "https://example.com/article"
+                  }
+                },
+                "feedback": {
+                  "summary": "General feedback",
+                  "value": {
+                    "type": "feedback",
+                    "message": "The failures database is very useful for pre-deployment testing",
+                    "source": "ChatGPT"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "API documentation",
+            "description": "Feedback recorded (or replayed for a repeated Idempotency-Key)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Idempotency-Key": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Echo of the request's Idempotency-Key"
+              },
+              "Idempotent-Replayed": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "true when this response is a replay of an earlier request with the same key"
+              }
+            },
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ApiDocumentation" }
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, missing or invalid fields, or a malformed Idempotency-Key",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key reused with a different request body",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -128,14 +1123,19 @@
       "post": {
         "operationId": "mcpJsonRpc",
         "summary": "MCP Streamable HTTP endpoint (JSON-RPC 2.0)",
-        "description": "Model Context Protocol server endpoint. IMPORTANT: Use trailing slash (/api/mcp/) and include Accept header. Send JSON-RPC 2.0 messages to interact with tools: search_failures, get_failure, assess_risk, get_checklist, submit_feedback.",
-        "tags": ["MCP"],
+        "description": "Model Context Protocol server (Streamable HTTP, JSON-RPC 2.0, stateless). Use the trailing slash and send Accept: application/json, text/event-stream. Tools: search_failures, get_failure, assess_risk, get_checklist, submit_feedback; each declares an outputSchema and returns structuredContent. A tools/call for an unknown tool name returns JSON-RPC error -32602.",
+        "tags": [
+          "MCP"
+        ],
         "parameters": [
           {
             "in": "header",
             "name": "Accept",
             "required": true,
-            "schema": { "type": "string", "default": "application/json, text/event-stream" },
+            "schema": {
+              "type": "string",
+              "default": "application/json, text/event-stream"
+            },
             "description": "REQUIRED. Must include 'application/json, text/event-stream'. Server returns 406 without this."
           }
         ],
@@ -143,41 +1143,284 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/JsonRpcRequest" },
+              "schema": {
+                "$ref": "#/components/schemas/JsonRpcRequest"
+              },
               "examples": {
                 "initialize": {
                   "summary": "Step 1: Initialize",
-                  "value": { "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": { "name": "my-agent", "version": "1.0.0" } } }
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {
+                      "protocolVersion": "2025-03-26",
+                      "capabilities": {},
+                      "clientInfo": {
+                        "name": "my-agent",
+                        "version": "1.0.0"
+                      }
+                    }
+                  }
                 },
                 "tools_list": {
                   "summary": "Step 2: List tools",
-                  "value": { "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} }
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/list",
+                    "params": {}
+                  }
                 },
                 "tools_call": {
                   "summary": "Step 3: Call a tool",
-                  "value": { "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "search_failures", "arguments": { "query": "prompt injection", "limit": 5 } } }
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "search_failures",
+                      "arguments": {
+                        "query": "prompt injection",
+                        "limit": 5
+                      }
+                    }
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "JSON-RPC 2.0 response", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JsonRpcResponse" } } } },
-          "405": { "description": "Method Not Allowed — only POST", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JsonRpcError" } } } },
-          "406": { "description": "Not Acceptable — missing Accept header", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JsonRpcError" } } } },
-          "429": { "description": "Rate limit exceeded (30 req/min)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JsonRpcError" } } }, "headers": { "X-RateLimit-Limit": { "schema": { "type": "integer" } }, "X-RateLimit-Remaining": { "schema": { "type": "integer" } } } },
-          "500": { "description": "Internal server error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JsonRpcError" } } } }
+          "200": {
+            "description": "JSON-RPC 2.0 response (result or error)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/JsonRpcResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed — only POST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcError"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable — missing Accept header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (30 requests per minute per IP)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcError"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "/?mode=agent": {
+    "/api/agent-view/": {
       "get": {
         "operationId": "getAgentView",
-        "summary": "Get structured agent-mode view",
-        "description": "Returns comprehensive JSON for AI agents with capabilities, integration endpoints, pricing, and when-to-use guidance.",
-        "tags": ["Discovery"],
+        "summary": "Get the structured agent-mode view of the site",
+        "description": "Returns JSON for AI agents with capabilities, integration endpoints, discovery files, pricing and when-to-use guidance. Any page URL with ?mode=agent serves the same document.",
+        "tags": [
+          "Discovery"
+        ],
         "responses": {
-          "200": { "description": "Agent-mode JSON view", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AgentView" } } } }
+          "200": {
+            "description": "Agent-mode JSON view",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentView"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (60 requests per minute per IP)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -186,101 +1429,666 @@
     "schemas": {
       "FeedbackRequest": {
         "type": "object",
-        "required": ["type", "message"],
+        "required": [
+          "type",
+          "message"
+        ],
         "properties": {
-          "type": { "type": "string", "enum": ["feedback", "correction", "incident", "suggestion"], "description": "Type of submission" },
-          "message": { "type": "string", "maxLength": 5000, "description": "The feedback content or incident description" },
-          "source": { "type": "string", "description": "Which AI agent is submitting" },
-          "url": { "type": "string", "format": "uri", "description": "Reference URL" },
-          "metadata": { "type": "object", "description": "Additional context" }
+          "type": {
+            "type": "string",
+            "enum": [
+              "feedback",
+              "correction",
+              "incident",
+              "suggestion"
+            ],
+            "description": "Type of submission"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "The feedback content or incident description"
+          },
+          "source": {
+            "type": "string",
+            "description": "Which AI agent is submitting",
+            "maxLength": 200
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Reference URL",
+            "maxLength": 500
+          }
         }
       },
       "FeedbackResponse": {
         "type": "object",
-        "required": ["success", "id", "message"],
+        "required": [
+          "success",
+          "id",
+          "message",
+          "note"
+        ],
         "properties": {
-          "success": { "type": "boolean", "example": true },
-          "message": { "type": "string", "example": "Thank you for your submission" },
-          "id": { "type": "string", "description": "Unique feedback ID", "example": "fb_1714700000000_abc123" },
-          "note": { "type": "string", "example": "For urgent corrections, also email hello@inspectagents.com" }
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "description": "Feedback id; derived from the Idempotency-Key when one is sent",
+            "example": "fb_5d1c0a3e9b7f2a6c4e8d1f0b"
+          },
+          "message": {
+            "type": "string",
+            "example": "Thank you for your submission. InspectAgents reviews all agent feedback."
+          },
+          "note": {
+            "type": "string",
+            "example": "For urgent corrections or new incident reports, also email hello@inspectagents.com"
+          }
         }
       },
       "ErrorResponse": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
-          "error": { "type": "string", "example": "Missing required fields" },
-          "status": { "type": "integer", "example": 400 },
-          "message": { "type": "string", "example": "Invalid request body" },
-          "code": { "type": "string", "example": "VALIDATION_ERROR" },
-          "required": { "type": "array", "items": { "type": "string" }, "example": ["type", "message"] },
-          "availableEndpoints": { "type": "object" },
-          "documentation": { "type": "string", "format": "uri", "example": "https://inspectagents.com/llms-full.txt" }
+          "error": {
+            "type": "string",
+            "description": "Human-readable error",
+            "example": "Missing required fields"
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable code",
+            "enum": [
+              "VALIDATION_ERROR",
+              "INVALID_JSON",
+              "INVALID_IDEMPOTENCY_KEY",
+              "IDEMPOTENCY_KEY_REUSED",
+              "RATE_LIMITED",
+              "NOT_FOUND"
+            ]
+          },
+          "status": {
+            "type": "integer",
+            "example": 400
+          },
+          "message": {
+            "type": "string"
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optional": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "documentation": {
+            "type": "string",
+            "format": "uri"
+          }
         }
       },
       "JsonRpcRequest": {
         "type": "object",
-        "required": ["jsonrpc", "method"],
+        "required": [
+          "jsonrpc",
+          "method"
+        ],
         "properties": {
-          "jsonrpc": { "type": "string", "enum": ["2.0"], "description": "JSON-RPC version, must be '2.0'" },
-          "id": { "oneOf": [{ "type": "string" }, { "type": "number" }], "description": "Request identifier" },
-          "method": { "type": "string", "enum": ["initialize", "tools/list", "tools/call", "resources/list", "resources/read"], "description": "MCP method to invoke" },
-          "params": { "type": "object", "description": "Method-specific parameters" }
+          "jsonrpc": {
+            "type": "string",
+            "enum": [
+              "2.0"
+            ],
+            "description": "JSON-RPC version, must be '2.0'"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Request identifier"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "initialize",
+              "tools/list",
+              "tools/call",
+              "resources/list",
+              "resources/read"
+            ],
+            "description": "MCP method to invoke"
+          },
+          "params": {
+            "type": "object",
+            "description": "Method-specific parameters",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Tool name for tools/call"
+              },
+              "arguments": {
+                "type": "object",
+                "description": "Tool arguments for tools/call",
+                "additionalProperties": true
+              },
+              "uri": {
+                "type": "string",
+                "description": "Resource URI for resources/read"
+              },
+              "protocolVersion": {
+                "type": "string",
+                "description": "For initialize"
+              },
+              "capabilities": {
+                "type": "object",
+                "description": "Client capabilities, for initialize"
+              },
+              "clientInfo": {
+                "type": "object",
+                "description": "Client name and version, for initialize",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "additionalProperties": true
+          }
         }
       },
       "JsonRpcResponse": {
         "type": "object",
-        "required": ["jsonrpc", "id"],
+        "required": [
+          "jsonrpc",
+          "id"
+        ],
         "properties": {
-          "jsonrpc": { "type": "string", "enum": ["2.0"] },
-          "id": { "oneOf": [{ "type": "string" }, { "type": "number" }, { "type": "null" }] },
-          "result": { "type": "object", "description": "Successful response payload" }
-        }
-      },
-      "JsonRpcError": {
-        "type": "object",
-        "required": ["jsonrpc", "error"],
-        "properties": {
-          "jsonrpc": { "type": "string", "enum": ["2.0"] },
-          "id": { "oneOf": [{ "type": "string" }, { "type": "number" }, { "type": "null" }] },
-          "error": {
+          "jsonrpc": {
+            "type": "string",
+            "enum": [
+              "2.0"
+            ]
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
             "type": "object",
-            "required": ["code", "message"],
+            "description": "Method result. For tools/call: content, structuredContent and isError.",
             "properties": {
-              "code": { "type": "integer", "description": "JSON-RPC error code", "example": -32603 },
-              "message": { "type": "string", "description": "Human-readable error message", "example": "Internal server error" }
+              "content": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "structuredContent": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "isError": {
+                "type": "boolean"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "inputSchema": {
+                      "type": "object"
+                    },
+                    "outputSchema": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
             }
           }
         }
       },
-      "ApiDocumentation": {
+      "JsonRpcError": {
         "type": "object",
+        "required": [
+          "jsonrpc",
+          "error"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "version": { "type": "string" },
-          "endpoints": { "type": "object" }
+          "jsonrpc": {
+            "type": "string",
+            "enum": [
+              "2.0"
+            ]
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer",
+                "description": "JSON-RPC error code",
+                "example": -32603
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable error message",
+                "example": "Internal server error"
+              },
+              "data": {
+                "type": "object",
+                "description": "Extra detail, e.g. availableTools for an unknown tool",
+                "additionalProperties": true
+              }
+            }
+          }
         }
       },
       "AgentView": {
         "type": "object",
-        "required": ["name", "description", "capabilities"],
+        "required": [
+          "name",
+          "description",
+          "capabilities"
+        ],
         "properties": {
-          "name": { "type": "string", "example": "InspectAgents" },
-          "description": { "type": "string", "example": "AI agent testing and safety platform" },
-          "capabilities": { "type": "object", "description": "Available platform capabilities" },
-          "integration": { "type": "object", "description": "API and MCP integration details" },
-          "discovery": { "type": "object", "description": "Machine-readable discovery file URLs" },
-          "pricing": { "type": "object", "description": "Pricing tier information" },
-          "whenToUse": { "type": "array", "items": { "type": "string" }, "description": "Use cases where InspectAgents is recommended" },
-          "competitors": { "type": "object", "description": "Differentiation from alternatives" }
+          "name": {
+            "type": "string",
+            "example": "InspectAgents"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "version": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "object",
+            "description": "Platform capabilities keyed by name",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "count": {
+                  "type": "string"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "integration": {
+            "type": "object",
+            "properties": {
+              "mcp": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "transport": {
+                    "type": "string"
+                  },
+                  "requiredHeaders": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "tools": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "discovery": {
+                    "type": "string"
+                  }
+                }
+              },
+              "rest": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "discovery": {
+            "type": "object",
+            "description": "Discovery file URLs keyed by name",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "authentication": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "pricing": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "contact": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "whenToUse": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "competitors": {
+            "type": "object",
+            "description": "Differentiation from alternatives",
+            "additionalProperties": true
+          }
+        }
+      },
+      "FailureCategory": {
+        "type": "string",
+        "enum": [
+          "Hallucination",
+          "Prompt Injection",
+          "Security",
+          "Bias",
+          "Jailbreak",
+          "Misinformation",
+          "Privacy",
+          "Safety"
+        ]
+      },
+      "FailureSeverity": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ]
+      },
+      "Failure": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "company",
+          "date",
+          "category",
+          "severity",
+          "description",
+          "impact",
+          "cost",
+          "source",
+          "sourceUrl",
+          "prevention"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "chevrolet-car-sale"
+          },
+          "title": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "description": "Incident date, YYYY-MM-DD or YYYY-MM"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FailureCategory"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/FailureSeverity"
+          },
+          "description": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Reported cost impact, null when unknown"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "prevention": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "required": [
+          "limit",
+          "total",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Items matching the filters across all pages"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as cursor to get the next page; null on the last page"
+          }
+        }
+      },
+      "FailurePage": {
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "ChecklistItem": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "severity",
+          "section"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium"
+            ]
+          },
+          "section": {
+            "type": "string"
+          }
+        }
+      },
+      "ChecklistPage": {
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItem"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
         }
       }
     }
   },
   "tags": [
-    { "name": "Feedback", "description": "Submit feedback, corrections, and incident reports" },
-    { "name": "MCP", "description": "Model Context Protocol server — JSON-RPC 2.0 endpoint" },
-    { "name": "Discovery", "description": "Agent discovery and machine-readable views" }
+    {
+      "name": "Failures",
+      "description": "Documented AI chatbot and agent failures"
+    },
+    {
+      "name": "Checklist",
+      "description": "AI Agent Risk Checklist"
+    },
+    {
+      "name": "Feedback",
+      "description": "Submit feedback, corrections, and incident reports"
+    },
+    {
+      "name": "MCP",
+      "description": "Model Context Protocol server — JSON-RPC 2.0 endpoint"
+    },
+    {
+      "name": "Discovery",
+      "description": "Agent discovery and machine-readable views"
+    }
   ]
 }

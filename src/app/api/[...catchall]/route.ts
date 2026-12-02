@@ -12,8 +12,11 @@ function jsonNotFound(path: string) {
       message: `The endpoint ${path} does not exist.`,
       status: 404,
       availableEndpoints: {
-        'POST /api/agent-feedback': 'Submit feedback, corrections, or incident reports',
-        'GET /api/agent-feedback': 'API documentation for the feedback endpoint',
+        'GET /api/v1/failures/': 'List documented AI failures (limit/cursor pagination)',
+        'GET /api/v1/failures/{id}/': 'Get one documented AI failure',
+        'GET /api/v1/checklist/': 'List AI Agent Risk Checklist items (limit/cursor pagination)',
+        'POST /api/v1/feedback/': 'Submit feedback, corrections, or incident reports (Idempotency-Key supported)',
+        'POST /api/agent-feedback/': 'Unversioned alias of POST /api/v1/feedback/',
         'POST /api/mcp/': 'MCP JSON-RPC endpoint (trailing slash required)',
         'GET /?mode=agent': 'Machine-readable agent view of the site',
       },

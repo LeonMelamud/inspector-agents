@@ -9,6 +9,7 @@ import {
 } from '@/lib/sanitize';
 import { logger } from '@/lib/logger';
 import { createContact, sendWelcomeEmail, isConfigured } from '@/lib/resend';
+import { readIdempotencyKey } from '@/lib/idempotency';
 
 /**
  * POST /api/subscribe
@@ -18,11 +19,19 @@ import { createContact, sendWelcomeEmail, isConfigured } from '@/lib/resend';
  * - Input sanitization
  * - Validated risk level enum
  * - Rate limiting handled by Resend
+ * - Optional Idempotency-Key header: passed to Resend, which drops a repeated
+ *   welcome email with the same key for 24 hours (contact creation is already
+ *   idempotent: an existing contact is not duplicated)
  */
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
   
   try {
+    const idem = readIdempotencyKey(request);
+    if (idem.error) {
+      return NextResponse.json({ error: idem.error }, { status: 400 });
+    }
+
     const data = await request.json();
     
     // Sanitize all inputs
@@ -88,6 +97,7 @@ export async function POST(request: NextRequest) {
         firstName: firstName || '',
         riskLevel,
         topPainPoints,
+        idempotencyKey: idem.key,
       });
 
       logger.info('Quiz subscription successful', { email, source, riskLevel, contactId });

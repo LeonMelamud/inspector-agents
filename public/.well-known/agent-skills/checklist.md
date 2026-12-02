@@ -1,3 +1,11 @@
+---
+title: "67-Point AI Agent Testing Checklist"
+name: get-testing-checklist
+description: "Retrieve a comprehensive 67-point pre-deployment checklist for AI agents covering hallucination, prompt injection, data leakage, jailbreak, bias, content moderation, security, performance, monitoring, and compliance."
+url: https://inspectagents.com/.well-known/agent-skills/checklist.md
+last-updated: 2026-12-02
+---
+
 # 67-Point AI Agent Testing Checklist
 
 ## Skill: get-testing-checklist

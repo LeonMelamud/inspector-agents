@@ -1,0 +1,60 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "InspectAgents",
+    "documentationUrl": "https://inspectagents.com/docs/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:inspectagents.com:site:home",
+      "displayName": "InspectAgents website",
+      "type": "text/html",
+      "url": "https://inspectagents.com/",
+      "description": "InspectAgents website: a public, source-cited database of documented AI chatbot and agent failures, the AI Agent Risk Checklist, and an AI deployment risk quiz.",
+      "tags": [
+        "website"
+      ]
+    },
+    {
+      "identifier": "urn:air:inspectagents.com:mcp:mcp-0",
+      "displayName": "InspectAgents MCP server (product)",
+      "type": "application/mcp-server-card+json",
+      "url": "https://inspectagents.com/.well-known/mcp/server-card.json",
+      "description": "InspectAgents MCP server (Streamable HTTP, no auth): search documented AI failures, get one incident, assess deployment risk, get the risk checklist, submit feedback.",
+      "tags": [
+        "mcp",
+        "product"
+      ],
+      "capabilities": [
+        "search_failures",
+        "get_failure",
+        "assess_risk",
+        "get_checklist",
+        "submit_feedback"
+      ]
+    },
+    {
+      "identifier": "urn:air:inspectagents.com:api:openapi",
+      "displayName": "InspectAgents API (OpenAPI)",
+      "type": "application/vnd.oai.openapi+json;version=3.1",
+      "url": "https://inspectagents.com/api/openapi.json",
+      "description": "InspectAgents API (OpenAPI 3.1): versioned REST endpoints under /api/v1/ for failures, the checklist and feedback, plus the MCP endpoint.",
+      "tags": [
+        "api",
+        "rest",
+        "openapi"
+      ]
+    },
+    {
+      "identifier": "urn:air:inspectagents.com:llms:txt",
+      "displayName": "InspectAgents llms.txt",
+      "type": "text/markdown",
+      "url": "https://inspectagents.com/llms.txt",
+      "description": "llms.txt index for InspectAgents (agent-oriented documentation).",
+      "tags": [
+        "llms.txt",
+        "docs"
+      ]
+    }
+  ]
+}

@@ -370,7 +370,7 @@ describe('MCP WebMCP Sanity Tests', () => {
       for (const r of resources) {
         assert.ok(r.name, 'Resource must have a name');
         assert.ok(r.description, 'Resource must have a description');
-        assert.ok(['application/json', 'text/html'].includes(r.mimeType));
+        assert.ok(['application/json', 'text/html;profile=mcp-app'].includes(r.mimeType));
       }
     });
   });
@@ -413,7 +413,7 @@ describe('MCP WebMCP Sanity Tests', () => {
 
       const contents = body.result.contents;
       assert.ok(contents.length >= 1);
-      assert.equal(contents[0].mimeType, 'text/html');
+      assert.equal(contents[0].mimeType, 'text/html;profile=mcp-app');
       assert.ok(contents[0].text.includes('<!doctype html>'));
       assert.ok(contents[0].text.includes('InspectAgents'));
     });
@@ -422,10 +422,26 @@ describe('MCP WebMCP Sanity Tests', () => {
   // ────────────────────── Error Handling ─────────────────────────────────
 
   describe('Error handling', () => {
-    it('invalid tool name returns isError with message', async () => {
-      const { parsed, isError } = await toolCall('nonexistent_tool', {});
-      // The SDK wraps unknown tools in a result with isError
+    it('unknown tool name returns JSON-RPC error -32602', async () => {
+      const body = await mcpCall('tools/call', { name: 'nonexistent_tool', arguments: {} });
+      assert.ok(body.error, 'Should return a JSON-RPC error, not a tool result');
+      assert.equal(body.error.code, -32602);
+      assert.match(body.error.message, /nonexistent_tool/);
+      assert.deepEqual(body.error.data.availableTools.length, 5);
+    });
+
+    it('invalid arguments for a known tool return isError with a message', async () => {
+      const { raw, isError } = await toolCall('assess_risk', { currentlyUsing: 'maybe' });
       assert.ok(isError, 'Should return isError: true');
+      assert.match(raw, /currentlyUsing|biggestFears/);
+    });
+
+    it('every tool declares an outputSchema', async () => {
+      const body = await mcpCall('tools/list');
+      for (const tool of body.result.tools) {
+        assert.equal(tool.outputSchema?.type, 'object', `${tool.name} needs an outputSchema`);
+        assert.ok(tool.description.length >= 80, `${tool.name} description should be 80+ chars`);
+      }
     });
 
     it('invalid JSON-RPC method returns error', async () => {

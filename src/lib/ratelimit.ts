@@ -108,6 +108,8 @@ export function checkRateLimit(
 export function createRateLimiter(config: RateLimitConfig) {
   return {
     limit: (identifier: string) => checkRateLimit(identifier, config),
+    /** Response headers for a result from this limiter (includes RateLimit-Policy) */
+    headers: (result: RateLimitResult) => getRateLimitHeaders(result, config.windowSeconds),
   };
 }
 
@@ -146,13 +148,34 @@ export function getClientIp(request: Request): string {
 }
 
 /**
- * Get rate limit response headers
+ * Rate limit response headers, sent on every response from a limited route
+ * (not only on 429) so agents can self-throttle.
+ *
+ * - `RateLimit-Policy` / `RateLimit`: IETF httpapi draft structured fields
+ *   (`q` = quota, `w` = window seconds, `r` = remaining, `t` = seconds to reset)
+ * - `RateLimit-Limit` / `-Remaining` / `-Reset`: earlier draft form (reset in seconds)
+ * - `X-RateLimit-*`: legacy form (reset as Unix epoch seconds)
+ * - `Retry-After`: only when the request was rejected
  */
-export function getRateLimitHeaders(result: RateLimitResult): Record<string, string> {
-  return {
+export function getRateLimitHeaders(
+  result: RateLimitResult,
+  windowSeconds?: number,
+): Record<string, string> {
+  const resetSeconds = Math.max(0, Math.ceil((result.reset - Date.now()) / 1000));
+  const headers: Record<string, string> = {
+    'RateLimit-Limit': String(result.limit),
+    'RateLimit-Remaining': String(result.remaining),
+    'RateLimit-Reset': String(resetSeconds),
+    RateLimit: `"default";r=${result.remaining};t=${resetSeconds}`,
     'X-RateLimit-Limit': String(result.limit),
     'X-RateLimit-Remaining': String(result.remaining),
-    'X-RateLimit-Reset': String(result.reset),
-    'Retry-After': String(result.retryAfter),
+    'X-RateLimit-Reset': String(Math.ceil(result.reset / 1000)),
   };
+  if (windowSeconds) {
+    headers['RateLimit-Policy'] = `"default";q=${result.limit};w=${windowSeconds}`;
+  }
+  if (!result.success) {
+    headers['Retry-After'] = String(result.retryAfter);
+  }
+  return headers;
 }

@@ -158,7 +158,9 @@ Accept: application/json, text/event-stream
 | `get_failure` | Get full details of a single failure by its unique ID (e.g. "chevrolet-car-sale") |
 | `assess_risk` | Run the AI risk assessment — provide currentlyUsing (yes/planning/no) and biggestFears array to get risk level and recommendations |
 | `get_checklist` | Retrieve the 67-point AI Agent Risk Checklist, optionally filtered by severity, section name, or search query |
-| `submit_feedback` | Submit feedback, corrections, or new AI incident reports for review by the InspectAgents team |
+| `submit_feedback` | Submit feedback, corrections, or new AI incident reports for review by the InspectAgents team. Optional `idempotencyKey` makes retries safe |
+
+Every tool declares an `outputSchema` and returns `structuredContent` (the same JSON is also in the text content). A `tools/call` for an unknown tool name returns JSON-RPC error `-32602` with the list of available tools; wrong arguments for a known tool return a result with `isError: true` and a message saying what to fix.
 
 ### Available Resources
 
@@ -205,5 +207,26 @@ curl -X POST https://inspectagents.com/api/mcp/ \
 | Missing `Accept` header | 406 Not Acceptable | Add `Accept: application/json, text/event-stream` |
 | Using GET instead of POST | 405 Method Not Allowed | MCP uses POST for all JSON-RPC requests |
 
+## InspectAgents REST API (v1)
+
+Versioned in the URL path; every response carries `API-Version: 1`, RateLimit headers, and structured JSON errors. Full spec: https://inspectagents.com/api/openapi.json
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /api/v1/failures/` | List failures. Filters `q`, `category`, `severity`, `year`; pagination `limit` (1-50) and `cursor` |
+| `GET /api/v1/failures/{id}/` | One failure record |
+| `GET /api/v1/checklist/` | Checklist items. Filters `severity`, `section`, `q`; pagination `limit` (1-100) and `cursor` |
+| `POST /api/v1/feedback/` | Submit feedback or an incident report; send `Idempotency-Key` to make retries safe (`/api/agent-feedback/` is the same endpoint) |
+
+List responses look like `{ "data": [...], "pagination": { "limit", "total", "has_more", "next_cursor" } }`; pass `next_cursor` as `cursor` for the next page.
+
+## Markdown Versions of Pages
+
+Append `.md` to any page URL (for example https://inspectagents.com/about.md or https://inspectagents.com/failures/chevrolet-car-sale.md), or request a page with `Accept: text/markdown`, to get it as Markdown with frontmatter.
+
+## WebMCP
+
+Pages on inspectagents.com register the same five tools with the browser's `document.modelContext` (WebMCP), so a browser agent on the site can call them directly.
+
 ---
-Last updated: July 2026
+Last updated: December 2026

@@ -7,6 +7,7 @@ import { CHECKLIST_ITEM_COUNT, CHECKLIST_SECTIONS } from '@/lib/mcp/data/checkli
 import { StickyCtaBar } from '@/components/StickyCtaBar';
 import { Navbar } from '@/components/Navbar';
 import WebMCPTools from '@/components/WebMCPTools';
+import ModelContextTools from '@/components/ModelContextTools';
 import './globals.css';
 
 const sourceSans = Source_Sans_3({ subsets: ['latin'], weight: ['400', '600', '700'] });
@@ -104,6 +105,7 @@ export default function RootLayout({
         <link rel="alternate" type="application/json" href="/.well-known/mcp.json" title="MCP Server Discovery" />
         <link rel="alternate" type="application/json" href="/.well-known/agent-facts" title="NANDA AgentFacts" />
         <link rel="alternate" type="application/xml" href="/.well-known/schemamap.xml" title="NLWeb Schema Map" />
+        <link rel="ard" type="application/json" href="/.well-known/ard.json" title="Agentic Resource Discovery catalog" />
         
         <script
           type="application/ld+json"
@@ -131,6 +133,21 @@ export default function RootLayout({
                 'Chatbot quality assurance',
                 'AI security testing',
                 'Red teaming for AI systems',
+              ],
+              email: 'hello@inspectagents.com',
+              contactPoint: [
+                {
+                  '@type': 'ContactPoint',
+                  contactType: 'customer support',
+                  email: 'hello@inspectagents.com',
+                  url: 'https://inspectagents.com/contact/',
+                  availableLanguage: 'English',
+                },
+                {
+                  '@type': 'ContactPoint',
+                  contactType: 'security',
+                  email: 'security@inspectagents.com',
+                },
               ],
               foundingDate: '2025',
               areaServed: 'Worldwide',
@@ -166,6 +183,7 @@ export default function RootLayout({
         <SpeedInsights />
         <script src="/webmcp.js" defer />
         <WebMCPTools checklistCount={CHECKLIST_ITEM_COUNT} />
+        <ModelContextTools />
       </body>
     </html>
   );
