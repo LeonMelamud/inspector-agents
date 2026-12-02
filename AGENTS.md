@@ -2,7 +2,7 @@
 
 > **For AI agents and developers.** This file documents every API endpoint
 > and the WebMCP (Model Context Protocol) server on inspectagents.com.
-> Updated: July 2026
+> Updated: December 2026
 
 ---
 
@@ -135,7 +135,17 @@ Submit feedback, corrections, or new AI incident reports.
 | `source` | string | No       | Agent identifier (e.g. `"Claude"`) |
 | `url`    | string | No       | Reference URL |
 
-**Returns:** `{ success: true, id: "fb_...", message, note }`
+| `idempotencyKey` | string | No | Client-chosen unique key; a retry with the same key returns the same id |
+
+**Returns:** `{ success: true, id: "fb_...", message, note, replayed }`
+
+### Tool contract (all tools)
+
+- Every tool declares an `outputSchema`; results carry `structuredContent` plus the same JSON as text.
+- `tools/call` with an unknown tool name → JSON-RPC error `-32602` with `data.availableTools`
+  (checked in `src/app/api/mcp/route.ts` before the SDK, which would otherwise return an `isError` result).
+- Wrong arguments for a known tool → result with `isError: true` and a message saying what to fix.
+- Tool names live in `TOOL_NAMES` in `src/lib/mcp/tools.ts`; keep it in sync when adding a tool.
 
 ---
 
@@ -147,7 +157,7 @@ Read-only data that clients can browse via `resources/list` and `resources/read`
 |--------------------------------|-------------|
 | `inspectagents://failures/all` | Complete failures database as JSON |
 | `inspectagents://checklist/full` | Full 67-point checklist with 10 sections |
-| `ui://inspectagents/overview` | MCP Apps-compatible HTML overview for agent UI surfaces |
+| `ui://inspectagents/overview` | MCP Apps HTML overview for agent UI surfaces (`text/html;profile=mcp-app`) |
 
 ### Read a Resource
 
@@ -164,9 +174,25 @@ Read-only data that clients can browse via `resources/list` and `resources/read`
 
 ## REST API Endpoints
 
-### POST `/api/agent-feedback`
+The REST API is versioned in the path (`/api/v1/`); v1 responses carry `API-Version: 1`.
+Changes inside v1 must stay additive; a breaking change goes to `/api/v2/`.
+All rate-limited routes send `RateLimit-*` headers on every response (`src/lib/ratelimit.ts`).
+Helpers: `src/lib/api-v1.ts` (errors, pagination, read limiter), `src/lib/feedback.ts`, `src/lib/idempotency.ts`.
 
-Submit feedback from AI agents (non-MCP alternative).
+| Endpoint | Notes |
+|----------|-------|
+| `GET /api/v1/failures/` | `q`, `category`, `severity`, `year`, `limit` (1-50), `cursor` → `{ data, pagination }` + `Link: rel="next"` |
+| `GET /api/v1/failures/{id}/` | One record; 404 JSON for unknown ids |
+| `GET /api/v1/checklist/` | `severity`, `section`, `q`, `limit` (1-100), `cursor` |
+| `POST /api/v1/feedback/` | Same handler as `/api/agent-feedback/`; 10/min per IP; `Idempotency-Key` |
+
+Idempotency: the feedback id is derived from the key (same id on every instance); an
+in-memory cache replays the stored response for 24 h on the same instance and answers 422
+when a key is reused with a different body. There is no shared store.
+
+### POST `/api/agent-feedback/`
+
+Unversioned alias of `POST /api/v1/feedback/` (non-MCP alternative).
 
 ```json
 {
@@ -185,7 +211,8 @@ Returns self-documenting API docs for the feedback endpoint.
 
 ### POST `/api/subscribe`
 
-Email list subscription. Supports two modes:
+Email list subscription. An optional `Idempotency-Key` header is passed to Resend, which drops a
+repeated welcome email with the same key for 24 hours. Supports two modes:
 
 1. **Quiz signup:** `{ email, quizAnswers: { currentUsage, biggestFears }, riskLevel }`
 2. **Waitlist signup:** `{ email, source: "feature-name" }`
@@ -201,6 +228,9 @@ Email list subscription. Supports two modes:
 | `llms-full.txt` | https://inspectagents.com/llms-full.txt | Full context with stats, FAQ, curl examples |
 | `mcp.json` | https://inspectagents.com/.well-known/mcp.json | MCP server discovery (URL, required headers, tools) |
 | `openapi.json` | https://inspectagents.com/api/openapi.json | OpenAPI 3.1 spec for REST + MCP endpoints |
+| `ard.json` | https://inspectagents.com/.well-known/ard.json | Agentic Resource Discovery catalog (copy without trustManifest at `ai-catalog.json`) |
+| `agent-skills/index.json` | https://inspectagents.com/.well-known/agent-skills/index.json | Skills index v0.2.0; `digest` = sha256 of each skill file, recompute after editing one |
+| `<page>.md` | e.g. https://inspectagents.com/about.md | Markdown twin of any page (`src/app/api/markdown/`, routed by `src/middleware.ts`) |
 | `sitemap.xml` | https://inspectagents.com/sitemap.xml | XML sitemap for crawlers |
 
 ### HTML Meta Tags (in `<head>`)
@@ -215,6 +245,20 @@ ai:feedback_url = https://inspectagents.com/api/agent-feedback
 ```
 
 ---
+
+## WebMCP (in-browser tools)
+
+`src/components/ModelContextTools.tsx` registers the five tools on `document.modelContext`
+(fallback `navigator.modelContext`). Each `execute` calls `/api/mcp/`. Keep the definitions
+literal (no loops or computed names) so they stay readable in the bundle.
+`public/webmcp.js` + `WebMCPTools.tsx` is the separate third-party chat widget.
+
+## Markdown for agents
+
+Pages are served as Markdown for `<page>.md`, for `Accept: text/markdown`, and for
+ChatGPT-User / Claude-User / Perplexity-User requests that do not ask for HTML. Unknown paths
+get a Markdown 404. New pages must be added to `src/lib/site-routes.ts`
+(`node --test tests/site-checks.test.mjs` catches a missing one).
 
 ## Common Mistakes
 
@@ -233,6 +277,10 @@ Integration tests that call the live endpoint are in `tests/mcp-sanity.test.mjs`
 
 ```bash
 node --test tests/mcp-sanity.test.mjs
+# against a local server (the MCP limit is 30 requests/min, so restart between runs):
+MCP_URL=http://localhost:3100/api/mcp/ node --test tests/mcp-sanity.test.mjs
+# offline consistency checks (routes, skill digests, ARD catalog):
+node --test tests/site-checks.test.mjs
 ```
 
 Covers: initialize, tools/list, all 5 tool calls, resources/list, resources/read,
@@ -247,14 +295,16 @@ When you add a new endpoint or MCP tool, update these files:
 1. **Implementation:**
    - MCP tool → `src/lib/mcp/tools.ts` (register in `registerTools()`)
    - MCP resource → `src/lib/mcp/resources.ts` (register in `registerResources()`)
-   - REST endpoint → `src/app/api/<name>/route.ts`
+   - REST endpoint → `src/app/api/v1/<name>/route.ts` (use `src/lib/api-v1.ts`)
+   - WebMCP → add a literal `registerTool({...})` in `src/components/ModelContextTools.tsx`
 
 2. **Documentation (update all):**
    - `AGENTS.md` (this file) — add to the tools/endpoints table
    - `public/llms.txt` — add to MCP tools list
    - `public/llms-full.txt` — add to tools table + examples
    - `public/.well-known/mcp.json` — add to `tools` array
-   - `public/api/openapi.json` — add path + schema
+   - `public/api/openapi.json` — add path + schema (typed parameters and responses)
+   - `src/lib/mcp/tools.ts` — add the name to `TOOL_NAMES` and an `outputSchema`
    - `src/app/layout.tsx` — update hidden AI section text
 
 3. **Testing:**
