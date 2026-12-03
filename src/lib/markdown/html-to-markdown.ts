@@ -122,36 +122,37 @@ export function htmlToMarkdown(html: string): string {
   // Adjacent inline badges/chips render as separate words
   body = body.replace(/<\/span>\s*<span\b/gi, '</span> <span');
 
+  // Removed fragments become a space, never '', so text on either side cannot join into a new tag
   body = body
     // Headings
     .replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level: string, inner: string) => {
       const text = inlineText(inner);
-      return text ? `\n\n${'#'.repeat(Number(level))} ${text}\n\n` : '';
+      return text ? `\n\n${'#'.repeat(Number(level))} ${text}\n\n` : ' ';
     })
     // Links
     .replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (_, attrs: string, inner: string) => {
       const text = inlineText(inner);
       const href = attr(`<a ${attrs}>`, 'href');
-      if (!text) return '';
+      if (!text) return ' ';
       return href ? `[${text}](${absoluteUrl(href)})` : text;
     })
     // Inline formatting
     .replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_, __, inner: string) => {
       const t = inlineText(inner);
-      return t ? `**${t}**` : '';
+      return t ? `**${t}**` : ' ';
     })
     .replace(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_, __, inner: string) => {
       const t = inlineText(inner);
-      return t ? `_${t}_` : '';
+      return t ? `_${t}_` : ' ';
     })
     .replace(/<code\b[^>]*>([\s\S]*?)<\/code>/gi, (_, inner: string) => {
       const t = decodeEntities(stripTags(inner)).trim();
-      return t ? `\`${t}\`` : '';
+      return t ? `\`${t}\`` : ' ';
     })
     .replace(/<br\s*\/?>/gi, '\n')
     // Lists and tables
     .replace(/<li\b[^>]*>/gi, '\n- ')
-    .replace(/<\/li>/gi, '')
+    .replace(/<\/li>/gi, ' ')
     .replace(/<tr\b[^>]*>/gi, '\n| ')
     .replace(/<\/t[dh]>/gi, ' | ')
     .replace(/<\/tr>/gi, '\n')
