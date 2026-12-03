@@ -88,7 +88,7 @@ export default function ModelContextTools() {
       modelContext.registerTool({
         name: 'get_failure',
         description:
-          'Get the full record of one documented AI failure by id, including its source link and prevention strategies. Ids come from search_failures.',
+          'Show everything on one documented AI failure record: company, date, category, severity, what happened, impact, reported cost, source link and prevention strategies. Use it after search_failures to open a result by its id.',
         inputSchema: {
           type: 'object',
           properties: {
