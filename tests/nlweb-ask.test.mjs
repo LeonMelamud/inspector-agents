@@ -7,13 +7,12 @@ const SITE = process.env.SITE_URL || 'https://inspectagents.com';
 async function ask(body, headers = {}) {
   return fetch(`${SITE}/ask`, {
     method: 'POST',
-    redirect: 'manual',
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
 }
 
-test('POST /ask answers at the bare path with ranked schema.org results', async () => {
+test('POST /ask (308 to /ask/, method kept) returns ranked schema.org results', async () => {
   const res = await ask({ query: { text: 'Air Canada chatbot bereavement fare' } });
   assert.equal(res.status, 200);
   const body = await res.json();
@@ -53,8 +52,8 @@ test('malformed JSON is a 400 INVALID_QUERY', async () => {
   assert.equal((await res.json()).error.code, 'INVALID_QUERY');
 });
 
-test('page paths keep their trailing-slash redirects', async () => {
-  const res = await fetch(`${SITE}/failures?x=1`, { redirect: 'manual' });
+test('/ask 308s to /ask/ like every page path', async () => {
+  const res = await fetch(`${SITE}/ask`, { method: 'POST', redirect: 'manual', body: '{}' });
   assert.equal(res.status, 308);
-  assert.match(res.headers.get('location'), /\/failures\/\?x=1$/);
+  assert.match(res.headers.get('location'), /\/ask\/$/);
 });

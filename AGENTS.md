@@ -235,8 +235,8 @@ failures database with `{"query":{"text":"..."}}` and returns `_meta` + schema.o
 (or `Accept: text/event-stream`) returns SSE `start` / `result` / `complete`. Retrieval only: there is no
 model, so `summarize` mode is refused. `GET /ask?query=` works too; 60/min per IP.
 
-`/ask` answers at the bare path because `skipTrailingSlashRedirect` is on: the trailing-slash
-redirect lives in `src/middleware.ts` instead of Next's own. Keep that redirect when editing middleware.
+`/ask` 308s to `/ask/` (Next's trailing-slash redirect keeps the method and body), which middleware
+rewrites to the route.
 
 ### POST `/api/agent-feedback/`
 
@@ -332,7 +332,7 @@ node --test tests/mcp-sanity.test.mjs
 MCP_URL=http://localhost:3100/api/mcp/ node --test tests/mcp-sanity.test.mjs
 # offline consistency checks (routes, skill digests, ARD catalog, MCP discovery):
 node --test tests/site-checks.test.mjs
-# NLWeb /ask and the middleware trailing-slash redirect:
+# NLWeb /ask:
 SITE_URL=http://localhost:3100 node --test tests/nlweb-ask.test.mjs
 # docs MCP server and REST test mode (default: production; own rate-limit budgets):
 MCP_URL=http://localhost:3100/api/mcp/ node --test tests/docs-mcp.test.mjs tests/test-mode.test.mjs
