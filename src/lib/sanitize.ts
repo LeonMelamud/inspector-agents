@@ -29,10 +29,17 @@ export function sanitizeInput(input: string | undefined | null): string {
   if (!input || typeof input !== 'string') return '';
 
   let s = input.trim();
-  // Strip dangerous protocol handlers (case-insensitive, handles whitespace tricks)
-  s = s.replace(/j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:/gi, '');
-  s = s.replace(/on\w+\s*=/gi, '');
-  s = s.replace(/data\s*:/gi, '');
+  // Strip dangerous protocol handlers (case-insensitive, handles whitespace tricks).
+  // Repeat until nothing changes, so a removal cannot join the text around it into a new match.
+  let previous: string;
+  do {
+    previous = s;
+    s = s.replace(/j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:/gi, '');
+    s = s.replace(/data\s*:/gi, '');
+  } while (s !== previous);
+  // Disarm event-handler attributes (onclick= ...) by dropping every '=' that follows the
+  // name. The name itself stays, so nothing is removed that could join into a new match.
+  s = s.replace(/(on\w+)[\s=]*=/gi, '$1');
   // Remove null bytes (common obfuscation vector)
   s = s.replace(/\0/g, '');
   // Encode remaining HTML chars

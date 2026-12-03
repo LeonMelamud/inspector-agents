@@ -469,24 +469,44 @@ class WebMCP {
 
   // ── Server messages ────────────────────────────────────────────────
   _onMessage(msg) {
-    const handlers = {
-      welcome: () => {},
-      toolRegistered: () => {},
-      promptRegistered: () => {},
-      resourceRegistered: () => {},
-      callTool: () => this._handleToolCall(msg),
-      getPrompt: () => this._handleGetPrompt(msg),
-      readResource: () => this._handleReadResource(msg),
-      createSamplingMessage: () => this._handleSampling(msg),
-      listTools: () => this._sendToolsList(msg.id),
-      listPrompts: () => this._sendPromptsList(msg.id),
-      listResources: () => this._sendResourcesList(msg.id),
-      ping: () => this._send({ type: 'pong', id: msg.id, timestamp: Date.now() }),
-      error: () => console.error('[WebMCP] server error:', msg.message),
-    };
-    const handler = handlers[msg.type];
-    if (handler) handler();
-    else console.warn('[WebMCP] unknown message type:', msg.type);
+    // A fixed switch, not a lookup table keyed by msg.type: a server-chosen key can never
+    // reach an inherited method. Logs carry fixed text only, never server-supplied values.
+    switch (msg.type) {
+      case 'welcome':
+      case 'toolRegistered':
+      case 'promptRegistered':
+      case 'resourceRegistered':
+        break;
+      case 'callTool':
+        this._handleToolCall(msg);
+        break;
+      case 'getPrompt':
+        this._handleGetPrompt(msg);
+        break;
+      case 'readResource':
+        this._handleReadResource(msg);
+        break;
+      case 'createSamplingMessage':
+        this._handleSampling(msg);
+        break;
+      case 'listTools':
+        this._sendToolsList(msg.id);
+        break;
+      case 'listPrompts':
+        this._sendPromptsList(msg.id);
+        break;
+      case 'listResources':
+        this._sendResourcesList(msg.id);
+        break;
+      case 'ping':
+        this._send({ type: 'pong', id: msg.id, timestamp: Date.now() });
+        break;
+      case 'error':
+        console.error('[WebMCP] the server reported an error');
+        break;
+      default:
+        console.warn('[WebMCP] ignored a message of unknown type');
+    }
   }
 
   // ── Tool calls ─────────────────────────────────────────────────────
@@ -749,16 +769,21 @@ class WebMCP {
         marginBottom: '10px', padding: '5px', borderRadius: '3px',
         backgroundColor: m.role === 'user' ? '#e1f5fe' : '#f1f8e9',
       });
-      div.innerHTML = `<strong>${m.role === 'user' ? 'User' : 'Assistant'}:</strong> ${
-        m.content.type === 'text' ? m.content.text : '[Image data]'
-      }`;
+      // textContent, never innerHTML: message text comes from the model and the page
+      const label = document.createElement('strong');
+      label.textContent = `${m.role === 'user' ? 'User' : 'Assistant'}:`;
+      div.appendChild(label);
+      div.appendChild(document.createTextNode(` ${m.content && m.content.type === 'text' ? String(m.content.text) : '[Image data]'}`));
       content.appendChild(div);
     });
 
     if (systemPrompt) {
       const sp = document.createElement('div');
       Object.assign(sp.style, { marginBottom: '10px', padding: '5px', backgroundColor: '#fff8e1' });
-      sp.innerHTML = `<strong>System Prompt:</strong> ${systemPrompt}`;
+      const spLabel = document.createElement('strong');
+      spLabel.textContent = 'System Prompt:';
+      sp.appendChild(spLabel);
+      sp.appendChild(document.createTextNode(` ${String(systemPrompt)}`));
       content.appendChild(sp);
     }
 
