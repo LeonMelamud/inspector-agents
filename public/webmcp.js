@@ -6,6 +6,11 @@
  * Auto-disconnects after 5 minutes of inactivity.
  */
 
+/** One-line, length-capped text for console output: untrusted values cannot forge log lines. */
+function logSafe(value) {
+  return String(value).replace(/[\r\n\u2028\u2029]+/g, ' ').slice(0, 300);
+}
+
 class WebMCP {
   // ── Constructor ────────────────────────────────────────────────────
   constructor(options = {}) {
@@ -482,11 +487,11 @@ class WebMCP {
       listPrompts: () => this._sendPromptsList(msg.id),
       listResources: () => this._sendResourcesList(msg.id),
       ping: () => this._send({ type: 'pong', id: msg.id, timestamp: Date.now() }),
-      error: () => console.error('[WebMCP] server error:', msg.message),
+      error: () => console.error('[WebMCP] server error:', logSafe(msg.message)),
     };
-    const handler = handlers[msg.type];
-    if (handler) handler();
-    else console.warn('[WebMCP] unknown message type:', msg.type);
+    const type = typeof msg.type === 'string' ? msg.type : '';
+    if (Object.prototype.hasOwnProperty.call(handlers, type)) handlers[type]();
+    else console.warn('[WebMCP] unknown message type:', logSafe(type));
   }
 
   // ── Tool calls ─────────────────────────────────────────────────────
@@ -749,16 +754,21 @@ class WebMCP {
         marginBottom: '10px', padding: '5px', borderRadius: '3px',
         backgroundColor: m.role === 'user' ? '#e1f5fe' : '#f1f8e9',
       });
-      div.innerHTML = `<strong>${m.role === 'user' ? 'User' : 'Assistant'}:</strong> ${
-        m.content.type === 'text' ? m.content.text : '[Image data]'
-      }`;
+      // textContent, never innerHTML: message text comes from the model and the page
+      const label = document.createElement('strong');
+      label.textContent = `${m.role === 'user' ? 'User' : 'Assistant'}:`;
+      div.appendChild(label);
+      div.appendChild(document.createTextNode(` ${m.content && m.content.type === 'text' ? String(m.content.text) : '[Image data]'}`));
       content.appendChild(div);
     });
 
     if (systemPrompt) {
       const sp = document.createElement('div');
       Object.assign(sp.style, { marginBottom: '10px', padding: '5px', backgroundColor: '#fff8e1' });
-      sp.innerHTML = `<strong>System Prompt:</strong> ${systemPrompt}`;
+      const spLabel = document.createElement('strong');
+      spLabel.textContent = 'System Prompt:';
+      sp.appendChild(spLabel);
+      sp.appendChild(document.createTextNode(` ${String(systemPrompt)}`));
       content.appendChild(sp);
     }
 
