@@ -81,7 +81,9 @@ jobs:
         uses: trufflesecurity/trufflehog@main
         with:
           path: ./
-          base: ${{ github.event.repository.default_branch }}
+          # On a PR, diff against the default branch; on a push, against the commit before the push
+          # (on a push to main, main == HEAD and TruffleHog refuses to run)
+          base: ${{ github.event_name == 'pull_request' && github.event.repository.default_branch || github.event.before }}
           head: HEAD
           extra_args: --only-verified
 
