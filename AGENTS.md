@@ -295,6 +295,9 @@ ai:feedback_url = https://inspectagents.com/api/agent-feedback
 
 ---
 
+Agent Plugin (agent-plugins.org 1.0): `plugin.json` + `mcp.json` at the repo root list the two remote
+MCP servers. Keep `mcp.json` in step with the server URLs.
+
 ## WebMCP (in-browser tools)
 
 `src/components/ModelContextTools.tsx` registers the five tools on `document.modelContext`
