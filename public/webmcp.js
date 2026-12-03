@@ -6,11 +6,6 @@
  * Auto-disconnects after 5 minutes of inactivity.
  */
 
-/** One-line, length-capped text for console output: untrusted values cannot forge log lines. */
-function logSafe(value) {
-  return String(value).replace(/[\r\n\u2028\u2029]+/g, ' ').slice(0, 300);
-}
-
 class WebMCP {
   // ── Constructor ────────────────────────────────────────────────────
   constructor(options = {}) {
@@ -474,24 +469,44 @@ class WebMCP {
 
   // ── Server messages ────────────────────────────────────────────────
   _onMessage(msg) {
-    const handlers = {
-      welcome: () => {},
-      toolRegistered: () => {},
-      promptRegistered: () => {},
-      resourceRegistered: () => {},
-      callTool: () => this._handleToolCall(msg),
-      getPrompt: () => this._handleGetPrompt(msg),
-      readResource: () => this._handleReadResource(msg),
-      createSamplingMessage: () => this._handleSampling(msg),
-      listTools: () => this._sendToolsList(msg.id),
-      listPrompts: () => this._sendPromptsList(msg.id),
-      listResources: () => this._sendResourcesList(msg.id),
-      ping: () => this._send({ type: 'pong', id: msg.id, timestamp: Date.now() }),
-      error: () => console.error('[WebMCP] server error:', logSafe(msg.message)),
-    };
-    const type = typeof msg.type === 'string' ? msg.type : '';
-    if (Object.prototype.hasOwnProperty.call(handlers, type)) handlers[type]();
-    else console.warn('[WebMCP] unknown message type:', logSafe(type));
+    // A fixed switch, not a lookup table keyed by msg.type: a server-chosen key can never
+    // reach an inherited method. Logs carry fixed text only, never server-supplied values.
+    switch (msg.type) {
+      case 'welcome':
+      case 'toolRegistered':
+      case 'promptRegistered':
+      case 'resourceRegistered':
+        break;
+      case 'callTool':
+        this._handleToolCall(msg);
+        break;
+      case 'getPrompt':
+        this._handleGetPrompt(msg);
+        break;
+      case 'readResource':
+        this._handleReadResource(msg);
+        break;
+      case 'createSamplingMessage':
+        this._handleSampling(msg);
+        break;
+      case 'listTools':
+        this._sendToolsList(msg.id);
+        break;
+      case 'listPrompts':
+        this._sendPromptsList(msg.id);
+        break;
+      case 'listResources':
+        this._sendResourcesList(msg.id);
+        break;
+      case 'ping':
+        this._send({ type: 'pong', id: msg.id, timestamp: Date.now() });
+        break;
+      case 'error':
+        console.error('[WebMCP] the server reported an error');
+        break;
+      default:
+        console.warn('[WebMCP] ignored a message of unknown type');
+    }
   }
 
   // ── Tool calls ─────────────────────────────────────────────────────
