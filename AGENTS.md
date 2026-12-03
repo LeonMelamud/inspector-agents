@@ -227,6 +227,17 @@ Idempotency: the feedback id is derived from the key (same id on every instance)
 in-memory cache replays the stored response for 24 h on the same instance and answers 422
 when a key is reused with a different body. There is no shared store.
 
+### NLWeb `/ask`
+
+`POST /ask` (NLWeb v0.55, `src/lib/nlweb/ask.ts`, route `src/app/api/nlweb/ask/route.ts`) searches the
+failures database with `{"query":{"text":"..."}}` and returns `_meta` + schema.org `results`; failures
+(`NO_RESULTS`, `INVALID_QUERY`, `UNSUPPORTED_MODE`/`_FORMAT`) come back with HTTP 200. `prefer.streaming: true`
+(or `Accept: text/event-stream`) returns SSE `start` / `result` / `complete`. Retrieval only: there is no
+model, so `summarize` mode is refused. `GET /ask?query=` works too; 60/min per IP.
+
+`/ask` 308s to `/ask/` (Next's trailing-slash redirect keeps the method and body), which middleware
+rewrites to the route.
+
 ### POST `/api/agent-feedback/`
 
 Unversioned alias of `POST /api/v1/feedback/` (non-MCP alternative).
@@ -321,6 +332,8 @@ node --test tests/mcp-sanity.test.mjs
 MCP_URL=http://localhost:3100/api/mcp/ node --test tests/mcp-sanity.test.mjs
 # offline consistency checks (routes, skill digests, ARD catalog, MCP discovery):
 node --test tests/site-checks.test.mjs
+# NLWeb /ask:
+SITE_URL=http://localhost:3100 node --test tests/nlweb-ask.test.mjs
 # docs MCP server and REST test mode (default: production; own rate-limit budgets):
 MCP_URL=http://localhost:3100/api/mcp/ node --test tests/docs-mcp.test.mjs tests/test-mode.test.mjs
 ```

@@ -37,6 +37,11 @@ export function middleware(request: NextRequest) {
   const accept = request.headers.get('accept') || '';
   const userAgent = request.headers.get('user-agent') || '';
 
+  // NLWeb /ask: Next's trailing-slash redirect sends /ask to /ask/ (308, method kept), served here
+  if (pathname === '/ask' || pathname === '/ask/') {
+    return NextResponse.rewrite(new URL(`/api/nlweb/ask/${request.nextUrl.search}`, request.url));
+  }
+
   // /sandbox/api/... → the same API in test mode: every request is forced into
   // test mode (validated and answered normally, nothing recorded, no email),
   // whatever X-Test-Mode the client sent. Reads behave exactly as in production.

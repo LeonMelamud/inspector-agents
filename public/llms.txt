@@ -137,6 +137,7 @@ A separate, read-only MCP server answers questions from the InspectAgents docs (
 - [NANDA AgentFacts](https://inspectagents.com/.well-known/agent-facts): Machine-readable agent capability metadata
 - [NLWeb Schema Map](https://inspectagents.com/.well-known/schemamap.xml): lists the structured-data feeds for agentic search
 - [Failures feed (JSON Lines)](https://inspectagents.com/feeds/failures.jsonl): every documented failure as one schema.org Article per line
+- [NLWeb /ask](https://inspectagents.com/ask): NLWeb v0.55 search over the failures database. POST {"query":{"text":"..."}}; set prefer.streaming true for SSE. Results are retrieved and ranked by the question's terms, not generated or summarized
 
 ### Common Mistakes
 - Using `/api/mcp` without trailing slash → 308 redirect (use `/api/mcp/`)

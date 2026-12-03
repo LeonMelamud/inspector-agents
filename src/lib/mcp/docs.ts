@@ -169,7 +169,7 @@ const STOPWORDS = new Set([
   'is', 'it', 'of', 'on', 'or', 'the', 'to', 'what', 'when', 'with', 'can', 'my', 'your', 'you',
 ]);
 
-function tokenize(text: string): string[] {
+export function tokenize(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9][a-z0-9_.-]*/g) ?? [])
     .map((t) => t.replace(/[.-]+$/, ''))
     .filter((t) => t.length > 1 && !STOPWORDS.has(t));
