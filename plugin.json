@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "inspectagents",
+  "version": "1.0.0",
+  "description": "InspectAgents MCP servers: search documented AI chatbot and agent failures, assess deployment risk, read the risk checklist, send feedback, and search the InspectAgents docs. Public, no sign-in.",
+  "author": { "name": "InspectAgents", "url": "https://inspectagents.com" },
+  "homepage": "https://inspectagents.com/mcp/",
+  "repository": "https://github.com/LeonMelamud/inspector-agents",
+  "keywords": ["ai-safety", "ai-failures", "prompt-injection", "hallucination", "mcp"]
+}

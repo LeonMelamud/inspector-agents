@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "inspectagents": {
+      "type": "streamable-http",
+      "url": "https://inspectagents.com/api/mcp/"
+    },
+    "inspectagents-docs": {
+      "type": "streamable-http",
+      "url": "https://inspectagents.com/api/mcp/docs/"
+    }
+  }
+}

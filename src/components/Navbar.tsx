@@ -12,6 +12,8 @@ const NAV_LINKS = [
   { href: '/docs', label: 'API Docs' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
+  // The public repo (AGENTS.md at its root): linked first in the page so agents find it
+  { href: 'https://github.com/LeonMelamud/inspector-agents', label: 'GitHub' },
 ] as const;
 
 export function Navbar() {
@@ -46,6 +48,7 @@ export function Navbar() {
                 <li key={href}>
                   <Link
                     href={href}
+                    {...(href.startsWith('http') ? { rel: 'noopener noreferrer' } : {})}
                     className={`px-3 py-2 rounded text-sm font-medium transition-colors ${
                       isActive
                         ? 'text-accent-400 bg-primary-800'
@@ -98,6 +101,7 @@ export function Navbar() {
                 <li key={href}>
                   <Link
                     href={href}
+                    {...(href.startsWith('http') ? { rel: 'noopener noreferrer' } : {})}
                     onClick={() => setMobileOpen(false)}
                     className={`block rounded px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
