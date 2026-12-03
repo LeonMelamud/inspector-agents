@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
   // Removed `output: 'export'` — incompatible with API routes (/api/subscribe).
   // Deploy to Vercel for automatic serverless function support.
   trailingSlash: true,
+  // The trailing-slash redirect is done in src/middleware.ts instead, so that NLWeb's
+  // POST /ask can answer at /ask itself (Next's own redirect runs before any rewrite).
+  skipTrailingSlashRedirect: true,
 
   // Prevent trailingSlash redirects on .well-known files and static discovery files
   async rewrites() {

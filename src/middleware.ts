@@ -37,6 +37,27 @@ export function middleware(request: NextRequest) {
   const accept = request.headers.get('accept') || '';
   const userAgent = request.headers.get('user-agent') || '';
 
+  // NLWeb /ask answers at the bare path: POST clients do not follow redirects reliably
+  if (pathname === '/ask' || pathname === '/ask/') {
+    return NextResponse.rewrite(new URL(`/api/nlweb/ask/${request.nextUrl.search}`, request.url));
+  }
+
+  // Trailing-slash redirects, as Next does with trailingSlash: true (its own is switched off
+  // by skipTrailingSlashRedirect so /ask above can skip it): a path whose last segment has no
+  // dot gains a slash, a file path loses one; /.well-known/ is left alone.
+  if (pathname !== '/' && !pathname.startsWith('/.well-known/')) {
+    const segments = pathname.split('/');
+    const last = pathname.endsWith('/') ? segments[segments.length - 2] : segments[segments.length - 1];
+    const isFile = last.includes('.');
+    if (!isFile && !pathname.endsWith('/')) {
+      // A plain URL: NextURL would re-apply its own trailing-slash formatting
+      return NextResponse.redirect(new URL(`${pathname}/${request.nextUrl.search}`, request.url), 308);
+    }
+    if (isFile && pathname.endsWith('/')) {
+      return NextResponse.redirect(new URL(`${pathname.replace(/\/+$/, '')}${request.nextUrl.search}`, request.url), 308);
+    }
+  }
+
   // /sandbox/api/... → the same API in test mode: every request is forced into
   // test mode (validated and answered normally, nothing recorded, no email),
   // whatever X-Test-Mode the client sent. Reads behave exactly as in production.
