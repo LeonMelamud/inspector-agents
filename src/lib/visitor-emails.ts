@@ -78,3 +78,35 @@ export async function renderWelcome(input: {
   const body = await render(createElement(Template, { firstName: input.firstName, topPainPoints: input.topPainPoints }));
   return { subject, html: `${body}${shell('')}` };
 }
+
+const LEVEL_COLOR: Record<string, string> = { low: '#0f766e', elevated: '#b45309', high: '#c2410c', critical: '#b91c1c' };
+
+export function renderExposureReport(input: {
+  name?: string | null;
+  level: 'low' | 'elevated' | 'high' | 'critical';
+  score: number;
+  max: number;
+  drivers: string[];
+  incidents: Array<{ id: string; company: string; year: string; tldr: string }>;
+}): RenderedEmail {
+  const label = input.level.charAt(0).toUpperCase() + input.level.slice(1);
+  const greeting = input.name ? `Hi ${escapeHtml(input.name)},` : 'Hi,';
+  const drivers = input.drivers.map((d) => `<li>${escapeHtml(d)}</li>`).join('');
+  const incidents = input.incidents
+    .map(
+      (i) =>
+        `<li style="margin-bottom:8px;"><a href="https://inspectagents.com/failures/${encodeURIComponent(i.id)}/" style="color:#0f766e;font-weight:600;">${escapeHtml(i.company)} (${escapeHtml(i.year)})</a>: ${escapeHtml(i.tldr)}</li>`,
+    )
+    .join('');
+  return {
+    subject: `Your agent exposure: ${label} (${input.score}/${input.max})`,
+    html: shell(`
+      <p style="font-size:16px;line-height:1.6;">${greeting}</p>
+      <p style="font-size:16px;line-height:1.6;">Here is the result of your Agent Exposure Check.</p>
+      <p style="font-size:28px;font-weight:700;margin:8px 0;color:${LEVEL_COLOR[input.level]};">${label} <span style="font-size:14px;color:#6b7280;font-weight:400;">score ${input.score}/${input.max}</span></p>
+      ${drivers ? `<p style="font-size:14px;font-weight:600;margin-bottom:4px;">Why</p><ul style="font-size:14px;line-height:1.6;color:#374151;padding-left:18px;">${drivers}</ul>` : ''}
+      <p style="font-size:14px;font-weight:600;margin-bottom:4px;">It already happened to them</p>
+      <ul style="font-size:14px;line-height:1.6;color:#374151;padding-left:18px;">${incidents}</ul>
+      <p style="font-size:14px;color:#374151;">In 20 minutes we can go through your agent and name the two or three gaps that matter most.</p>`),
+  };
+}

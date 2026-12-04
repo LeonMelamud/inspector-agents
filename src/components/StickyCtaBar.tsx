@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 import { trackCTAClick } from '@/lib/analytics';
 import { track } from '@vercel/analytics';
+import { getBookingUrl } from '@/lib/booking';
 
 const STORAGE_KEY = 'stickyBarDismissed:v1';
 const DISMISS_DURATION_HOURS = 24;
@@ -40,17 +41,17 @@ interface StickyCtaBarProps {
  * Features:
  * - Slides in from bottom after user scrolls (shows engagement)
  * - Dismissible with 24hr cookie
- * - One CTA (quiz); the checklist has its own entry points
+ * - One CTA: book a call
  * - Tracks analytics on show, click, and dismiss
  * - Excluded from quiz/thank-you pages
  * - Mobile responsive with stacked CTAs on small screens
  */
 export function StickyCtaBar({
   threshold = 400,
-  ctaText = 'Check your AI risk',
-  ctaLink = '/quiz/',
-  message = 'Could your chatbot be talked into selling a car for $1?',
-  detail = 'It happened to a Chevrolet dealer in 2023. Check your own agent in 3 steps.',
+  ctaText = 'Book a free call',
+  ctaLink = getBookingUrl(),
+  message = 'Is your AI agent the next headline?',
+  detail = '20 minutes, free: what your agent can touch, who can steer it, what to fix first.',
 }: StickyCtaBarProps) {
   const pathname = usePathname();
   const [isDismissed, setIsDismissed] = useState(true); // Start dismissed
@@ -128,7 +129,7 @@ export function StickyCtaBar({
         shouldShow ? 'translate-y-0' : 'translate-y-full invisible'
       }`}
       role="region"
-      aria-label="Risk check prompt"
+      aria-label="Book a call prompt"
       aria-hidden={!shouldShow}
       inert={!shouldShow}
     >
@@ -144,7 +145,8 @@ export function StickyCtaBar({
               <Link
                 href={ctaLink}
                 onClick={handlePrimaryClick}
-                className="bg-accent-500 text-primary-900 font-bold px-4 sm:px-6 py-2.5 rounded-full hover:bg-accent-400 transition-colors text-sm sm:text-base whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900"
+                {...(ctaLink.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="bg-safe-500 text-console-950 font-bold px-4 sm:px-6 py-2.5 rounded-full hover:bg-safe-400 transition-colors text-sm sm:text-base whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900"
               >
                 {ctaText}
               </Link>

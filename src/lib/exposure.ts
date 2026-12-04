@@ -1,9 +1,9 @@
 /**
  * The Agent Exposure Check: five questions, one pure score, three matched real incidents.
  * Shared by the homepage check, the report email and the MCP assess_risk tool, so a person and
- * an agent always get the same answer.
+ * an agent always get the same answer. No data import here: this module runs in the browser;
+ * the incident pool comes from src/lib/exposure-data.ts on the server.
  */
-import { failures } from '@/app/failures/data';
 import type { AIFailure } from '@/app/failures/types';
 
 export const EXPOSURE_QUESTIONS = [
@@ -141,6 +141,9 @@ export interface MatchedIncident {
   cost: string | null;
 }
 
+/** A pool entry: a matched-incident card plus the full date used for ordering. */
+export type IncidentCandidate = MatchedIncident & { date: string };
+
 const CATEGORY_ORDER: AIFailure['category'][] = [
   'Prompt Injection', 'Security', 'Safety', 'Privacy', 'Hallucination', 'Jailbreak', 'Misinformation', 'Bias',
 ];
@@ -169,46 +172,26 @@ function categoryWeights(a: ExposureAnswers): Map<AIFailure['category'], number>
   return w;
 }
 
-function shortCompany(company: string): string {
-  return company.split(' (')[0].trim();
-}
+export const bySeverityThenNewest = (
+  x: { severity: AIFailure['severity']; date: string; id: string },
+  y: { severity: AIFailure['severity']; date: string; id: string },
+) => SEVERITY_RANK[y.severity] - SEVERITY_RANK[x.severity] || y.date.localeCompare(x.date) || x.id.localeCompare(y.id);
 
-function tldr(f: AIFailure): string {
-  const first = f.impact.split(/(?<=[.!?])\s+/)[0] ?? f.impact;
-  return first.length <= 180 ? first : `${first.slice(0, first.lastIndexOf(' ', 176))}…`;
-}
-
-function toMatched(f: AIFailure): MatchedIncident {
-  return {
-    id: f.id,
-    title: f.title,
-    company: shortCompany(f.company),
-    year: f.date.slice(0, 4),
-    category: f.category,
-    severity: f.severity,
-    tldr: tldr(f),
-    cost: f.cost ?? null,
-  };
-}
-
-const bySeverityThenNewest = (x: AIFailure, y: AIFailure) =>
-  SEVERITY_RANK[y.severity] - SEVERITY_RANK[x.severity] || y.date.localeCompare(x.date) || x.id.localeCompare(y.id);
-
-/** The n real incidents that best fit these answers: one per top category, worst and newest first. */
-export function matchIncidents(answers: ExposureAnswers, n = 3, pool: AIFailure[] = failures): MatchedIncident[] {
+/** The n candidates that best fit these answers: one per top category, worst and newest first. */
+export function matchIncidents(answers: ExposureAnswers, pool: IncidentCandidate[], n = 3): MatchedIncident[] {
   const weights = categoryWeights(answers);
   const ranked = [...CATEGORY_ORDER].sort((x, y) => (weights.get(y) ?? 0) - (weights.get(x) ?? 0));
-  const picked: AIFailure[] = [];
+  const picked: IncidentCandidate[] = [];
   for (const cat of ranked) {
     if (picked.length >= n) break;
     if ((weights.get(cat) ?? 0) <= 0) continue;
     const best = pool.filter((f) => f.category === cat && !picked.includes(f)).sort(bySeverityThenNewest)[0];
     if (best) picked.push(best);
   }
-  // Too few categories: fill from the top category, then from everything.
-  const rest = [...pool].filter((f) => !picked.includes(f)).sort(
-    (x, y) => (weights.get(y.category) ?? 0) - (weights.get(x.category) ?? 0) || bySeverityThenNewest(x, y),
-  );
+  // Too few categories: fill from the heaviest categories, worst and newest first.
+  const rest = pool
+    .filter((f) => !picked.includes(f))
+    .sort((x, y) => (weights.get(y.category) ?? 0) - (weights.get(x.category) ?? 0) || bySeverityThenNewest(x, y));
   while (picked.length < n && rest.length) picked.push(rest.shift()!);
-  return picked.map(toMatched);
+  return picked.map(({ date: _date, ...card }) => card);
 }

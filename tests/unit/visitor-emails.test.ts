@@ -1,6 +1,6 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderContactConfirmation, renderWelcome } from '@/lib/visitor-emails';
+import { renderContactConfirmation, renderExposureReport, renderWelcome } from '@/lib/visitor-emails';
 import { getBookingUrl, getAbsoluteBookingUrl } from '@/lib/booking';
 
 describe('booking url', () => {
@@ -45,4 +45,28 @@ describe('visitor emails', () => {
       assert.ok(html.includes('https://inspectagents.com/contact/?topic=call'));
     });
   }
+});
+
+describe('renderExposureReport', () => {
+  it('escapes visitor and incident text and links each incident', () => {
+    const email = renderExposureReport({
+      name: '<img src=x onerror=alert(1)>',
+      level: 'critical',
+      score: 11,
+      max: 13,
+      drivers: ['Reads <b>untrusted</b> web content'],
+      incidents: [{ id: 'a b/c', company: 'Acme & Co', year: '2025', tldr: '"quoted" <script>' }],
+    });
+    assert.equal(email.subject, 'Your agent exposure: Critical (11/13)');
+    assert.ok(!email.html.includes('<img src=x'));
+    assert.ok(email.html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+    assert.ok(email.html.includes('Reads &lt;b&gt;untrusted&lt;/b&gt; web content'));
+    assert.ok(email.html.includes('Acme &amp; Co'));
+    assert.ok(!email.html.includes('<script>'));
+    assert.ok(email.html.includes('/failures/a%20b%2Fc/'));
+  });
+  it('greets without a name', () => {
+    const email = renderExposureReport({ level: 'low', score: 1, max: 13, drivers: [], incidents: [] });
+    assert.ok(email.html.includes('Hi,'));
+  });
 });

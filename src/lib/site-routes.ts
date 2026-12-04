@@ -11,6 +11,11 @@
 export const SITEMAP_ROUTES = [
   '',
   '/threats',
+  '/services',
+  '/services/agent-security',
+  '/services/company-brain',
+  '/services/software-factory',
+  '/services/autonomous-agents',
   '/failures',
   '/quiz',
   '/checklist',

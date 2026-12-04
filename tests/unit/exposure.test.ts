@@ -2,12 +2,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   EXPOSURE_QUESTIONS,
-  matchIncidents,
   parseExposureAnswers,
   scoreExposure,
   type ExposureAnswers,
 } from '@/lib/exposure';
 import { failures } from '@/app/failures/data';
+import { INCIDENT_POOL, matchRealIncidents as matchIncidents } from '@/lib/exposure-data';
 
 const SAFE: ExposureAnswers = { actions: 'answer', data: 'public', oversight: 'approve', context: 'fixed', learning: 'no' };
 const WORST: ExposureAnswers = { actions: 'spend', data: 'secrets', oversight: 'none', context: 'web', learning: 'auto' };
@@ -81,6 +81,10 @@ describe('matchIncidents', () => {
   it('web context leads with a prompt-injection incident', () => {
     const [first] = matchIncidents({ ...SAFE, context: 'web' });
     assert.equal(failures.find((f) => f.id === first.id)?.category, 'Prompt Injection');
+  });
+  it('the pool is small and only holds real incidents', () => {
+    assert.ok(INCIDENT_POOL.length <= 32);
+    for (const c of INCIDENT_POOL) assert.ok(failures.some((f) => f.id === c.id));
   });
   it('safe answers still return 3 incidents', () => {
     assert.equal(matchIncidents(SAFE).length, 3);

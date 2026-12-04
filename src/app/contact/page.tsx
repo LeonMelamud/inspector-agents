@@ -19,6 +19,8 @@ export default function ContactPage() {
   // /contact/?topic=call is the "Book a call" fallback until a booking page is configured.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('topic') === 'call') {
+      // One-time read of the URL after hydration; the page is static, so it cannot be a prop.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setForm((p) => (p.subject ? p : { ...p, subject: 'Book a 20-min agent-security call' }));
     }
   }, []);

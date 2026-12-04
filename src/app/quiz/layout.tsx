@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'AI Risk Quiz - Find Your AI Agent Risks in 3 Steps',
-  description: 'Answer two questions and see your AI agent risk result on screen, with matched real incidents and next steps. Free, no account.',
+  title: 'Agent Exposure Check - How Exposed Is Your AI Agent?',
+  description: 'Five questions score how exposed your AI agent is, show what drives the score, and match it to real documented incidents. Free, no account.',
   alternates: {
     canonical: 'https://inspectagents.com/quiz/',
   },
   openGraph: {
-    title: 'AI Risk Quiz - Find Your AI Agent Risks in 3 Steps',
-    description: 'Answer two questions and see your AI agent risk result on screen, with matched real incidents and next steps. Free, no account.',
+    title: 'Agent Exposure Check - How Exposed Is Your AI Agent?',
+    description: 'Five questions score how exposed your AI agent is, show what drives the score, and match it to real documented incidents. Free, no account.',
     type: 'website',
     url: 'https://inspectagents.com/quiz',
     images: [
@@ -16,14 +16,14 @@ export const metadata: Metadata = {
         url: 'https://inspectagents.com/images/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'AI Risk Quiz - InspectAgents',
+        alt: 'Agent Exposure Check - InspectAgents',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AI Risk Quiz - Find Your AI Agent Risks in 3 Steps',
-    description: 'Answer two questions and see your AI agent risk result on screen, with matched real incidents and next steps. Free, no account.',
+    title: 'Agent Exposure Check - How Exposed Is Your AI Agent?',
+    description: 'Five questions score how exposed your AI agent is, show what drives the score, and match it to real documented incidents. Free, no account.',
     images: ['https://inspectagents.com/images/og-image.png'],
     creator: '@inspectagents',
   },

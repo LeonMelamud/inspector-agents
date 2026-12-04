@@ -3,15 +3,17 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { track } from '@vercel/analytics';
+import { getBookingUrl } from '@/lib/booking';
 
 const NAV_LINKS = [
+  { href: '/threats', label: 'Live Threats' },
+  { href: '/services', label: 'Services' },
   { href: '/failures', label: 'Failures Database' },
-  { href: '/playbook', label: 'Playbook' },
   { href: '/checklist', label: 'Checklist' },
   { href: '/blog', label: 'Blog' },
   { href: '/docs', label: 'API Docs' },
   { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
   // The public repo (AGENTS.md at its root): linked first in the page so agents find it
   { href: 'https://github.com/LeonMelamud/inspector-agents', label: 'GitHub' },
 ] as const;
@@ -19,8 +21,10 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  // Inside the quiz the nav CTA would compete with the quiz itself.
-  const showCta = !pathname?.startsWith('/quiz');
+  // On the contact form the nav CTA would compete with the form itself.
+  const showCta = !pathname?.startsWith('/contact');
+  const bookingUrl = getBookingUrl();
+  const bookingExternal = bookingUrl.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -61,12 +65,14 @@ export function Navbar() {
               );
             })}
             {showCta && <li className="ml-3">
-              <Link
-                href="/quiz/"
-                className="inline-flex items-center gap-1 rounded-full bg-accent-500 px-5 py-2 text-sm font-bold text-primary-900 hover:bg-accent-400 transition-colors"
+              <a
+                href={bookingUrl}
+                {...bookingExternal}
+                onClick={() => track('book_call_click', { location: 'navbar' })}
+                className="inline-flex items-center gap-1 rounded-full bg-safe-500 px-5 py-2 text-sm font-bold text-console-950 hover:bg-safe-400 transition-colors"
               >
-                Get Started
-              </Link>
+                Book a call
+              </a>
             </li>}
           </ul>
 
@@ -115,13 +121,17 @@ export function Navbar() {
               );
             })}
             {showCta && <li className="pt-2">
-              <Link
-                href="/quiz/"
-                onClick={() => setMobileOpen(false)}
-                className="block w-full rounded-sm bg-accent-500 px-4 py-2.5 text-center text-sm font-bold text-primary-900 hover:bg-accent-400 transition-colors"
+              <a
+                href={bookingUrl}
+                {...bookingExternal}
+                onClick={() => {
+                  track('book_call_click', { location: 'navbar-mobile' });
+                  setMobileOpen(false);
+                }}
+                className="block w-full rounded-sm bg-safe-500 px-4 py-2.5 text-center text-sm font-bold text-console-950 hover:bg-safe-400 transition-colors"
               >
-                Get Started
-              </Link>
+                Book a call
+              </a>
             </li>}
           </ul>
         </div>
