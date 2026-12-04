@@ -20,11 +20,19 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const TEST = { 'X-Test-Mode': 'true' };
 
 async function post(path, body, headers = {}) {
-  const res = await fetch(new URL(path, SITE_URL), {
-    method: 'POST',
-    headers: { ...JSON_HEADERS, ...headers },
-    body: JSON.stringify(body),
-  });
+  const send = () =>
+    fetch(new URL(path, SITE_URL), {
+      method: 'POST',
+      headers: { ...JSON_HEADERS, ...headers },
+      body: JSON.stringify(body),
+    });
+  let res = await send();
+  // The form endpoints share a 2-per-minute limit per IP: wait out a 429 once.
+  if (res.status === 429) {
+    const wait = Math.min(Number(res.headers.get('retry-after')) || 60, 65);
+    await new Promise((r) => setTimeout(r, wait * 1000 + 250));
+    res = await send();
+  }
   return { res, body: await res.json() };
 }
 

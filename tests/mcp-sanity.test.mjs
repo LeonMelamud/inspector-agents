@@ -38,11 +38,19 @@ let nextId = 1;
  */
 async function mcpCall(method, params = {}) {
   const id = nextId++;
-  const res = await fetch(MCP_URL, {
-    method: 'POST',
-    headers: REQUIRED_HEADERS,
-    body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
-  });
+  const send = () =>
+    fetch(MCP_URL, {
+      method: 'POST',
+      headers: REQUIRED_HEADERS,
+      body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+    });
+  let res = await send();
+  // The server allows 30 calls per minute per IP and this suite makes more: wait out a 429 once.
+  if (res.status === 429) {
+    const wait = Math.min(Number(res.headers.get('retry-after')) || 60, 65);
+    await new Promise((r) => setTimeout(r, wait * 1000 + 250));
+    res = await send();
+  }
 
   assert.equal(res.status, 200, `Expected 200 for ${method}, got ${res.status}`);
   assert.ok(
@@ -492,7 +500,7 @@ describe('MCP WebMCP Sanity Tests', () => {
       assert.ok(body.error, 'Should return a JSON-RPC error, not a tool result');
       assert.equal(body.error.code, -32602);
       assert.match(body.error.message, /nonexistent_tool/);
-      assert.deepEqual(body.error.data.availableTools.length, 5);
+      assert.deepEqual(body.error.data.availableTools.length, 7);
     });
 
     it('invalid arguments for a known tool return isError with a message', async () => {
