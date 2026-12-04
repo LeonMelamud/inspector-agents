@@ -5,7 +5,9 @@
  * - URL and secret come from N8N_WEBHOOK_URL and N8N_WEBHOOK_SECRET; neither is ever logged.
  * - The secret travels in the X-InspectAgents-Secret header; the n8n webhook checks it with a
  *   header-auth credential and answers 401 to anything else.
- * - Timeout 5 s, one retry on a network error, a timeout or a 5xx. A 4xx is not retried.
+ * - Timeout 10 s (n8n answers only after Gmail has sent), one retry on a network error, a
+ *   timeout or a 5xx. A 4xx is not retried, and a visitor email is not retried after a timeout:
+ *   n8n may still be sending it, and a retry would mail the visitor twice.
  * - Never throws: callers get { ok: false, error } and decide (leads keep their stored copy).
  */
 
@@ -70,7 +72,7 @@ async function attempt(
 
 export async function sendToGateway(
   event: GatewayEvent,
-  { fetchImpl = fetch, timeoutMs = 5_000, retries = 1 }: GatewayOptions = {},
+  { fetchImpl = fetch, timeoutMs = 10_000, retries = 1 }: GatewayOptions = {},
 ): Promise<GatewayResult> {
   const url = process.env.N8N_WEBHOOK_URL;
   const secret = process.env.N8N_WEBHOOK_SECRET;
@@ -83,6 +85,7 @@ export async function sendToGateway(
     if (result.ok) return { ok: true };
     last = result.error;
     if (!result.retry) break;
+    if (event.type === 'email' && result.error.startsWith('timeout')) break;
   }
   return { ok: false, error: last };
 }

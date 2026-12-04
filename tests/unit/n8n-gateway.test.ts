@@ -66,11 +66,27 @@ describe('n8n gateway', () => {
     assert.equal(calls.length, 1);
   });
 
-  it('gives up after one retry when the webhook hangs', async () => {
+  it('gives up after one retry when the webhook hangs on a lead', async () => {
     const { impl, calls } = fakeFetch(['hang']);
-    const result = await sendToGateway(EVENT, { fetchImpl: impl, timeoutMs: 20 });
+    const lead = { type: 'lead' as const, lead: { ref: 'INS-AAAAAA-AAA', source: 'contact', email: 'a@example.com', createdAt: '2026-12-04T00:00:00Z' } };
+    const result = await sendToGateway(lead, { fetchImpl: impl, timeoutMs: 20 });
     assert.equal(result.ok, false);
     assert.match((result as { error: string }).error, /timeout/);
+    assert.equal(calls.length, 2);
+  });
+
+  it('never retries a visitor email after a timeout: n8n may still be sending it', async () => {
+    const { impl, calls } = fakeFetch(['hang']);
+    const email = { type: 'email' as const, to: 'v@example.com', subject: 's', html: '<p>h</p>' };
+    const result = await sendToGateway(email, { fetchImpl: impl, timeoutMs: 20 });
+    assert.equal(result.ok, false);
+    assert.equal(calls.length, 1);
+  });
+
+  it('still retries a visitor email after a 5xx (Gmail did not send)', async () => {
+    const { impl, calls } = fakeFetch([503, 200]);
+    const email = { type: 'email' as const, to: 'v@example.com', subject: 's', html: '<p>h</p>' };
+    assert.equal((await sendToGateway(email, { fetchImpl: impl })).ok, true);
     assert.equal(calls.length, 2);
   });
 
