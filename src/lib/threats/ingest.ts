@@ -14,7 +14,7 @@ import { FEED_SOURCES, type FeedSource } from '@/lib/threats/sources';
 import { assessThreatRelevance } from '@/lib/threats/relevance';
 import { classifyThreat, severityHint } from '@/lib/threats/classify';
 import { contentHash, normalizeUrl, stripHtml, truncate } from '@/lib/threats/text';
-import { enabledSourceIds, insertItem, recordSourceResult, syncSources } from '@/lib/threats/store';
+import { enabledSourcesByStaleness, insertItem, recordSourceResult, syncSources } from '@/lib/threats/store';
 
 const USER_AGENT = 'InspectAgents threat feed/1.0 (+https://inspectagents.com/threats/)';
 const parser = new Parser();
@@ -124,8 +124,8 @@ export async function ingestFeeds({
 }: IngestOptions = {}): Promise<IngestSummary> {
   const started = clock();
   await syncSources(sources);
-  const enabled = await enabledSourceIds(sources.map((s) => s.id));
-  const active = sources.filter((s) => enabled.has(s.id));
+  const byId = new Map(sources.map((s) => [s.id, s]));
+  const active = (await enabledSourcesByStaleness([...byId.keys()])).map((id) => byId.get(id)!);
 
   const summary: IngestSummary = { sourcesProcessed: 0, sourcesSkipped: 0, stored: 0, rejected: 0, duplicates: 0, errors: [] };
   for (let i = 0; i < active.length; i += batchSize) {

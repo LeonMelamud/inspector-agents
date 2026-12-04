@@ -1,6 +1,6 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderContactConfirmation, renderExposureReport, renderWelcome } from '@/lib/visitor-emails';
+import { renderContactConfirmation, renderExposureReport } from '@/lib/visitor-emails';
 import { getBookingUrl, getAbsoluteBookingUrl } from '@/lib/booking';
 
 describe('booking url', () => {
@@ -36,15 +36,6 @@ describe('visitor emails', () => {
     assert.ok(!html.includes('<b>review</b>'));
     assert.ok(html.includes('https://inspectagents.com/contact/?topic=call'));
   });
-
-  for (const riskLevel of ['low', 'medium', 'high'] as const) {
-    it(`welcome email renders for ${riskLevel} risk with the booking link`, async () => {
-      const { subject, html } = await renderWelcome({ firstName: 'Ada', riskLevel, topPainPoints: ['hallucinations'] });
-      assert.ok(subject.length > 5);
-      assert.match(html, /Ada/);
-      assert.ok(html.includes('https://inspectagents.com/contact/?topic=call'));
-    });
-  }
 });
 
 describe('renderExposureReport', () => {

@@ -1,21 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getEmailTags } from '@/lib/email';
-import { sanitizeEmail, sanitizeName, sanitizeQuizAnswers, sanitizeArray, validateRiskLevel } from '@/lib/sanitize';
+import { plainText, sanitizeEmail, sanitizeName, sanitizeQuizAnswers, sanitizeArray, validateRiskLevel } from '@/lib/sanitize';
 import { logger } from '@/lib/logger';
 import { getClientIp, rateLimiters } from '@/lib/ratelimit';
 import { captureLead } from '@/lib/lead-capture';
-import { checkLeadLimits } from '@/lib/durable-ratelimit';
-import { requestPage, sendVisitorEmail } from '@/lib/lead-routes';
-import { renderWelcome } from '@/lib/visitor-emails';
+import { leadIpLimitResponse, requestPage } from '@/lib/lead-routes';
 import { fingerprint, lookupIdempotent, readIdempotencyKey, rememberIdempotent } from '@/lib/idempotency';
 import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
 
 /**
  * POST /api/subscribe/
  * A quiz result or waitlist signup becomes a lead (stored, then forwarded to the owner through
- * n8n). A quiz signup also gets the risk-level welcome email through the same gateway.
+ * n8n). No email goes to the submitted address: only the contact form and the exposure report,
+ * which a visitor fills in on the page, send one.
  *
- * - Rate limits: 5 per 5 minutes per IP (memory) plus the durable per-day lead limits
+ * - Rate limits: 5 per 5 minutes per IP (memory) plus the durable per-IP daily cap
  * - Optional Idempotency-Key: a repeat with the same key on the same instance within 24 hours
  *   replays the first response without a second lead or email
  * - Test mode (X-Test-Mode: true or ?test=1): validates and answers with test: true; nothing is
@@ -37,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     const email = sanitizeEmail(data.email);
     const firstName = sanitizeName(data.firstName);
-    const source = typeof data.source === 'string' ? data.source.slice(0, 100) : '';
+    const source = plainText(data.source, 100);
     const quizAnswers = sanitizeQuizAnswers(data.quizAnswers);
     const riskLevel = validateRiskLevel(data.riskLevel);
     const topPainPoints = sanitizeArray(data.topPainPoints);
@@ -84,13 +83,8 @@ export async function POST(request: NextRequest) {
         { status: 429, headers: rateLimiters.subscribe.headers(burst) },
       );
     }
-    const limit = await checkLeadLimits(clientIp, email);
-    if (!limit.success) {
-      return NextResponse.json(
-        { error: 'Too many requests today.', retryAfter: limit.retryAfter },
-        { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } },
-      );
-    }
+    const limited = await leadIpLimitResponse(clientIp);
+    if (limited) return limited;
 
     const tags = isWaitlistOnly ? [] : getEmailTags(quizAnswers as never, riskLevel);
     const captured = await captureLead({
@@ -104,13 +98,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: captured.error }, { status: 503 });
     }
 
-    let body: Record<string, unknown>;
-    if (isWaitlistOnly) {
-      body = { success: true, message: 'Successfully joined the waitlist!', source };
-    } else {
-      await sendVisitorEmail(email, await renderWelcome({ firstName: firstName || '', riskLevel, topPainPoints }));
-      body = { success: true, message: 'Successfully subscribed!', riskLevel, tags };
-    }
+    const body: Record<string, unknown> = isWaitlistOnly
+      ? { success: true, message: 'Successfully joined the waitlist!', source }
+      : { success: true, message: 'Successfully subscribed!', riskLevel, tags };
 
     if (idem.key) rememberIdempotent('subscribe', idem.key, fp, 200, body);
     logger.apiRequest('/api/subscribe', 'POST', 200, Date.now() - startTime, { riskLevel });

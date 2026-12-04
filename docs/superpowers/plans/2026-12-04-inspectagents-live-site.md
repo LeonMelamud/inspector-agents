@@ -238,3 +238,21 @@ Each has a pinned test in the owning task.
 3. The five suites with `MCP_URL=http://localhost:3100/api/mcp/`.
 4. Fresh clone of HEAD → `npm ci && npm run build` (no env) to prove the env-less build.
 5. Owner checklist written into the final report (env vars, Neon, n8n import/activate, Cloudflare routing, booking page, Resend export, deploy, ora re-score).
+
+## Changes from the Fable 5.2 review (2026-12-04)
+
+- n8n answers 200 only after Gmail sends (Respond to Webhook node); owner email is plain text;
+  Sheets rows use RAW cell format; the error workflow alerts through a channel other than Gmail.
+- Retries: a lead is retried until it is 14 days old (no attempt cap), fewest attempts first.
+- Limits: only the per-IP daily cap (20) refuses a lead; the per-address cap (3/day) only stops
+  visitor emails. Text is stored as typed (`plainText`) and escaped at output.
+- The subscribe welcome email is removed (no page calls `/api/subscribe` since the quiz became the
+  exposure check, and it mailed any submitted address). Reversible from git.
+- `/admin/leads/`: 10 wrong passwords per IP per hour, then 429 before the password is checked.
+- Feeds are fetched oldest-first; each fetch run deletes rejected items older than 45 days and
+  rate-limit rows older than 2 days.
+- `npm run import:resend -- <csv>` imports Resend contacts as already-forwarded leads.
+- D1: MCP `request_consultation` gets a per-IP and a global daily cap; `help` goes into each
+  tool's `outputSchema`.
+- Not done: visitor-email retries (a failed confirmation email is logged, not retried); ora and
+  `test:mcp` baseline against production (outward-facing; the owner runs it after deploy).

@@ -2,12 +2,19 @@ import { checkBasicAuth } from '@/lib/basic-auth';
 import { isDbConfigured } from '@/lib/db';
 import { listLeads, type Lead } from '@/lib/leads';
 import { escapeHtml } from '@/lib/visitor-emails';
+import { checkDurableLimit, isOverLimit } from '@/lib/durable-ratelimit';
+import { getClientIp } from '@/lib/ratelimit';
 
 /**
  * GET /admin/leads/ — every stored lead with its forward status, for when the Gmail channel
  * itself is broken. HTTP basic auth against ADMIN_PASSWORD; 404 when that is unset; noindex.
+ * After ADMIN_MAX_FAILURES wrong passwords from one IP in an hour, that IP gets 429 for the rest
+ * of the hour, before its password is even checked.
  */
 export const dynamic = 'force-dynamic';
+
+const ADMIN_MAX_FAILURES = 10;
+const ADMIN_FAILURE_WINDOW_SECONDS = 3_600;
 
 const HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' };
 
@@ -35,7 +42,12 @@ function row(l: Lead): string {
 export async function GET(request: Request) {
   const auth = checkBasicAuth(request);
   if (auth === 'disabled') return new Response('Not found', { status: 404, headers: HEADERS });
+  const failureKey = `admin:denied:${getClientIp(request)}`;
+  if (await isOverLimit(failureKey, ADMIN_MAX_FAILURES, ADMIN_FAILURE_WINDOW_SECONDS)) {
+    return new Response('Too many attempts', { status: 429, headers: { ...HEADERS, 'Retry-After': '3600' } });
+  }
   if (auth === 'denied') {
+    await checkDurableLimit(failureKey, ADMIN_MAX_FAILURES, ADMIN_FAILURE_WINDOW_SECONDS);
     return new Response('Authentication required', {
       status: 401,
       headers: { ...HEADERS, 'WWW-Authenticate': 'Basic realm="admin", charset="UTF-8"' },

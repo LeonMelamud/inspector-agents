@@ -41,10 +41,36 @@ export async function syncSources(sources: FeedSource[]): Promise<void> {
   }
 }
 
-/** The enabled rows among the given sources (a source disabled in the table is skipped). */
-export async function enabledSourceIds(ids: string[]): Promise<Set<string>> {
-  const rows = await query<{ id: string }>('select id from feed_sources where enabled and id = any($1)', [ids]);
-  return new Set(rows.map((r) => r.id));
+/**
+ * The enabled sources among the given ids, fetched longest ago first (never fetched first), so a
+ * run cut short by its time budget leaves different feeds for the next run.
+ */
+export async function enabledSourcesByStaleness(ids: string[]): Promise<string[]> {
+  const rows = await query<{ id: string }>(
+    'select id from feed_sources where enabled and id = any($1) order by last_fetched_at asc nulls first, id',
+    [ids],
+  );
+  return rows.map((r) => r.id);
+}
+
+/**
+ * Housekeeping for the scheduled fetch: rejected items older than rejectedDays (kept that long
+ * only so a rerun sees them as duplicates; ingest already skips items older than 30 days) and
+ * rate-limit events older than rateEventDays.
+ */
+export async function cleanupStale(
+  now: Date = new Date(),
+  { rejectedDays = 45, rateEventDays = 2 }: { rejectedDays?: number; rateEventDays?: number } = {},
+): Promise<{ rejectedItems: number; rateEvents: number }> {
+  const day = 86_400_000;
+  const items = await query<{ id: string }>(
+    "delete from feed_items where status = 'REJECTED' and fetched_at < $1 returning id",
+    [new Date(now.getTime() - rejectedDays * day)],
+  );
+  const events = await query<{ key: string }>('delete from rate_events where at < $1 returning key', [
+    new Date(now.getTime() - rateEventDays * day),
+  ]);
+  return { rejectedItems: items.length, rateEvents: events.length };
 }
 
 /** Insert one item; false when its URL or content hash is already stored. */

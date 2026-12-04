@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sanitizeEmail, sanitizeName, sanitizeInput } from '@/lib/sanitize';
+import { plainText, sanitizeEmail, sanitizeName } from '@/lib/sanitize';
 import { rateLimiters, getClientIp } from '@/lib/ratelimit';
 import { logger } from '@/lib/logger';
 import { captureLead } from '@/lib/lead-capture';
-import { checkLeadLimits } from '@/lib/durable-ratelimit';
-import { sendVisitorEmail, requestPage } from '@/lib/lead-routes';
+import { leadIpLimitResponse, sendVisitorEmail, requestPage } from '@/lib/lead-routes';
 import { renderContactConfirmation } from '@/lib/visitor-emails';
 import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
 
@@ -14,8 +13,9 @@ import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
  * through the n8n gateway (src/lib/lead-capture.ts). The visitor gets a confirmation email
  * through the same gateway.
  *
- * - Rate limits: 2 per minute per IP (memory) plus 5 per day per IP and 3 per day per email
- *   (durable, src/lib/durable-ratelimit.ts)
+ * - Rate limits: 2 per minute per IP (memory) plus a durable per-IP daily cap; the per-address
+ *   cap only limits visitor emails (src/lib/durable-ratelimit.ts)
+ * - Text is stored as typed (plainText) and escaped wherever it is rendered
  * - Test mode (X-Test-Mode: true or ?test=1): validates and answers { success, message, test: true };
  *   nothing is stored, forwarded or sent
  * - 503 only when neither the database nor the gateway is available
@@ -41,8 +41,8 @@ export async function POST(request: NextRequest) {
 
     const name = sanitizeName(data.name);
     const email = sanitizeEmail(data.email);
-    const subject = sanitizeInput(data.subject)?.slice(0, 200) || 'Contact Form Submission';
-    const message = sanitizeInput(data.message)?.slice(0, 5000);
+    const subject = plainText(data.subject, 200) || 'Contact Form Submission';
+    const message = plainText(data.message, 5000);
 
     if (!email) {
       return NextResponse.json({ error: 'Email is required.' }, { status: 400 });
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       logger.security('invalid_email_attempt', { ip: clientIp, endpoint: '/api/contact' });
       return NextResponse.json({ error: 'Invalid email address.' }, { status: 400 });
     }
-    if (!message || message.trim().length < 10) {
+    if (message.length < 10) {
       return NextResponse.json({ error: 'Message must be at least 10 characters.' }, { status: 400 });
     }
 
@@ -66,13 +66,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const limit = await checkLeadLimits(clientIp, email);
-    if (!limit.success) {
-      return NextResponse.json(
-        { error: 'Too many requests today. Please email hello@inspectagents.com.', retryAfter: limit.retryAfter },
-        { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } },
-      );
-    }
+    const limited = await leadIpLimitResponse(clientIp);
+    if (limited) return limited;
 
     const captured = await captureLead({
       source: 'contact',

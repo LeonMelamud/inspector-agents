@@ -4,8 +4,7 @@ import { getClientIp, rateLimiters } from '@/lib/ratelimit';
 import { parseExposureAnswers, scoreExposure } from '@/lib/exposure';
 import { matchRealIncidents } from '@/lib/exposure-data';
 import { captureLead } from '@/lib/lead-capture';
-import { checkLeadLimits } from '@/lib/durable-ratelimit';
-import { requestPage, sendVisitorEmail } from '@/lib/lead-routes';
+import { leadIpLimitResponse, requestPage, sendVisitorEmail } from '@/lib/lead-routes';
 import { renderExposureReport } from '@/lib/visitor-emails';
 import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
 
@@ -30,11 +29,11 @@ export async function POST(request: NextRequest) {
   if (!body || typeof body !== 'object') {
     return NextResponse.json({ error: 'Request body must be JSON.' }, { status: 400 });
   }
-  const email = sanitizeEmail(typeof body.email === "string" ? body.email : null);
+  const email = sanitizeEmail(typeof body.email === 'string' ? body.email : null);
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: 'A valid email address is required.' }, { status: 400 });
   }
-  const name = sanitizeName(typeof body.name === "string" ? body.name : null);
+  const name = sanitizeName(typeof body.name === 'string' ? body.name : null);
   const parsed = parseExposureAnswers(body.answers);
   if (!parsed.ok) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
@@ -49,13 +48,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const limit = await checkLeadLimits(ip, email);
-  if (!limit.success) {
-    return NextResponse.json(
-      { error: 'Too many requests today.', retryAfter: limit.retryAfter },
-      { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } },
-    );
-  }
+  const limited = await leadIpLimitResponse(ip);
+  if (limited) return limited;
 
   const captured = await captureLead({
     source: 'exposure-report',

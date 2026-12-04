@@ -26,23 +26,37 @@ Generate two random strings (`openssl rand -hex 32`):
 
 ## 3. Workflow "InspectAgents gateway" (build fresh; do not duplicate the startup workflow)
 
+n8n must answer 200 only after Gmail has sent. The site marks a lead "forwarded" on any 2xx and
+retries everything else every 2 hours, so a 200 sent before Gmail runs would hide an expired
+Gmail credential.
+
 1. **Webhook** node: method POST, path `inspectagents-gateway`, *Authentication: Header Auth*.
    Create a credential *Header Auth*: name `X-InspectAgents-Secret`, value = `N8N_WEBHOOK_SECRET`.
-   Respond: *Immediately*, code 200. A wrong or missing secret gets 401 from n8n.
+   *Respond*: **Using 'Respond to Webhook' node**. A wrong or missing secret gets 401 from n8n.
 2. **Switch** node on `{{ $json.body.type }}`: output `lead`, output `email`.
-3. `lead` branch:
+3. `lead` branch, in this order:
    - **Gmail → Send** (credential: your Gmail OAuth2): To = your personal address;
-     Subject = `[InspectAgents lead] {{ $json.body.lead.source }} — {{ $json.body.lead.name || $json.body.lead.email }}`;
-     Email type HTML; body lists ref, source, name, email, company, message, page, agentName and
+     Subject = `[InspectAgents lead] {{ $json.body.lead.source }} — {{ $json.body.lead.ref }}`;
+     **Email type: Text** (never HTML: every field is visitor- or agent-supplied text);
+     body one line per field: ref, source, name, email, company, message, page, agentName, then
      `{{ JSON.stringify($json.body.lead.payload, null, 2) }}`; *Reply-To* = `{{ $json.body.lead.email }}`.
+   - **Respond to Webhook**: 200, JSON `{"ok":true}`.
    - **Google Sheets → Append row** to a new sheet "InspectAgents leads": columns createdAt,
-     ref, source, name, email, company, message, page, agentName, payload.
-4. `email` branch:
+     ref, source, name, email, company, message, page, agentName, payload. Options →
+     *Cell Format* = **Let n8n format** (RAW, so text starting with `=`, `+`, `-` or `@` stays
+     text instead of becoming a formula). Settings → *On Error* = **Continue**.
+4. `email` branch, in this order:
    - **Gmail → Send**: To = `{{ $json.body.to }}`, Subject = `{{ $json.body.subject }}`,
-     HTML = `{{ $json.body.html }}`, Sender name `InspectAgents`, Reply-To = `{{ $json.body.replyTo }}`.
-   - **Google Sheets → Append row** to tab "emails": at, to, subject.
-5. Workflow settings → **Error workflow**: a small workflow (Error Trigger → Gmail to you) so a
-   failed Gmail send is visible.
+     Email type HTML, Message = `{{ $json.body.html }}` (the site escapes visitor text in it),
+     Sender name `InspectAgents`, Reply-To = `{{ $json.body.replyTo }}`.
+   - **Respond to Webhook**: 200, JSON `{"ok":true}`.
+   - **Google Sheets → Append row** to tab "emails": at, to, subject (same *Cell Format* and
+     *On Error* settings).
+   If Gmail fails, the run stops before Respond to Webhook, n8n answers 500, and the site keeps
+   the lead as "not sent" and retries it.
+5. Workflow settings → **Error workflow**: Error Trigger → an alert that does **not** go through
+   Gmail (Telegram, Slack, or n8n's *Send Email* node with another SMTP account), since the
+   failure is most likely the Gmail credential itself. `/admin/leads/` also lists unsent leads.
 6. Copy the **production** webhook URL → `N8N_WEBHOOK_URL`. Activate.
 
 ## 4. Workflow "InspectAgents replies" (optional)

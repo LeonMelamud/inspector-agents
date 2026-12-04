@@ -2,7 +2,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ingestFeeds } from '@/lib/threats/ingest';
-import { countThreatsSince, latestThreats } from '@/lib/threats/store';
+import { cleanupStale, countThreatsSince, latestThreats } from '@/lib/threats/store';
 import { query } from '@/lib/db';
 import type { FeedSource } from '@/lib/threats/sources';
 import { TEST_DATABASE_URL, useTestDb, type TestDb } from './helpers/db';
@@ -98,6 +98,38 @@ describe('threat ingest', { skip: !TEST_DATABASE_URL && 'TEST_DATABASE_URL not s
     });
     assert.equal(summary.sourcesProcessed, 1);
     assert.equal(summary.sourcesSkipped, 1);
+  });
+
+  it('starts with the feed fetched longest ago, so a budget cut does not skip the same feeds every run', async () => {
+    await query("update feed_sources set last_fetched_at = $1 where id = 'news'", [NOW]);
+    await query("update feed_sources set last_fetched_at = $1 where id = 'research'", [new Date(NOW.getTime() - 86_400_000)]);
+    const later = new Date(NOW.getTime() + 3_600_000);
+    let t = 0;
+    await ingestFeeds({
+      sources: SOURCES.slice(0, 2),
+      fetchImpl: fakeFetch,
+      now: () => later,
+      batchSize: 1,
+      budgetMs: 1000,
+      clock: () => (t += 2000),
+    });
+    const rows = await query<{ id: string; last_fetched_at: Date }>(
+      "select id, last_fetched_at from feed_sources where id in ('news', 'research')",
+    );
+    const at = Object.fromEntries(rows.map((r) => [r.id, r.last_fetched_at.getTime()]));
+    assert.equal(at.research, later.getTime());
+    assert.equal(at.news, NOW.getTime());
+  });
+
+  it('cleanupStale drops old rejected items and expired rate events, keeps published items', async () => {
+    const old = new Date(NOW.getTime() - 60 * 86_400_000);
+    await query("update feed_items set fetched_at = $1", [old]);
+    await query("insert into rate_events (key, at) values ('k', $1), ('k', $2)", [old, NOW]);
+    const removed = await cleanupStale(NOW);
+    assert.equal(removed.rejectedItems, 1);
+    assert.equal(removed.rateEvents, 1);
+    const [{ n }] = await query<{ n: string }>("select count(*) as n from feed_items where status = 'PUBLISHED'");
+    assert.equal(Number(n), 3);
   });
 });
 

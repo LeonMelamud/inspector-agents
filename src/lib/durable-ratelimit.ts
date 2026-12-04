@@ -13,10 +13,14 @@ export interface DurableLimitResult {
   retryAfter: number;
 }
 
-/** Lead forms: per IP and per email address, per day. */
+/**
+ * Lead forms. The per-IP cap stops a flood and is the only limit that refuses a lead. The
+ * per-address cap only stops the site from mailing one address over and over: the lead is
+ * still stored and forwarded, so a visitor who uses several forms is never turned away.
+ */
 export const LEAD_LIMITS = {
-  perIpPerDay: 5,
-  perEmailPerDay: 3,
+  perIpPerDay: 20,
+  visitorEmailsPerAddressPerDay: 3,
   windowSeconds: 86_400,
 } as const;
 
@@ -49,9 +53,32 @@ export async function checkDurableLimit(
   return { success: mem.success, retryAfter: mem.retryAfter };
 }
 
-/** Both lead limits for one submission; the first that blocks wins. */
-export async function checkLeadLimits(ip: string, email: string): Promise<DurableLimitResult> {
-  const byIp = await checkDurableLimit(`lead:ip:${ip}`, LEAD_LIMITS.perIpPerDay, LEAD_LIMITS.windowSeconds);
-  if (!byIp.success) return byIp;
-  return checkDurableLimit(`lead:email:${email.toLowerCase()}`, LEAD_LIMITS.perEmailPerDay, LEAD_LIMITS.windowSeconds);
+/**
+ * True when key already has limit events inside the window. Records nothing. Without a
+ * database it answers false (the in-memory limiter cannot be read without counting).
+ */
+export async function isOverLimit(key: string, limit: number, windowSeconds: number, now: Date = new Date()): Promise<boolean> {
+  if (!isDbConfigured()) return false;
+  try {
+    const since = new Date(now.getTime() - windowSeconds * 1000);
+    const [row] = await query<{ n: string }>('select count(*) as n from rate_events where key = $1 and at > $2', [key, since]);
+    return Number(row.n) >= limit;
+  } catch {
+    return false;
+  }
+}
+
+/** May this IP submit another lead today? */
+export function checkLeadIpLimit(ip: string, now: Date = new Date()): Promise<DurableLimitResult> {
+  return checkDurableLimit(`lead:ip:${ip}`, LEAD_LIMITS.perIpPerDay, LEAD_LIMITS.windowSeconds, now);
+}
+
+/** May the site send this address another visitor email today? */
+export function checkVisitorEmailLimit(email: string, now: Date = new Date()): Promise<DurableLimitResult> {
+  return checkDurableLimit(
+    `visitor-email:${email.trim().toLowerCase()}`,
+    LEAD_LIMITS.visitorEmailsPerAddressPerDay,
+    LEAD_LIMITS.windowSeconds,
+    now,
+  );
 }

@@ -98,10 +98,21 @@ describe('leads store', { skip: !TEST_DATABASE_URL && 'TEST_DATABASE_URL not set
     assert.ok(!ids.includes(a.id));
   });
 
-  it('stops listing a lead after maxAttempts failures', async () => {
+  it('keeps retrying a lead however often it failed, until it is older than maxAgeDays', async () => {
     const c = await insertLead({ source: 'waitlist', email: 'd@example.com' });
-    for (let i = 0; i < 3; i++) await markForwardFailed(c.id, 'down');
-    assert.ok(!(await listUnforwarded(50, 3)).some((l) => l.id === c.id));
+    for (let i = 0; i < 25; i++) await markForwardFailed(c.id, 'down');
+    assert.ok((await listUnforwarded(50)).some((l) => l.id === c.id));
+    const later = new Date(Date.now() + 15 * 86_400_000);
+    assert.ok(!(await listUnforwarded(50, { maxAgeDays: 14, now: later })).some((l) => l.id === c.id));
+  });
+
+  it('lists the leads with the fewest attempts first, so a stuck one cannot starve new ones', async () => {
+    const stuck = await insertLead({ source: 'contact', email: 'stuck@example.com' });
+    await query("update leads set created_at = now() - interval '2 days' where id = $1", [stuck.id]);
+    for (let i = 0; i < 5; i++) await markForwardFailed(stuck.id, 'down');
+    const fresh = await insertLead({ source: 'contact', email: 'fresh@example.com' });
+    const ids = (await listUnforwarded(50)).map((l) => l.id);
+    assert.ok(ids.indexOf(fresh.id) < ids.indexOf(stuck.id));
   });
 
   it('attaches a reply to the newest lead for that address, case-insensitively', async () => {

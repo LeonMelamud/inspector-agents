@@ -2,11 +2,6 @@
  * Emails to visitors, rendered to HTML here and sent as `email` events through n8n.
  * Every email carries the booking link. Visitor-supplied text is always escaped.
  */
-import { createElement } from 'react';
-import { render } from '@react-email/render';
-import WelcomeHighRisk from '@/emails/WelcomeHighRisk';
-import WelcomeMediumRisk from '@/emails/WelcomeMediumRisk';
-import WelcomeLowRisk from '@/emails/WelcomeLowRisk';
 import { BOOKING_LABEL, getAbsoluteBookingUrl } from '@/lib/booking';
 import { CHECKLIST_ITEM_COUNT, INCIDENT_COUNT } from '@/lib/site-stats';
 
@@ -61,22 +56,6 @@ export function renderContactConfirmation(input: { name?: string | null; subject
         <li><a href="https://inspectagents.com/threats/" style="color:#0f766e;">Live AI threat feed</a></li>
       </ul>`),
   };
-}
-
-const WELCOME = {
-  high: { Template: WelcomeHighRisk, subject: 'Your AI risk report + urgent next steps' },
-  medium: { Template: WelcomeMediumRisk, subject: 'Your AI risk assessment + what to do next' },
-  low: { Template: WelcomeLowRisk, subject: 'Your AI safety checklist + best practices' },
-} as const;
-
-export async function renderWelcome(input: {
-  firstName: string;
-  riskLevel: 'low' | 'medium' | 'high';
-  topPainPoints: string[];
-}): Promise<RenderedEmail> {
-  const { Template, subject } = WELCOME[input.riskLevel];
-  const body = await render(createElement(Template, { firstName: input.firstName, topPainPoints: input.topPainPoints }));
-  return { subject, html: `${body}${shell('')}` };
 }
 
 const LEVEL_COLOR: Record<string, string> = { low: '#0f766e', elevated: '#b45309', high: '#c2410c', critical: '#b91c1c' };

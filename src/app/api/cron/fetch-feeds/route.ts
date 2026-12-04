@@ -3,11 +3,13 @@ import { revalidatePath } from 'next/cache';
 import { isAuthorizedCron } from '@/lib/cron-auth';
 import { isDbConfigured } from '@/lib/db';
 import { ingestFeeds } from '@/lib/threats/ingest';
+import { cleanupStale } from '@/lib/threats/store';
 
 /**
  * GET /api/cron/fetch-feeds/ — read every threat feed and store new items, then refresh the
  * pages that show them. Called every 2 hours by the Vercel schedule (vercel.json) with
  * `Authorization: Bearer <CRON_SECRET>`. Fails closed: 401 when the secret is unset or wrong.
+ * Each run also drops stale rejected items and expired rate-limit rows (cleanupStale).
  */
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -21,6 +23,10 @@ async function handle(request: Request) {
   }
   const started = Date.now();
   const summary = await ingestFeeds();
+  const cleaned = await cleanupStale().catch((err) => {
+    console.error('[threats] cleanup failed:', err instanceof Error ? err.message : err);
+    return null;
+  });
   if (summary.stored > 0) {
     revalidatePath('/threats');
     revalidatePath('/threats/feed.xml');
@@ -30,7 +36,7 @@ async function handle(request: Request) {
     `[threats] ${summary.sourcesProcessed} feeds, ${summary.stored} stored, ${summary.rejected} rejected, ` +
       `${summary.duplicates} duplicates, ${summary.errors.length} errors, ${summary.sourcesSkipped} skipped, ${Date.now() - started} ms`,
   );
-  return NextResponse.json({ ...summary, ms: Date.now() - started });
+  return NextResponse.json({ ...summary, cleaned, ms: Date.now() - started });
 }
 
 export const GET = handle;

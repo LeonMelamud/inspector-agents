@@ -146,12 +146,20 @@ export async function markForwardFailed(id: string, error: string): Promise<void
   );
 }
 
-/** Leads n8n has not accepted yet, oldest first, skipping ones that failed maxAttempts times. */
-export async function listUnforwarded(limit = 20, maxAttempts = 10): Promise<Lead[]> {
+/**
+ * Leads n8n has not accepted yet, fewest attempts first, then oldest. A lead is retried however
+ * often it failed (a wrong secret or an inactive workflow can last days) until it is older than
+ * maxAgeDays; the admin page still shows it after that.
+ */
+export async function listUnforwarded(
+  limit = 20,
+  { maxAgeDays = 14, now = new Date() }: { maxAgeDays?: number; now?: Date } = {},
+): Promise<Lead[]> {
+  const since = new Date(now.getTime() - maxAgeDays * 86_400_000);
   const rows = await query<LeadRow>(
-    `select * from leads where forwarded_at is null and forward_attempts < $2
-     order by created_at asc limit $1`,
-    [limit, maxAttempts],
+    `select * from leads where forwarded_at is null and created_at > $2
+     order by forward_attempts asc, created_at asc limit $1`,
+    [limit, since],
   );
   return rows.map(toLead);
 }
