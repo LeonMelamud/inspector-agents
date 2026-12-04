@@ -3,8 +3,17 @@
   "name": "com.inspectagents/failures",
   "title": "InspectAgents",
   "description": "Search documented AI chatbot and agent failures, assess deployment risk, read the risk checklist.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://inspectagents.com/mcp/",
+  "icons": [
+    {
+      "src": "https://inspectagents.com/images/logo-300.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "300x300"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/LeonMelamud/inspector-agents",
     "source": "github",

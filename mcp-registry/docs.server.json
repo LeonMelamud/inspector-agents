@@ -3,8 +3,17 @@
   "name": "com.inspectagents/docs",
   "title": "InspectAgents Docs",
   "description": "Search and read the InspectAgents docs: API, MCP guide, risk checklist, glossary and guides.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://inspectagents.com/docs/",
+  "icons": [
+    {
+      "src": "https://inspectagents.com/images/logo-300.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "300x300"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/LeonMelamud/inspector-agents",
     "source": "github",
