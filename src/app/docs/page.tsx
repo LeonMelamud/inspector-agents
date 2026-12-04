@@ -332,6 +332,8 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
           <p>Questions? Email <a href="mailto:hello@inspectagents.com" className="text-green-400 hover:underline">hello@inspectagents.com</a></p>
           <p className="mt-2">OpenAPI spec: <a href="/api/openapi.json" className="text-green-400 hover:underline">inspectagents.com/api/openapi.json</a></p>
           <p className="mt-2">Source code: <a href="https://github.com/LeonMelamud/inspector-agents" className="text-green-400 hover:underline" rel="noopener noreferrer">github.com/LeonMelamud/inspector-agents</a></p>
+          <p className="mt-2">JavaScript SDK and CLI: <a href="https://github.com/LeonMelamud/inspector-agents/tree/main/packages/inspectagents" className="text-green-400 hover:underline" rel="noopener noreferrer">the <code>inspectagents</code> package</a> (zero dependencies, typed). Rules for coding agents: <a href="https://github.com/LeonMelamud/inspector-agents/blob/main/AGENTS.md" className="text-green-400 hover:underline" rel="noopener noreferrer">AGENTS.md</a></p>
+          <p className="mt-2">MCP Registry: <code>com.inspectagents/failures</code> and <code>com.inspectagents/docs</code> in the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=com.inspectagents" className="text-green-400 hover:underline" rel="noopener noreferrer">official MCP Registry</a></p>
         </footer>
       </div>
     </div>
