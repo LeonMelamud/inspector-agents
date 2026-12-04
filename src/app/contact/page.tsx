@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
@@ -15,6 +15,13 @@ export default function ContactPage() {
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [refNumber, setRefNumber] = useState('');
+
+  // /contact/?topic=call is the "Book a call" fallback until a booking page is configured.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('topic') === 'call') {
+      setForm((p) => (p.subject ? p : { ...p, subject: 'Book a 20-min agent-security call' }));
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

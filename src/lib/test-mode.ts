@@ -3,7 +3,7 @@
  *
  * A request in test mode is validated exactly like a real one and gets the
  * normal response shape plus `"test": true`, but nothing is recorded: no
- * feedback log line, no idempotency entry, no Resend contact, no email.
+ * feedback log line, no idempotency entry, no stored lead, no email.
  *
  * Turn it on with the `X-Test-Mode: true` header (or `1`), or the `?test=1`
  * (or `?test=true`) query parameter. MCP clients pass `test: true` as a
