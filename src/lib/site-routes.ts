@@ -10,6 +10,7 @@
 /** Pages listed in the sitemap */
 export const SITEMAP_ROUTES = [
   '',
+  '/threats',
   '/failures',
   '/quiz',
   '/checklist',

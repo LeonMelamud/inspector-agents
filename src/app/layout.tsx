@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Source_Sans_3 } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { ExitIntentPopup } from '@/components/ExitIntentPopup';
@@ -10,7 +10,8 @@ import WebMCPTools from '@/components/WebMCPTools';
 import ModelContextTools from '@/components/ModelContextTools';
 import './globals.css';
 
-const sourceSans = Source_Sans_3({ subsets: ['latin'], weight: ['400', '600', '700'] });
+const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans', display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://inspectagents.com'),
@@ -97,7 +98,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
         {/* AI Discovery Links */}
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-optimized site information" />
@@ -177,7 +178,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={sourceSans.className}>
+      <body className="font-sans">
         <Navbar />
         {children}
 
