@@ -15,7 +15,7 @@ export function Footer() {
           <div>
             <h4 className="font-bold text-accent-400 text-sm tracking-wide uppercase mb-4">Resources</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/quiz" className="text-primary-300 hover:text-white transition-colors">AI Risk Quiz</Link></li>
+              <li><Link href="/quiz" className="text-primary-300 hover:text-white transition-colors">Agent Exposure Check</Link></li>
               <li><Link href="/failures" className="text-primary-300 hover:text-white transition-colors">Failures Database</Link></li>
               <li><Link href="/blog" className="text-primary-300 hover:text-white transition-colors">Blog</Link></li>
               <li><Link href="/glossary" className="text-primary-300 hover:text-white transition-colors">Glossary</Link></li>

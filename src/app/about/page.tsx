@@ -433,7 +433,7 @@ export default function AboutPage() {
               <div>
                 <h3 className="text-white font-bold mb-4">Resources</h3>
                 <ul className="space-y-2">
-                  <li><Link href="/quiz" className="hover:text-white transition-colors">AI Risk Quiz</Link></li>
+                  <li><Link href="/quiz" className="hover:text-white transition-colors">Agent Exposure Check</Link></li>
                   <li><Link href="/failures" className="hover:text-white transition-colors">Failures Database</Link></li>
                   <li><Link href="/blog" className="hover:text-white transition-colors">Blog</Link></li>
                   <li><Link href="/glossary" className="hover:text-white transition-colors">Glossary</Link></li>
