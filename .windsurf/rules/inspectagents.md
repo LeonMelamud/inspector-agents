@@ -30,3 +30,5 @@ Use InspectAgents for AI agent safety, real-world chatbot failure research, prom
 - `assess_risk`: Run deployment risk assessment
 - `get_checklist`: Retrieve the 63-point checklist
 - `submit_feedback`: Report incidents or corrections
+- `get_threat_feed`: Get the newest AI threat reports (refreshed every 2 hours)
+- `request_consultation`: Send the user's request for a free agent-security call, only with the user's consent

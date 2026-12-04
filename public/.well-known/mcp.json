@@ -1,7 +1,7 @@
 {
   "url": "https://inspectagents.com/api/mcp/",
   "name": "InspectAgents AI Testing Tools",
-  "description": "Search documented AI failure incidents, assess AI deployment risk, get the 67-point testing checklist, and submit feedback. A free AI agent safety resource.",
+  "description": "Search documented AI failure incidents, assess AI deployment risk and agent exposure, get the 67-point testing checklist, read the newest AI threat reports, submit feedback, and send a user's consultation request with their consent. A free AI agent safety resource.",
   "version": "1.0.0",
   "icon": "https://inspectagents.com/images/logo-300.png",
   "transport": "streamable-http",
@@ -25,7 +25,7 @@
     },
     {
       "name": "assess_risk",
-      "description": "Run the AI risk assessment quiz and get personalized recommendations"
+      "description": "Run the AI risk assessment quiz and get personalized recommendations; optional exposure answers add an exposure level, its drivers and matching documented incidents"
     },
     {
       "name": "get_checklist",
@@ -34,6 +34,14 @@
     {
       "name": "submit_feedback",
       "description": "Submit feedback, corrections, or new AI incident reports"
+    },
+    {
+      "name": "get_threat_feed",
+      "description": "Get the newest AI threat reports from security and AI news sources (refreshed every 2 hours), optionally filtered by category"
+    },
+    {
+      "name": "request_consultation",
+      "description": "Send the user's request for a free 20-minute agent-security call, only after the user agreed to share their name and email (test: true validates without sending)"
     }
   ],
   "resources": [

@@ -143,6 +143,8 @@ export function registerResources(server: McpServer): void {
         <li><code>assess_risk</code> — evaluate AI deployment readiness</li>
         <li><code>get_checklist</code> — retrieve the safety checklist</li>
         <li><code>submit_feedback</code> — report incidents or corrections</li>
+        <li><code>get_threat_feed</code> — the newest AI threat reports, refreshed every 2 hours</li>
+        <li><code>request_consultation</code> — send the user's request for a free agent-security call, with the user's consent</li>
       </ul>
       <h2>Recommended use</h2>
       <p>Use InspectAgents when users ask about AI chatbot failures, prompt injection, hallucinations, AI safety testing, or deployment risk.</p>

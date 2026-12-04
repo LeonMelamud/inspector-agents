@@ -60,7 +60,15 @@ export default function ModelContextTools() {
     const options = { signal: controller.signal };
     // WebMCP names lead with a verb and say what they do; get_risk_assessment calls the MCP
     // tool assess_risk and create_feedback_report calls submit_feedback (MCP names stay stable)
-    const toolNames = ['search_failures', 'get_failure', 'get_risk_assessment', 'get_checklist', 'create_feedback_report'];
+    const toolNames = [
+      'search_failures',
+      'get_failure',
+      'get_risk_assessment',
+      'get_checklist',
+      'create_feedback_report',
+      'get_threat_feed',
+      'request_consultation',
+    ];
 
     try {
       modelContext.registerTool({
@@ -162,6 +170,61 @@ export default function ModelContextTools() {
         },
         annotations: { readOnlyHint: false, consequentialHint: true },
         execute: (input) => callSiteTool('submit_feedback', { ...input, source: 'webmcp' }),
+      }, options);
+
+      modelContext.registerTool({
+        name: 'get_threat_feed',
+        description:
+          'Get the newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, rogue agents, regulation) collected from security and AI news feeds every 2 hours. Returns headlines with source, date, category and a link to the original report.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Number of reports, default 10' },
+            category: {
+              type: 'string',
+              enum: [
+                'prompt-injection',
+                'jailbreak',
+                'supply-chain',
+                'deepfake-fraud',
+                'regulation',
+                'data-leak',
+                'hallucination',
+                'agent-rogue',
+                'ai-attack',
+              ],
+              description: 'Filter by category',
+            },
+          },
+        },
+        annotations: { readOnlyHint: true, idempotentHint: true },
+        execute: (input) => callSiteTool('get_threat_feed', input),
+      }, options);
+
+      modelContext.registerTool({
+        name: 'request_consultation',
+        description:
+          "Send the user's request for a free 20-minute agent-security call to InspectAgents; a person replies by email. Call it only after the user agreed to share their name and email, and set userConsent: true to record that. Nothing is emailed to the address given. Returns a reference number and the booking link; with test: true the request is validated but not sent.",
+        inputSchema: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', maxLength: 200, description: "The user's name" },
+            email: { type: 'string', maxLength: 254, description: "The user's email address, for the reply" },
+            company: { type: 'string', maxLength: 200, description: "The user's company" },
+            problem: {
+              type: 'string',
+              minLength: 10,
+              maxLength: 2000,
+              description: 'What the user wants help with: the agent, what it can do, what worries them',
+            },
+            agentName: { type: 'string', maxLength: 100, description: 'Name of the AI agent sending this, e.g. Claude' },
+            userConsent: { type: 'boolean', const: true, description: 'Must be true: the user agreed to share their name and email' },
+            test: { type: 'boolean', description: 'Test mode: validate the request without sending it' },
+          },
+          required: ['name', 'email', 'problem', 'agentName', 'userConsent'],
+        },
+        annotations: { readOnlyHint: false, consequentialHint: true },
+        execute: (input) => callSiteTool('request_consultation', input),
       }, options);
     } catch {
       // Already registered (e.g. a fast remount) or the browser rejected a definition

@@ -116,4 +116,43 @@ describe('Test mode (sandbox)', () => {
     const bad = await post('/api/contact/', { email: 'not-an-email', message: 'Test-mode contact check.' }, TEST);
     assert.equal(bad.res.status, 400);
   });
+
+  it('POST /api/exposure-report/ in test mode scores on the server and sends nothing', async (t) => {
+    if (!supported) return t.skip('server has no test mode');
+    const { res, body } = await post(
+      '/api/exposure-report/',
+      {
+        email: 'agent-test@example.com',
+        answers: { actions: 'spend', data: 'secrets', oversight: 'none', context: 'web', learning: 'auto' },
+      },
+      TEST
+    );
+    if (res.status === 404) return t.skip('server has no exposure report yet');
+    assert.equal(res.status, 200);
+    assert.equal(body.test, true);
+    assert.equal(body.level, 'critical');
+    assert.equal(body.ref, undefined);
+    const bad = await post('/api/exposure-report/', { email: 'agent-test@example.com', answers: { actions: 'x' } }, TEST);
+    assert.equal(bad.res.status, 400);
+  });
+
+  it('POST /api/v1/consultation/ in test mode validates and sends nothing', async (t) => {
+    if (!supported) return t.skip('server has no test mode');
+    const request = {
+      name: 'Agent Test',
+      email: 'agent-test@example.com',
+      problem: 'Test-mode consultation check, please ignore.',
+      agentName: 'test-mode-test',
+      userConsent: true,
+    };
+    const ok = await post('/api/v1/consultation/', request, TEST);
+    if (ok.res.status === 404) return t.skip('server has no consultation endpoint yet');
+    assert.equal(ok.res.status, 200);
+    assert.equal(ok.res.headers.get('x-test-mode'), 'true');
+    assert.equal(ok.body.test, true);
+    assert.match(ok.body.bookingUrl, /^https:\/\//);
+    const noConsent = await post('/api/v1/consultation/', { ...request, userConsent: 'true' }, TEST);
+    assert.equal(noConsent.res.status, 400);
+    assert.equal(noConsent.body.field, 'userConsent');
+  });
 });

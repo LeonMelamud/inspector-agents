@@ -90,7 +90,7 @@ describe('MCP discovery', () => {
   const docsTools = toolNamesFrom('src/lib/mcp/docs-server.ts', 'DOCS_TOOL_NAMES');
 
   it('mcp.json lists the product and docs servers with their tools', () => {
-    assert.equal(productTools.length, 5);
+    assert.equal(productTools.length, 7);
     assert.deepEqual(mcp.tools.map((t) => t.name), productTools);
     assert.equal(mcp.mcpServers.inspectagents.url, 'https://inspectagents.com/api/mcp/');
     const docs = mcp.mcpServers['inspectagents-docs'];

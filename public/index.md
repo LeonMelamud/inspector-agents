@@ -36,7 +36,7 @@ last-updated: "2026-12-04"
 - **MCP Server:** `POST https://inspectagents.com/api/mcp/` (trailing slash required); guide: https://inspectagents.com/mcp/
 - **Docs MCP Server:** `POST https://inspectagents.com/api/mcp/docs/` (`search_docs`, `get_doc`)
 - **InspectAgents API docs:** https://inspectagents.com/docs/ (REST API v1, test mode)
-- **REST API:** `POST https://inspectagents.com/api/v1/feedback/` (send `X-Test-Mode: true` to try it without recording anything)
+- **REST API:** `POST https://inspectagents.com/api/v1/feedback/` (send `X-Test-Mode: true` to try it without recording anything), `GET https://inspectagents.com/api/v1/threats/`, `POST https://inspectagents.com/api/v1/consultation/`
 - **Source code:** https://github.com/LeonMelamud/inspector-agents
 - **OpenAPI Spec:** https://inspectagents.com/api/openapi.json
 - **LLM Context:** https://inspectagents.com/llms.txt | https://inspectagents.com/llms-full.txt
@@ -44,9 +44,11 @@ last-updated: "2026-12-04"
 ### MCP Tools Available
 1. `search_failures` — Search documented AI failure incidents
 2. `get_failure` — Get full details of a single failure
-3. `assess_risk` — Run the risk assessment quiz
+3. `assess_risk` — Run the risk assessment quiz (optional `exposure` answers add an exposure level and matching incidents)
 4. `get_checklist` — Get the 67-point testing checklist
 5. `submit_feedback` — Submit feedback or new incidents
+6. `get_threat_feed` — The newest AI threat reports, refreshed every 2 hours
+7. `request_consultation` — Sends the user's request for a free 20-minute agent-security call, with the user's consent
 
 ### Quick Start
 No authentication required. All endpoints are free.

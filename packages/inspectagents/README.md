@@ -52,7 +52,7 @@ Methods: `listFailures`, `iterateFailures`, `getFailure`, `listChecklist`, `iter
 ## For AI agents
 
 - MCP servers (streamable HTTP, no sign-in): `https://inspectagents.com/api/mcp/` (failures,
-  risk assessment, checklist, feedback) and `https://inspectagents.com/api/mcp/docs/` (docs search).
+  risk assessment, checklist, feedback, AI threat feed, consultation requests) and `https://inspectagents.com/api/mcp/docs/` (docs search).
   Listed in the official MCP Registry as `com.inspectagents/failures` and `com.inspectagents/docs`.
 - REST API: [OpenAPI 3.1](https://inspectagents.com/api/openapi.json) ·
   [docs](https://inspectagents.com/docs/) · [llms.txt](https://inspectagents.com/llms.txt)

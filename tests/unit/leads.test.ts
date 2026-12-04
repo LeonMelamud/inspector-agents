@@ -13,7 +13,6 @@ import { captureLead } from '@/lib/lead-capture';
 import { query } from '@/lib/db';
 import { TEST_DATABASE_URL, useTestDb, type TestDb } from './helpers/db';
 
-const ok = async () => ({ ok: true as const });
 const down = async () => ({ ok: false as const, error: 'n8n answered 503' });
 
 describe('generateRef', () => {

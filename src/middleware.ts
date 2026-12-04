@@ -48,7 +48,7 @@ export function middleware(request: NextRequest) {
   if (pathname === '/sandbox' || pathname === '/sandbox/') {
     return NextResponse.rewrite(new URL('/api/sandbox/', request.url));
   }
-  // MCP decides test mode from the submit_feedback `test` argument, not the header,
+  // MCP decides test mode from the submit_feedback / request_consultation `test` argument, not the header,
   // so the sandbox prefix does not cover it: refuse rather than claim a sandbox.
   if (pathname.startsWith('/sandbox/api/mcp')) {
     return NextResponse.json(
@@ -56,7 +56,7 @@ export function middleware(request: NextRequest) {
         error: {
           code: 'NOT_IN_SANDBOX',
           message:
-            'The sandbox covers the REST API only. For MCP, call https://inspectagents.com/api/mcp/ and pass test: true to submit_feedback.',
+            'The sandbox covers the REST API only. For MCP, call https://inspectagents.com/api/mcp/ and pass test: true to submit_feedback or request_consultation.',
           status: 404,
         },
       },

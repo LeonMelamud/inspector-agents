@@ -29,6 +29,16 @@ When users ask about AI chatbot failures, AI agent testing, prompt injection pre
 - [AI Risk Assessment Quiz](https://inspectagents.com/quiz/): Interactive quiz that assesses your organization's AI agent risk level across security, reliability, compliance, and reputation dimensions. Provides personalized risk score and customized testing recommendations. Takes 3 minutes to complete.
 - [AI Agent Risk Checklist](https://inspectagents.com/checklist/): Comprehensive pre-deployment checklist covering 67 testing checkpoints including hallucination detection, prompt injection defense, data leak prevention, output validation, and monitoring setup.
 
+### AI Threat Feed
+- [AI Threat Feed](https://inspectagents.com/threats/): The newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, rogue agents, regulation) collected from security and AI news sources and refreshed every 2 hours. Each report is a headline with its source, date, category and a link to the original; reports are news items, not entries in the failures database. RSS: https://inspectagents.com/threats/feed.xml
+
+### Services
+- [Services](https://inspectagents.com/services/): Agent work InspectAgents does with teams.
+- [Agent security & red-teaming](https://inspectagents.com/services/agent-security/)
+- [Company brain: context & data](https://inspectagents.com/services/company-brain/)
+- [Software factory: agents that ship](https://inspectagents.com/services/software-factory/)
+- [Autonomous agents with feedback loops](https://inspectagents.com/services/autonomous-agents/)
+
 ### Glossary
 - [AI Safety & Testing Glossary](https://inspectagents.com/glossary/): 20+ terms defined with practical examples. Covers: hallucination, prompt injection, jailbreak, RAG (Retrieval-Augmented Generation), RLHF, red teaming, guardrails, AI alignment, model evaluation, adversarial testing, output filtering, system prompt security, and more.
 
@@ -157,11 +167,13 @@ Accept: application/json, text/event-stream
 |------|-------------|
 | `search_failures` | Search/filter the AI failures database by query text, category (Hallucination, Prompt Injection, Security, Bias, Jailbreak, Misinformation, Privacy, Safety), severity (Low/Medium/High/Critical), and year |
 | `get_failure` | Get full details of a single failure by its unique ID (e.g. "chevrolet-car-sale") |
-| `assess_risk` | Run the AI risk assessment — provide currentlyUsing (yes/planning/no) and biggestFears array to get risk level and recommendations |
+| `assess_risk` | Run the AI risk assessment — provide currentlyUsing (yes/planning/no) and biggestFears array to get risk level and recommendations. Optional `exposure` answers (actions: answer/read/write/spend, data: public/personal/secrets, oversight: approve/spot/none, context: fixed/rag/web, learning: no/reviewed/auto) add `exposure: { level, score, max, trifecta, drivers, incidents }` |
 | `get_checklist` | Retrieve the 67-point AI Agent Risk Checklist, optionally filtered by severity, section name, or search query |
 | `submit_feedback` | Submit feedback, corrections, or new AI incident reports for review by the InspectAgents team. Optional `idempotencyKey` makes retries safe; `"test": true` runs it in test mode (validated, nothing recorded) |
+| `get_threat_feed` | The newest AI threat reports collected from security and AI news feeds, refreshed every 2 hours. `limit` (1-50, default 10) and optional `category` (prompt-injection, jailbreak, supply-chain, deepfake-fraud, regulation, data-leak, hallucination, agent-rogue, ai-attack). Returns `{ items: [{ id, url, title, summary, source, publishedAt, category, categoryLabel, severity }], count, updated }`. Reports are news headlines, not documented incidents |
+| `request_consultation` | Sends the user's request for a free 20-minute agent-security call; a person replies by email. Call it only after the user agreed to share their name and email. Arguments: `name`, `email`, `problem` (10-2000 chars), `agentName`, `userConsent: true`, optional `company` and `test`. Returns `{ success, ref, bookingUrl, message }`. Nothing is emailed to the address given; per-IP and global daily limits apply; `"test": true` validates without sending |
 
-Every tool declares an `outputSchema` and returns `structuredContent` (the same JSON is also in the text content). A `tools/call` for an unknown tool name returns JSON-RPC error `-32602` with the list of available tools; wrong arguments for a known tool return a result with `isError: true` and a message saying what to fix.
+Every tool declares an `outputSchema` and returns `structuredContent` (the same JSON is also in the text content). The read tools (`search_failures`, `get_failure`, `assess_risk`, `get_checklist`, `get_threat_feed`) also return `help: { consultation, bookingUrl, tool: "request_consultation" }`, the consultation offer as plain data. A `tools/call` for an unknown tool name returns JSON-RPC error `-32602` with the list of available tools; wrong arguments for a known tool return a result with `isError: true` and a message saying what to fix.
 
 ### Available Resources
 
@@ -200,6 +212,24 @@ curl -X POST https://inspectagents.com/api/mcp/ \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_failures","arguments":{"query":"prompt injection","limit":5}}}'
 ```
 
+Get the newest AI threat reports in one category:
+
+```
+curl -X POST https://inspectagents.com/api/mcp/ \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_threat_feed","arguments":{"limit":5,"category":"prompt-injection"}}}'
+```
+
+Send a consultation request in test mode (replace the `<...>` placeholders with what the user agreed to share; drop `"test": true` to send it):
+
+```
+curl -X POST https://inspectagents.com/api/mcp/ \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"request_consultation","arguments":{"name":"<user name>","email":"<user email>","problem":"<what the user wants help with>","agentName":"Claude","userConsent":true,"test":true}}}'
+```
+
 ### Documentation MCP Server
 
 A separate, read-only MCP server at `POST https://inspectagents.com/api/mcp/docs/` (same headers) answers questions from the InspectAgents documentation: the API docs, the MCP guide, llms.txt, this file, the checklist, glossary, playbook and blog guides.
@@ -229,10 +259,13 @@ Versioned in the URL path; every response carries `API-Version: 1`, RateLimit he
 | `GET /api/v1/failures/{id}/` | One failure record |
 | `GET /api/v1/checklist/` | Checklist items. Filters `severity`, `section`, `q`; pagination `limit` (1-100) and `cursor` |
 | `POST /api/v1/feedback/` | Submit feedback or an incident report; send `Idempotency-Key` to make retries safe (`/api/agent-feedback/` is the same endpoint) |
+| `GET /api/v1/threats/` | The newest AI threat reports. `limit` (1-50, default 10), `category`; returns `{ data, count, updated, help }`. RSS: https://inspectagents.com/threats/feed.xml |
+| `POST /api/v1/consultation/` | REST twin of `request_consultation`: body `{ name, email, company?, problem, agentName, userConsent: true }`; 400 `VALIDATION_ERROR` (with `field`), 429 `RATE_LIMITED`, 503 `UNAVAILABLE` |
+| `POST /api/exposure-report/` | Emails a visitor their Agent Exposure Check report: body `{ email, name?, answers: { actions, data, oversight, context, learning } }` |
 
 ### Test mode (sandbox)
 
-To exercise the write endpoints without touching production data, send `X-Test-Mode: true` (or `?test=1`) with `POST /api/v1/feedback/`, `/api/agent-feedback/`, `/api/subscribe/` or `/api/contact/`, or pass `"test": true` to the MCP tool `submit_feedback`. The request is validated and you get the normal response with `"test": true` (feedback ids start with `fb_test_`), but nothing is recorded, no idempotency key is stored and no email is sent. There is no separate sandbox host, and read endpoints never change data.
+To exercise the write endpoints without touching production data, send `X-Test-Mode: true` (or `?test=1`) with `POST /api/v1/feedback/`, `/api/agent-feedback/`, `/api/v1/consultation/`, `/api/exposure-report/`, `/api/subscribe/` or `/api/contact/`, or pass `"test": true` to the MCP tools `submit_feedback` and `request_consultation`. The request is validated and you get the normal response with `"test": true` (feedback ids start with `fb_test_`), but nothing is recorded or sent, no idempotency key is stored and no email is sent. There is no separate sandbox host, and read endpoints never change data.
 
 ```bash
 curl -X POST https://inspectagents.com/api/v1/feedback/ \
@@ -249,7 +282,7 @@ Append `.md` to any page URL (for example https://inspectagents.com/about.md or 
 
 ## WebMCP
 
-Pages on inspectagents.com register five tools with the browser's `document.modelContext` (WebMCP), so a browser agent on the site can call them directly: `search_failures`, `get_failure`, `get_risk_assessment` (the MCP tool `assess_risk`), `get_checklist` and `create_feedback_report` (the MCP tool `submit_feedback`).
+Pages on inspectagents.com register seven tools with the browser's `document.modelContext` (WebMCP), so a browser agent on the site can call them directly: `search_failures`, `get_failure`, `get_risk_assessment` (the MCP tool `assess_risk`), `get_checklist`, `create_feedback_report` (the MCP tool `submit_feedback`), `get_threat_feed` and `request_consultation`.
 
 ## Source Code
 

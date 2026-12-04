@@ -37,5 +37,7 @@ Required request headers: `Content-Type: application/json` and `Accept: applicat
 - `assess_risk` — Evaluate AI deployment readiness
 - `get_checklist` — Retrieve the 63-point AI Agent Risk Checklist
 - `submit_feedback` — Submit feedback, corrections, or new incident reports
+- `get_threat_feed` — Get the newest AI threat reports, refreshed every 2 hours, optionally by category
+- `request_consultation` — Send the user's request for a free 20-minute agent-security call, only after the user agreed to share their name and email
 
 No authentication is required.

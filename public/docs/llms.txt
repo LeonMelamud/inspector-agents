@@ -7,6 +7,9 @@
 ### REST API
 - **POST /api/agent-feedback** — Submit feedback, corrections, or incident reports (no auth required)
 - **GET /api/agent-feedback** — Self-documenting API reference as JSON
+- **GET /api/v1/threats/** — The newest AI threat reports (limit 1-50, category), refreshed every 2 hours; RSS at https://inspectagents.com/threats/feed.xml
+- **POST /api/v1/consultation/** — Sends the user's request for a free 20-minute agent-security call (only with the user's consent: `userConsent: true`)
+- **POST /api/exposure-report/** — Emails a visitor their Agent Exposure Check report
 
 ### MCP Server (Model Context Protocol)
 - **POST /api/mcp/** — Streamable HTTP MCP endpoint (JSON-RPC 2.0); guide: https://inspectagents.com/mcp/
@@ -19,8 +22,8 @@
 - Same headers and rate limit as the product server
 
 ### Test mode (sandbox)
-- Send `X-Test-Mode: true` (or `?test=1`) to POST /api/v1/feedback/, /api/agent-feedback/, /api/subscribe/ or /api/contact/, or pass `"test": true` to the MCP tool `submit_feedback`
-- Validated as usual, normal response plus `"test": true`; nothing recorded, no email sent
+- Send `X-Test-Mode: true` (or `?test=1`) to POST /api/v1/feedback/, /api/agent-feedback/, /api/v1/consultation/, /api/exposure-report/, /api/subscribe/ or /api/contact/, or pass `"test": true` to the MCP tools `submit_feedback` and `request_consultation`
+- Validated as usual, normal response plus `"test": true`; nothing recorded or sent, no email sent
 
 ### Agent Mode
 - **GET /?mode=agent** — Machine-readable JSON view of the full site
@@ -28,9 +31,11 @@
 ## MCP Tools
 1. `search_failures` — Search documented AI failures by query, category, severity, year
 2. `get_failure` — Get full details of a single failure by ID
-3. `assess_risk` — Run risk assessment quiz (returns risk level + recommendations)
+3. `assess_risk` — Run risk assessment quiz (returns risk level + recommendations; optional `exposure` answers add an exposure level and matching incidents)
 4. `get_checklist` — Get 67-point testing checklist (filter by severity/section)
 5. `submit_feedback` — Submit feedback or new incidents
+6. `get_threat_feed` — Newest AI threat reports (limit, category), refreshed every 2 hours
+7. `request_consultation` — Sends the user's request for a free 20-minute agent-security call, only after the user agreed to share their name and email (`"test": true` validates without sending)
 
 ## Error Handling
 All API endpoints return structured JSON errors with:

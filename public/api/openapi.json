@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "InspectAgents API",
-    "description": "InspectAgents API: REST and Model Context Protocol (MCP) access to the InspectAgents database of documented, source-cited AI chatbot and agent failures, the AI Agent Risk Checklist, and agent feedback submission. No authentication.\n\n**Versioning.** The REST API is versioned in the URL path: the current major version is `/api/v1/`, and every v1 response carries an `API-Version: 1` header. Changes inside v1 are additive only (new fields or new optional parameters). A breaking change ships under a new path version (`/api/v2/`); the replaced version then answers with `Deprecation` and `Sunset` response headers before it is removed. `POST /api/agent-feedback/` is an unversioned alias of `POST /api/v1/feedback/`, kept for existing clients.\n\n**Pagination.** List endpoints take `limit` and an opaque `cursor` and return `{ data, pagination: { limit, total, has_more, next_cursor } }`, plus a `Link: <...>; rel=\"next\"` header when another page exists. Pass `next_cursor` back as `cursor` to get the next page.\n\n**Rate limits.** Every response from a rate-limited endpoint carries `RateLimit-Policy`, `RateLimit`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers; a 429 also carries `Retry-After`. Limits are counted per IP per server instance.\n\n**Idempotency.** Feedback submissions accept an `Idempotency-Key` header. The returned id is derived from the key, so a retry with the same key gets the same id; a repeat that reaches the same server instance within 24 hours returns the stored response (`Idempotent-Replayed: true`) without recording the submission again, and a reused key with a different body gets 422.\n\n**Test mode (sandbox).** There is no separate sandbox host: every write endpoint has a test mode on the production server. Send `X-Test-Mode: true` (or the query parameter `?test=1`) with `POST /api/v1/feedback/`, `POST /api/agent-feedback/`, `POST /api/subscribe/` or `POST /api/contact/`, or pass `\"test\": true` to the MCP tool `submit_feedback`. The request is validated as usual and the normal response comes back with `\"test\": true` (and an `X-Test-Mode: true` header over REST; feedback ids start with `fb_test_`), but nothing is recorded, no idempotency key is stored and no email is sent. Rate limits still apply. The read endpoints never change data, so they need no test mode.",
-    "version": "1.3.0",
+    "description": "InspectAgents API: REST and Model Context Protocol (MCP) access to the InspectAgents database of documented, source-cited AI chatbot and agent failures, the AI Agent Risk Checklist, agent feedback submission, the newest AI threat reports, and consultation requests sent on a user's behalf. No authentication.\n\n**Versioning.** The REST API is versioned in the URL path: the current major version is `/api/v1/`, and every v1 response carries an `API-Version: 1` header. Changes inside v1 are additive only (new fields or new optional parameters). A breaking change ships under a new path version (`/api/v2/`); the replaced version then answers with `Deprecation` and `Sunset` response headers before it is removed. `POST /api/agent-feedback/` is an unversioned alias of `POST /api/v1/feedback/`, kept for existing clients.\n\n**Pagination.** List endpoints take `limit` and an opaque `cursor` and return `{ data, pagination: { limit, total, has_more, next_cursor } }`, plus a `Link: <...>; rel=\"next\"` header when another page exists. Pass `next_cursor` back as `cursor` to get the next page.\n\n**Rate limits.** Every response from a rate-limited endpoint carries `RateLimit-Policy`, `RateLimit`, `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers; a 429 also carries `Retry-After`. Limits are counted per IP per server instance.\n\n**Idempotency.** Feedback submissions accept an `Idempotency-Key` header. The returned id is derived from the key, so a retry with the same key gets the same id; a repeat that reaches the same server instance within 24 hours returns the stored response (`Idempotent-Replayed: true`) without recording the submission again, and a reused key with a different body gets 422.\n\n**Test mode (sandbox).** There is no separate sandbox host: every write endpoint has a test mode on the production server. Send `X-Test-Mode: true` (or the query parameter `?test=1`) with `POST /api/v1/feedback/`, `POST /api/agent-feedback/`, `POST /api/v1/consultation/`, `POST /api/exposure-report/`, `POST /api/subscribe/` or `POST /api/contact/`, or pass `\"test\": true` to the MCP tools `submit_feedback` and `request_consultation`. The request is validated as usual and the normal response comes back with `\"test\": true` (and an `X-Test-Mode: true` header over REST; feedback ids start with `fb_test_`), but nothing is recorded, no idempotency key is stored and no email is sent. Rate limits still apply. The read endpoints never change data, so they need no test mode.",
+    "version": "1.4.0",
     "contact": {
       "email": "hello@inspectagents.com",
       "url": "https://inspectagents.com"
@@ -1187,11 +1187,542 @@
         }
       }
     },
+    "/api/v1/threats/": {
+      "get": {
+        "operationId": "listThreatReports",
+        "summary": "List the newest AI threat reports",
+        "description": "The newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, rogue agents, regulation) collected from security and AI news feeds every 2 hours, newest first. Each item is a headline with its source, date, category and a link to the original report; reports are not counted as documented incidents. Also available as RSS at https://inspectagents.com/threats/feed.xml and as the MCP tool get_threat_feed. Shares the 60 requests per minute read budget.",
+        "tags": [
+          "Threats"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "description": "Number of reports"
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "$ref": "#/components/schemas/ThreatCategory"
+            },
+            "description": "Filter by category"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest threat reports",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatFeed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid limit or category",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/consultation/": {
+      "post": {
+        "operationId": "requestConsultation",
+        "summary": "Send a user's consultation request",
+        "description": "REST twin of the MCP tool request_consultation. Sends the user's request for a free 20-minute agent-security call to InspectAgents; a person replies by email. Send it only after the user agreed to share their name and email, and set userConsent: true to record that. Nothing is emailed to the address given. Limits: the v1 read budget per minute, plus per-IP and global daily limits. Send X-Test-Mode: true (or ?test=1) to validate the request without storing or sending anything.",
+        "tags": [
+          "Consultation"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Test-Mode",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "1"
+              ]
+            },
+            "description": "Test mode (sandbox): validate the submission and return the normal response with \"test\": true, but record nothing (no log entry, no stored idempotency key, no email)."
+          },
+          {
+            "in": "query",
+            "name": "test",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            },
+            "description": "Same as the X-Test-Mode header: run the request in test mode."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request sent (or validated, in test mode)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              },
+              "X-Test-Mode": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "true when the request ran in test mode and nothing was recorded"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or missing userConsent (code VALIDATION_ERROR, with field)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded: the per-minute budget or a daily limit (code RATE_LIMITED)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request could not be stored right now (code UNAVAILABLE)",
+            "headers": {
+              "RateLimit-Policy": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quota policy, e.g. \"default\";q=60;w=60"
+              },
+              "RateLimit": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Remaining quota and seconds to reset, e.g. \"default\";r=59;t=60"
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per window"
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current window"
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets"
+              },
+              "API-Version": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Major API version that served the response"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exposure-report/": {
+      "post": {
+        "operationId": "emailExposureReport",
+        "summary": "Email an Agent Exposure Check report",
+        "description": "Emails the visitor their Agent Exposure Check report (\"Email me this report\" on https://inspectagents.com/#check). The level is recomputed on the server from the five answers. Unversioned site endpoint: errors are { error } without a code. Send X-Test-Mode: true (or ?test=1) to validate without storing anything or sending email.",
+        "tags": [
+          "Exposure"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Test-Mode",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "1"
+              ]
+            },
+            "description": "Test mode (sandbox): validate the submission and return the normal response with \"test\": true, but record nothing (no log entry, no stored idempotency key, no email)."
+          },
+          {
+            "in": "query",
+            "name": "test",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            },
+            "description": "Same as the X-Test-Mode header: run the request in test mode."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report sent (or validated, in test mode)",
+            "headers": {
+              "X-Test-Mode": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "true when the request ran in test mode and nothing was recorded"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, email or answers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (per minute or per day)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The report could not be stored right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mcp/": {
       "post": {
         "operationId": "mcpJsonRpc",
         "summary": "MCP Streamable HTTP endpoint (JSON-RPC 2.0)",
-        "description": "Model Context Protocol server (Streamable HTTP, JSON-RPC 2.0, stateless). Use the trailing slash and send Accept: application/json, text/event-stream. Tools: search_failures, get_failure, assess_risk, get_checklist, submit_feedback; each declares an outputSchema and returns structuredContent. A tools/call for an unknown tool name returns JSON-RPC error -32602. submit_feedback takes an optional test: true argument (test mode: validated, nothing recorded). A separate read-only documentation MCP server (search_docs, get_doc) is at POST /api/mcp/docs/. Guide: https://inspectagents.com/mcp/",
+        "description": "Model Context Protocol server (Streamable HTTP, JSON-RPC 2.0, stateless). Use the trailing slash and send Accept: application/json, text/event-stream. Tools: search_failures, get_failure, assess_risk (optional exposure answers), get_checklist, submit_feedback, get_threat_feed, request_consultation; each declares an outputSchema and returns structuredContent. A tools/call for an unknown tool name returns JSON-RPC error -32602. submit_feedback and request_consultation take an optional test: true argument (test mode: validated, nothing recorded or sent). Read tools also return help: the consultation offer as plain data. A separate read-only documentation MCP server (search_docs, get_doc) is at POST /api/mcp/docs/. Guide: https://inspectagents.com/mcp/",
         "tags": [
           "MCP"
         ],
@@ -1800,7 +2331,8 @@
               "INVALID_IDEMPOTENCY_KEY",
               "IDEMPOTENCY_KEY_REUSED",
               "RATE_LIMITED",
-              "NOT_FOUND"
+              "NOT_FOUND",
+              "UNAVAILABLE"
             ]
           },
           "status": {
@@ -1831,6 +2363,10 @@
           "documentation": {
             "type": "string",
             "format": "uri"
+          },
+          "field": {
+            "type": "string",
+            "description": "Name of the invalid field, on VALIDATION_ERROR from POST /api/v1/consultation/"
           }
         }
       },
@@ -2356,6 +2892,338 @@
             "$ref": "#/components/schemas/Pagination"
           }
         }
+      },
+      "ThreatCategory": {
+        "type": "string",
+        "enum": [
+          "prompt-injection",
+          "jailbreak",
+          "supply-chain",
+          "deepfake-fraud",
+          "regulation",
+          "data-leak",
+          "hallucination",
+          "agent-rogue",
+          "ai-attack"
+        ],
+        "description": "Threat report category"
+      },
+      "ThreatReport": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "title",
+          "summary",
+          "source",
+          "publishedAt",
+          "category",
+          "categoryLabel",
+          "severity"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Link to the original report"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "Publication the report came from"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ThreatCategory"
+          },
+          "categoryLabel": {
+            "type": "string",
+            "example": "Prompt injection"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "description": "One AI threat report: a headline linking to its source. Reports are news items, not documented incidents."
+      },
+      "ConsultationHelp": {
+        "type": "object",
+        "required": [
+          "consultation",
+          "bookingUrl",
+          "tool"
+        ],
+        "properties": {
+          "consultation": {
+            "type": "string",
+            "example": "Free 20-minute agent-security call"
+          },
+          "bookingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Booking page for the call"
+          },
+          "tool": {
+            "type": "string",
+            "const": "request_consultation",
+            "description": "MCP tool that sends a consultation request"
+          }
+        },
+        "description": "The consultation offer, as plain data"
+      },
+      "ThreatFeed": {
+        "type": "object",
+        "required": [
+          "data",
+          "count",
+          "updated",
+          "help"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThreatReport"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "description": "Number of reports returned"
+          },
+          "updated": {
+            "type": "string",
+            "description": "How often the feed is refreshed",
+            "example": "every 2 hours"
+          },
+          "help": {
+            "$ref": "#/components/schemas/ConsultationHelp"
+          }
+        }
+      },
+      "ConsultationRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "problem",
+          "agentName",
+          "userConsent"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The user's name"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "The user's email address, for the reply"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The user's company"
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000,
+            "description": "What the user wants help with: the agent, what it can do, what worries them"
+          },
+          "agentName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Name of the AI agent sending this (e.g. \"Claude\")"
+          },
+          "userConsent": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true: the user agreed to share their name and email"
+          }
+        }
+      },
+      "ConsultationResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "ref",
+          "bookingUrl",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "ref": {
+            "type": "string",
+            "description": "Reference number of the request (INS-TEST in test mode)"
+          },
+          "bookingUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Booking page, to pick a time directly"
+          },
+          "message": {
+            "type": "string"
+          },
+          "test": {
+            "type": "boolean",
+            "const": true,
+            "description": "Present only in test mode: validated, nothing stored or sent"
+          }
+        }
+      },
+      "ExposureAnswers": {
+        "type": "object",
+        "required": [
+          "actions",
+          "data",
+          "oversight",
+          "context",
+          "learning"
+        ],
+        "properties": {
+          "actions": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "read",
+              "write",
+              "spend"
+            ],
+            "description": "What the agent can do"
+          },
+          "data": {
+            "type": "string",
+            "enum": [
+              "public",
+              "personal",
+              "secrets"
+            ],
+            "description": "Whose data it touches"
+          },
+          "oversight": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "spot",
+              "none"
+            ],
+            "description": "Who checks its actions"
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "rag",
+              "web"
+            ],
+            "description": "Where its context comes from"
+          },
+          "learning": {
+            "type": "string",
+            "enum": [
+              "no",
+              "reviewed",
+              "auto"
+            ],
+            "description": "Whether it learns from feedback or changes itself"
+          }
+        },
+        "description": "The five Agent Exposure Check answers (the same as the assess_risk exposure argument)"
+      },
+      "ExposureReportRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "answers"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Where to send the report"
+          },
+          "name": {
+            "type": "string"
+          },
+          "answers": {
+            "$ref": "#/components/schemas/ExposureAnswers"
+          }
+        }
+      },
+      "ExposureReportResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "level",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "ref": {
+            "type": "string",
+            "description": "Reference number; absent in test mode"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "elevated",
+              "high",
+              "critical"
+            ],
+            "description": "Exposure level, recomputed on the server from the answers"
+          },
+          "message": {
+            "type": "string"
+          },
+          "test": {
+            "type": "boolean",
+            "const": true,
+            "description": "Present only in test mode: validated, nothing stored, no email sent"
+          }
+        }
+      },
+      "SimpleError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error"
+          },
+          "retryAfter": {
+            "type": "integer",
+            "description": "Seconds to wait before retrying (on 429)"
+          }
+        }
       }
     }
   },
@@ -2373,6 +3241,18 @@
       "description": "Submit feedback, corrections, and incident reports"
     },
     {
+      "name": "Threats",
+      "description": "AI threat reports collected from security and AI news sources every 2 hours"
+    },
+    {
+      "name": "Consultation",
+      "description": "Consultation requests an AI agent sends with its user's consent"
+    },
+    {
+      "name": "Exposure",
+      "description": "Agent Exposure Check report by email"
+    },
+    {
       "name": "MCP",
       "description": "Model Context Protocol server — JSON-RPC 2.0 endpoint"
     },
@@ -2385,7 +3265,7 @@
     "description": "Test mode on the production server: validates write requests without recording anything or sending email.",
     "requestHeader": "X-Test-Mode: true",
     "queryParameter": "test=1",
-    "mcp": "submit_feedback argument test: true",
+    "mcp": "submit_feedback and request_consultation argument test: true",
     "responseMarker": "\"test\": true",
     "documentation": "https://inspectagents.com/docs/#test-mode",
     "baseUrl": "https://inspectagents.com/sandbox"

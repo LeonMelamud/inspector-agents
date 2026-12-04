@@ -21,6 +21,8 @@ const EXPECTED_CHECKLIST_ITEMS = (CHECKLIST_SRC.match(/severity: '(critical|high
 // ── Config ──────────────────────────────────────────────────────────────────
 
 const MCP_URL = process.env.MCP_URL || 'https://inspectagents.com/api/mcp/';
+// Discovery files come from the same origin as the MCP endpoint under test.
+const SITE_ORIGIN = new URL(MCP_URL).origin;
 
 const REQUIRED_HEADERS = {
   'Content-Type': 'application/json',
@@ -129,18 +131,20 @@ describe('MCP WebMCP Sanity Tests', () => {
   // ────────────────────── tools/list ─────────────────────────────────────
 
   describe('tools/list', () => {
-    it('returns all 5 tools with correct names', async () => {
+    it('returns all 7 tools with correct names', async () => {
       const body = await mcpCall('tools/list');
       const tools = body.result.tools;
 
       assert.ok(Array.isArray(tools), 'tools must be an array');
-      assert.equal(tools.length, 5, 'Should have exactly 5 tools');
+      assert.equal(tools.length, 7, 'Should have exactly 7 tools');
 
       const names = tools.map((t) => t.name).sort();
       assert.deepEqual(names, [
         'assess_risk',
         'get_checklist',
         'get_failure',
+        'get_threat_feed',
+        'request_consultation',
         'search_failures',
         'submit_feedback',
       ]);
@@ -278,6 +282,64 @@ describe('MCP WebMCP Sanity Tests', () => {
         `Expect low/medium/high, got ${parsed.riskLevel}`
       );
       assert.ok(parsed.recommendations.length >= 2);
+    });
+  });
+
+  describe('assess_risk exposure and help', () => {
+    it('carries the consultation offer as data', async () => {
+      const { parsed } = await toolCall('assess_risk', { currentlyUsing: 'yes', biggestFears: ['security'] });
+      assert.equal(parsed.help.tool, 'request_consultation');
+      assert.match(parsed.help.bookingUrl, /^https:\/\//);
+      assert.equal(parsed.exposure, undefined);
+    });
+
+    it('private data + web context + write actions is critical, with matching incidents', async () => {
+      const { parsed, isError } = await toolCall('assess_risk', {
+        currentlyUsing: 'yes',
+        biggestFears: ['security'],
+        exposure: { actions: 'write', data: 'personal', oversight: 'spot', context: 'web', learning: 'no' },
+      });
+      assert.equal(isError, false);
+      assert.equal(parsed.exposure.level, 'critical');
+      assert.equal(parsed.exposure.trifecta, true);
+      assert.ok(parsed.exposure.incidents.length >= 1);
+    });
+  });
+
+  describe('get_threat_feed', () => {
+    it('returns items, count, cadence and help', async () => {
+      const { parsed, isError } = await toolCall('get_threat_feed', { limit: 3 });
+      assert.equal(isError, false);
+      assert.ok(Array.isArray(parsed.items));
+      assert.ok(parsed.items.length <= 3);
+      assert.equal(parsed.count, parsed.items.length);
+      assert.equal(parsed.updated, 'every 2 hours');
+      assert.equal(parsed.help.tool, 'request_consultation');
+    });
+  });
+
+  describe('request_consultation', () => {
+    // Test mode only: this suite runs against production by default
+    const request = {
+      name: 'Sanity Test',
+      email: 'sanity-test@example.com',
+      problem: 'Automated sanity test of request_consultation, please ignore.',
+      agentName: 'mcp-sanity-test',
+      userConsent: true,
+      test: true,
+    };
+
+    it('in test mode returns a reference and the booking link, sending nothing', async () => {
+      const { parsed, isError } = await toolCall('request_consultation', request);
+      assert.equal(isError, false);
+      assert.equal(parsed.success, true);
+      assert.equal(parsed.test, true);
+      assert.match(parsed.bookingUrl, /^https:\/\//);
+    });
+
+    it('refuses a request without the user\'s consent', async () => {
+      const { isError } = await toolCall('request_consultation', { ...request, userConsent: false });
+      assert.equal(isError, true);
     });
   });
 
@@ -469,7 +531,7 @@ describe('MCP WebMCP Sanity Tests', () => {
 
   describe('Discovery files', () => {
     it('.well-known/mcp.json is valid and has correct URL', async () => {
-      const res = await fetch('https://inspectagents.com/.well-known/mcp.json');
+      const res = await fetch(`${SITE_ORIGIN}/.well-known/mcp.json`);
       assert.equal(res.status, 200);
 
       const data = await res.json();
@@ -480,11 +542,11 @@ describe('MCP WebMCP Sanity Tests', () => {
       assert.ok(server.requiredHeaders, 'Should declare requiredHeaders');
       assert.ok(server.requiredHeaders.Accept, 'Should declare required Accept header');
       // The tool list is at the top level; mcpServers entries carry connection details
-      assert.equal(data.tools.length, 5, 'Should list 5 tools');
+      assert.equal(data.tools.length, 7, 'Should list 7 tools');
     });
 
     it('llms.txt is accessible and mentions MCP', async () => {
-      const res = await fetch('https://inspectagents.com/llms.txt');
+      const res = await fetch(`${SITE_ORIGIN}/llms.txt`);
       assert.equal(res.status, 200);
 
       const text = await res.text();
@@ -493,7 +555,7 @@ describe('MCP WebMCP Sanity Tests', () => {
     });
 
     it('robots.txt mentions MCP endpoint', async () => {
-      const res = await fetch('https://inspectagents.com/robots.txt');
+      const res = await fetch(`${SITE_ORIGIN}/robots.txt`);
       assert.equal(res.status, 200);
 
       const text = await res.text();
