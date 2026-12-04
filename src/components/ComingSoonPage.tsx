@@ -123,7 +123,7 @@ export function ComingSoonPage({
                   href="/quiz/"
                   className="inline-flex items-center justify-center gap-2 bg-accent-500 text-primary-900 px-6 py-3 rounded-full font-bold hover:bg-accent-400 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-900 focus-visible:ring-offset-2"
                 >
-                  Take the 3-step risk quiz
+                  Run the Agent Exposure Check
                   <Icon name="arrowRight" className="w-4 h-4" />
                 </Link>
                 <p className="mt-4 text-sm">

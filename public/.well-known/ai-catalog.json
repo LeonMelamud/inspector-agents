@@ -10,7 +10,7 @@
       "displayName": "InspectAgents website",
       "type": "text/html",
       "url": "https://inspectagents.com/",
-      "description": "InspectAgents website: a public, source-cited database of documented AI chatbot and agent failures, the AI Agent Risk Checklist, and an AI deployment risk quiz.",
+      "description": "InspectAgents website: a public, source-cited database of documented AI chatbot and agent failures, the AI Agent Risk Checklist, and an Agent Exposure Check.",
       "tags": [
         "website"
       ]

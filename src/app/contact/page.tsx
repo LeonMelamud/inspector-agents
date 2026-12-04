@@ -272,7 +272,7 @@ export default function ContactPage() {
                     href="/quiz"
                     className="block w-full rounded-lg bg-primary-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-primary-700 transition-colors"
                   >
-                    Take the Risk Quiz
+                    Run the Exposure Check
                   </Link>
                   <Link
                     href="/checklist"

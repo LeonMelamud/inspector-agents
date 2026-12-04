@@ -207,7 +207,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
               <thead><tr className="text-left text-gray-500"><th className="pb-2">Endpoint</th><th className="pb-2">How to turn on test mode</th></tr></thead>
               <tbody className="text-gray-300">
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/feedback/ and /api/agent-feedback/</td><td><code>X-Test-Mode: true</code> header or <code>?test=1</code>; the id starts with <code>fb_test_</code></td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2">POST /api/subscribe/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: no contact is created and no welcome email is sent</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/subscribe/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: nothing is stored or forwarded</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/contact/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: the message is not logged and no email is sent</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/consultation/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: nothing is stored and nobody is notified; the ref is <code>INS-TEST</code></td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/exposure-report/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: nothing is stored and no report email is sent</td></tr>

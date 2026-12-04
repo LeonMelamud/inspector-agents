@@ -45,7 +45,7 @@ const quickStart = [
   {
     step: '1',
     title: 'Assess Your Risk',
-    description: 'Take the 3-minute quiz to discover your highest-risk areas.',
+    description: 'Run the 20-second Agent Exposure Check to see your highest-risk areas.',
     href: '/quiz',
     cta: 'Take the Quiz',
   },
@@ -569,7 +569,7 @@ export default function PlaybookPage() {
               <ul className="space-y-2 text-sm">
                 <li><Link href="/playbook" className="hover:text-white">Playbook Home</Link></li>
                 <li><Link href="/checklist" className="hover:text-white">Risk Checklist</Link></li>
-                <li><Link href="/quiz" className="hover:text-white">Risk Quiz</Link></li>
+                <li><Link href="/quiz" className="hover:text-white">Agent Exposure Check</Link></li>
               </ul>
             </div>
             <div>

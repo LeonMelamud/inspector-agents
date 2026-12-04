@@ -335,9 +335,9 @@ export default function AboutPage() {
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-stone-900 mb-3">🎯 The Risk Quiz</h3>
+                  <h3 className="text-xl font-bold text-stone-900 mb-3">🎯 The Agent Exposure Check</h3>
                   <p className="text-stone-700 mb-2">
-                    Free 5-minute assessment that identifies your biggest AI vulnerabilities based on real-world failure patterns.
+                    Five questions score how exposed your agent is and match it to real documented incidents.
                   </p>
                   <Link href="/quiz" className="text-primary-600 hover:text-primary-700 font-semibold">
                     Take the quiz →
