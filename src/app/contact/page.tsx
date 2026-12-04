@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { SERVICES } from '@/lib/services';
 import Link from 'next/link';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
@@ -157,13 +158,13 @@ export default function ContactPage() {
                         onChange={(e) => setForm((p) => ({ ...p, subject: e.target.value }))}
                         className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 transition-colors"
                       >
-                        <option value="">Select a service...</option>
-                        <option value="AI Agent Safety Audit">AI Agent Safety Audit</option>
-                        <option value="Prompt Injection Testing">Prompt Injection Testing</option>
-                        <option value="Hallucination Detection Setup">Hallucination Detection Setup</option>
-                        <option value="AI Testing Strategy Consulting">AI Testing Strategy Consulting</option>
-                        <option value="Team Training & Workshops">Team Training &amp; Workshops</option>
-                        <option value="Custom Integration">Custom Integration</option>
+                        <option value="">Select a topic...</option>
+                        <option value="Book a 20-min agent-security call">Book a 20-min agent-security call</option>
+                        {SERVICES.map((s) => (
+                          <option key={s.slug} value={s.title}>
+                            {s.title}
+                          </option>
+                        ))}
                         <option value="Other">Other</option>
                       </select>
                     </div>
