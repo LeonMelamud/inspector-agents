@@ -137,6 +137,8 @@ export default function RootLayout({
                 'Red teaming for AI systems',
               ],
               email: 'hello@inspectagents.com',
+              // Country only: an online resource with no public street address.
+              address: { '@type': 'PostalAddress', addressCountry: 'US' },
               contactPoint: [
                 {
                   '@type': 'ContactPoint',
