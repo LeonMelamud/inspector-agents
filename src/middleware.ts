@@ -73,6 +73,13 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
+  // Owner-only pages: never negotiated to Markdown or the agent view (they check basic auth).
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    const response = NextResponse.next();
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  }
+
   // ?mode=agent → serve machine-readable agent view
   if (request.nextUrl.searchParams.get('mode') === 'agent') {
     return NextResponse.rewrite(new URL('/api/agent-view', request.url));
