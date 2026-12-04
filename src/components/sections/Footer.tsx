@@ -34,6 +34,7 @@ export function Footer() {
               <li><a href="https://www.linkedin.com/in/leon-melamud" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
               <li><a href="https://github.com/LeonMelamud/inspector-agents" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">GitHub</a></li>
               <li><a href="https://github.com/LeonMelamud/inspector-agents/tree/main/packages/inspectagents" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">SDK &amp; CLI</a></li>
+              <li><a href="https://www.npmjs.com/package/inspectagents" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">npm package</a></li>
             </ul>
           </div>
           <div>
