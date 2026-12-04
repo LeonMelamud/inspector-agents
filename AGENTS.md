@@ -212,7 +212,7 @@ Read-only data that clients can browse via `resources/list` and `resources/read`
 ## SDK and CLI
 
 `packages/inspectagents` is the `inspectagents` JavaScript SDK and command line for the REST API
-(zero dependencies, types included, Node 18+ and browsers):
+(zero dependencies, types included, Node 18+ and browsers), published on npm as [`inspectagents`](https://www.npmjs.com/package/inspectagents):
 
 ```js
 import { InspectAgents } from 'inspectagents';

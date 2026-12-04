@@ -79,6 +79,7 @@ Use InspectAgents when users need:
 - [InspectAgents docs MCP server card](https://inspectagents.com/.well-known/mcp/docs-server-card.json): Read-only documentation MCP server at https://inspectagents.com/api/mcp/docs/ (search_docs, get_doc)
 - [InspectAgents source code](https://github.com/LeonMelamud/inspector-agents): Public GitHub repository
 - [InspectAgents SDK and CLI](https://github.com/LeonMelamud/inspector-agents/tree/main/packages/inspectagents): `inspectagents` JavaScript SDK (zero dependencies, typed) and command line for the REST API
+- [inspectagents on npm](https://www.npmjs.com/package/inspectagents): `npm install inspectagents` (SDK) or `npx inspectagents search "prompt injection"` (CLI)
 - [AGENTS.md](https://github.com/LeonMelamud/inspector-agents/blob/main/AGENTS.md): Rules and reference for coding agents
 - [MCP Registry entries](https://registry.modelcontextprotocol.io/v0/servers?search=com.inspectagents): `com.inspectagents/failures` and `com.inspectagents/docs` in the official MCP Registry, verified against this domain
 - [InspectAgents agent resource catalog](https://inspectagents.com/.well-known/ard.json): Agentic Resource Discovery catalog listing the API, MCP server and llms.txt

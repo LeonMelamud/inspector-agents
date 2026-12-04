@@ -195,7 +195,7 @@ export default function McpPage() {
               <li><a href="/docs/" className="text-green-400 hover:underline">InspectAgents API docs</a> and <a href="/api/openapi.json" className="text-green-400 hover:underline">OpenAPI spec</a></li>
               <li><a href="https://github.com/LeonMelamud/inspector-agents" className="text-green-400 hover:underline" rel="noopener noreferrer">Source code on GitHub</a> (the MCP server lives in <code>src/lib/mcp/</code>)</li>
               <li>Official MCP Registry: <a href="https://registry.modelcontextprotocol.io/v0/servers?search=com.inspectagents" className="text-green-400 hover:underline" rel="noopener noreferrer"><code>com.inspectagents/failures</code> and <code>com.inspectagents/docs</code></a> (entries in <a href="https://github.com/LeonMelamud/inspector-agents/tree/main/mcp-registry" className="text-green-400 hover:underline" rel="noopener noreferrer"><code>mcp-registry/</code></a>)</li>
-              <li><a href="https://github.com/LeonMelamud/inspector-agents/tree/main/packages/inspectagents" className="text-green-400 hover:underline" rel="noopener noreferrer">JavaScript SDK and CLI</a> (<code>inspectagents</code>) for the same data over REST</li>
+              <li><a href="https://github.com/LeonMelamud/inspector-agents/tree/main/packages/inspectagents" className="text-green-400 hover:underline" rel="noopener noreferrer">JavaScript SDK and CLI</a> (<a href="https://www.npmjs.com/package/inspectagents" className="text-green-400 hover:underline" rel="noopener noreferrer"><code>inspectagents</code> on npm</a>) for the same data over REST</li>
             </ul>
           </div>
         </section>
