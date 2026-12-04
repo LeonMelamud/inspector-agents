@@ -224,6 +224,10 @@ CLI: `inspectagents search "prompt injection"`, `inspectagents failure <id>`, `i
 
 The MCP Registry entries `com.inspectagents/failures` and `com.inspectagents/docs` live in `mcp-registry/`;
 publish a change with `mcp-publisher publish mcp-registry/<name>.server.json` after bumping its `version`.
+The registry verifies the domain with the Ed25519 public key in `public/.well-known/mcp-registry-auth`
+(the private key is Leon's and never in the repo). Both servers are also claimed on mcptry.com
+(2026-12-04) through `public/.well-known/mcptry-verify.txt`, one `mcptry-verify=…` line per server: keep
+the lines while the listings exist.
 
 ## REST API Endpoints
 
@@ -297,6 +301,8 @@ repeated welcome email with the same key for 24 hours. Supports two modes:
 | `agent-skills/index.json` | https://inspectagents.com/.well-known/agent-skills/index.json | Skills index v0.2.0; `digest` = sha256 of each skill file, recompute after editing one |
 | `<page>.md` | e.g. https://inspectagents.com/about.md | Markdown twin of any page (`src/app/api/markdown/`, routed by `src/middleware.ts`) |
 | `sitemap.xml` | https://inspectagents.com/sitemap.xml | XML sitemap for crawlers |
+| `mcp-registry-auth` | https://inspectagents.com/.well-known/mcp-registry-auth | MCP Registry domain proof (Ed25519 public key) for `com.inspectagents/*` |
+| `mcptry-verify.txt` | https://inspectagents.com/.well-known/mcptry-verify.txt | mcptry.com maintainer claims, one line per server |
 
 ### HTML Meta Tags (in `<head>`)
 
