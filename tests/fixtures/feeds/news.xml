@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Security News</title><link>https://news.example.test/</link>
+<item><title>Hackers exploit prompt injection in Copilot to leak emails</title><link>https://news.example.test/copilot-leak/?utm_source=rss</link><pubDate>Wed, 02 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Attackers abused an &lt;b&gt;AI assistant&lt;/b&gt;.&lt;/p&gt;</description></item>
+<item><title>Ransomware gang breaches hospital network</title><link>https://news.example.test/hospital/</link><pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate><description>No AI here.</description></item>
+<item><title>Malicious MCP server on npm steals SSH keys</title><link>https://news.example.test/mcp-npm/</link><pubDate>Tue, 01 Dec 2026 08:00:00 GMT</pubDate><description>Supply chain.</description></item>
+<item><title>Old story: chatbot jailbreak exposed</title><link>https://news.example.test/old/</link><pubDate>Mon, 01 Jun 2026 08:00:00 GMT</pubDate><description>Too old.</description></item>
+<item><title></title><link>https://news.example.test/untitled/</link></item>
+</channel></rss>
