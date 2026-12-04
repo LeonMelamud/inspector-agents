@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.inspectagents/failures",
+  "title": "InspectAgents",
+  "description": "Search documented AI chatbot and agent failures, assess deployment risk, read the risk checklist.",
+  "version": "1.0.0",
+  "websiteUrl": "https://inspectagents.com/mcp/",
+  "repository": {
+    "url": "https://github.com/LeonMelamud/inspector-agents",
+    "source": "github",
+    "subfolder": "src/lib/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://inspectagents.com/api/mcp/"
+    }
+  ]
+}

@@ -209,6 +209,22 @@ Read-only data that clients can browse via `resources/list` and `resources/read`
 
 ---
 
+## SDK and CLI
+
+`packages/inspectagents` is the `inspectagents` JavaScript SDK and command line for the REST API
+(zero dependencies, types included, Node 18+ and browsers):
+
+```js
+import { InspectAgents } from 'inspectagents';
+const { data } = await new InspectAgents().listFailures({ q: 'prompt injection', severity: 'High' });
+```
+
+CLI: `inspectagents search "prompt injection"`, `inspectagents failure <id>`, `inspectagents checklist --severity critical`,
+`inspectagents feedback "<report>" --type incident --test`. Tests: `cd packages/inspectagents && npm test`.
+
+The MCP Registry entries `com.inspectagents/failures` and `com.inspectagents/docs` live in `mcp-registry/`;
+publish a change with `mcp-publisher publish mcp-registry/<name>.server.json` after bumping its `version`.
+
 ## REST API Endpoints
 
 The REST API is versioned in the path (`/api/v1/`); v1 responses carry `API-Version: 1`.

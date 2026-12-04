@@ -122,6 +122,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // MCP Registry HTTP domain proof for the com.inspectagents/* namespace (public key only)
+      {
+        source: '/.well-known/mcp-registry-auth',
+        headers: [
+          {
+            key: 'Content-Type',
+            value: 'text/plain; charset=utf-8',
+          },
+        ],
+      },
       // Content-Type for api-catalog (RFC 9727 requires linkset+json)
       {
         source: '/.well-known/api-catalog',

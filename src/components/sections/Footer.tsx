@@ -33,6 +33,7 @@ export function Footer() {
               <li><Link href="/about" className="text-primary-300 hover:text-white transition-colors">About</Link></li>
               <li><a href="https://www.linkedin.com/in/leon-melamud" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
               <li><a href="https://github.com/LeonMelamud/inspector-agents" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a href="https://github.com/LeonMelamud/inspector-agents/tree/main/packages/inspectagents" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">SDK &amp; CLI</a></li>
             </ul>
           </div>
           <div>

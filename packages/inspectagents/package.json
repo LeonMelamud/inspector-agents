@@ -1,0 +1,53 @@
+{
+  "name": "inspectagents",
+  "version": "1.0.0",
+  "description": "Official SDK and CLI for InspectAgents: search documented AI chatbot and agent failures, read the AI Agent Risk Checklist, report incidents. Free, no API key.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "inspectagents": "cli.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "cli.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai-safety",
+    "ai-failures",
+    "llm",
+    "prompt-injection",
+    "hallucination",
+    "ai-agents",
+    "red-teaming",
+    "sdk",
+    "cli"
+  ],
+  "homepage": "https://inspectagents.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeonMelamud/inspector-agents.git",
+    "directory": "packages/inspectagents"
+  },
+  "bugs": {
+    "url": "https://github.com/LeonMelamud/inspector-agents/issues"
+  },
+  "author": "InspectAgents (https://inspectagents.com)",
+  "license": "MIT"
+}
