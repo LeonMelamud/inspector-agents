@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useExitIntent } from '@/hooks/useExitIntent';
 import { trackCTAClick } from '@/lib/analytics';
 import { track } from '@vercel/analytics';
+import { BOOKING_LABEL, getBookingUrl } from '@/lib/booking';
 
 const STORAGE_KEY = 'exitPopupDismissed:v1';
 
@@ -110,7 +111,8 @@ export function ExitIntentPopup({ checklistCount, sectionCount }: ExitIntentPopu
   };
 
   const handleDownload = () => {
-    trackCTAClick('Get Free Checklist', 'exit-intent-popup', '/checklist');
+    trackCTAClick('Book a call', 'exit-intent-popup', getBookingUrl());
+    track('book_call_click', { location: 'exit-intent-popup' });
     track('exit_intent_popup_converted');
     handleClose();
   };
@@ -196,21 +198,21 @@ export function ExitIntentPopup({ checklistCount, sectionCount }: ExitIntentPopu
             id="exit-popup-title"
             className="font-display text-2xl font-bold text-primary-900 mb-3 pr-8 text-balance"
           >
-            Before you go: take the checklist with you
+            Before you go: 20 minutes on your agent
           </h2>
 
           {/* Value Proposition */}
           <p className="text-gray-700 mb-4 leading-relaxed">
-            Our <strong>{checklistCount}-point pre-launch checklist</strong> is free and printable. Run it before your next release.
+            A free call with someone who builds and breaks agents. Bring yours; leave knowing where it is exposed.
           </p>
 
           {/* Benefits List */}
           <ul className="space-y-2 mb-6">
             {[
-              `${sectionCount} risk categories, from hallucination to tool-use safety`,
-              'Includes the prompt-injection checks behind the Chevrolet $1 case',
-              'A severity on every item, so you know what to fix first',
-              'Free, no signup',
+              'What your agent can touch, and who can steer it',
+              'The two or three attack paths that matter most',
+              'What to fix first, and what can wait',
+              `Free. Prefer to self-serve? Take the ${checklistCount}-point checklist (${sectionCount} risk areas)`,
             ].map((benefit) => (
               <li key={benefit} className="flex items-start">
                 <svg
@@ -231,11 +233,12 @@ export function ExitIntentPopup({ checklistCount, sectionCount }: ExitIntentPopu
 
           {/* CTA Button */}
           <Link
-            href="/checklist"
+            href={getBookingUrl()}
             onClick={handleDownload}
+            {...(getBookingUrl().startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             className="block w-full bg-accent-500 text-primary-900 font-bold py-3 px-6 rounded-full hover:bg-accent-400 transition-colors text-center mb-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-900 focus-visible:ring-offset-2"
           >
-            Open the checklist
+            {BOOKING_LABEL}
           </Link>
 
           {/* Decline Option */}

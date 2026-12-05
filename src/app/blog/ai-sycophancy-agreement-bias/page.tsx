@@ -412,7 +412,7 @@ export default function SycophancyBlogPost() {
                 href="/quiz"
                 className="bg-white text-primary-800 px-6 py-3 rounded-lg font-bold hover:bg-primary-50 transition-colors"
               >
-                Take the Risk Quiz →
+                Run the Agent Exposure Check →
               </Link>
               <Link
                 href="/checklist"

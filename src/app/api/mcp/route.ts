@@ -12,12 +12,13 @@
 import { createMCPServer } from '@/lib/mcp/server';
 import { TOOL_NAMES } from '@/lib/mcp/tools';
 import { createMcpRoute } from '@/lib/mcp/http';
+import { getClientIp } from '@/lib/ratelimit';
 
 export const maxDuration = 60; // Vercel function timeout (seconds)
 
 /** Product MCP endpoint: 30 requests per minute per IP */
 const route = createMcpRoute({
-  createServer: () => createMCPServer(),
+  createServer: (request) => createMCPServer({ clientIp: getClientIp(request) }),
   toolNames: TOOL_NAMES,
   limiterPrefix: 'mcp',
   limitPerMinute: 30,

@@ -38,3 +38,5 @@ Tools:
 - `assess_risk`
 - `get_checklist`
 - `submit_feedback`
+- `get_threat_feed`
+- `request_consultation`

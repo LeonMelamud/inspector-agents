@@ -257,7 +257,7 @@ export default function ChecklistPage() {
           </Link>
           <p className="mt-6 text-sm">
             <Link href="/quiz/" className="link-arrow text-primary-100 hover:text-white">
-              Not sure where to start? Take the 3-step risk quiz
+              Not sure where to start? Run the 20-second Agent Exposure Check
             </Link>
           </p>
         </section>

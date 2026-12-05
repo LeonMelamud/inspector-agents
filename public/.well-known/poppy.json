@@ -8,12 +8,12 @@
     {
       "type": "openapi",
       "url": "https://inspectagents.com/api/openapi.json",
-      "description": "REST API, no sign-in: search documented AI failures, read one, get the risk checklist, send feedback."
+      "description": "REST API, no sign-in: search documented AI failures, read one, get the risk checklist, send feedback, read the newest AI threat reports, send a user's consultation request."
     },
     {
       "type": "mcp",
       "url": "https://inspectagents.com/api/mcp/",
-      "description": "MCP server (Streamable HTTP, no sign-in) with the same failure search, risk assessment and checklist tools."
+      "description": "MCP server (Streamable HTTP, no sign-in) with the same failure search, risk assessment, checklist, threat feed and consultation tools."
     }
   ],
   "web": {}

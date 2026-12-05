@@ -17,3 +17,5 @@ No authentication needed. All endpoints are free.
 - `assess_risk` — Run the AI risk assessment quiz programmatically
 - `get_checklist` — Get the 63-point deployment checklist, filterable by severity/section
 - `submit_feedback` — Submit feedback, corrections, or new incident reports
+- `get_threat_feed` — Get the newest AI threat reports (refreshed every 2 hours), filterable by category
+- `request_consultation` — Send the user's request for a free 20-minute agent-security call, only with the user's consent

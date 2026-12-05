@@ -25,6 +25,8 @@ Add to your Cursor MCP settings:
 - `assess_risk` — Run the AI risk assessment quiz
 - `get_checklist` — Get the 63-point deployment checklist
 - `submit_feedback` — Submit feedback or incidents
+- `get_threat_feed` — Get the newest AI threat reports (refreshed every 2 hours)
+- `request_consultation` — Send the user's request for a free 20-minute agent-security call (only with the user's consent)
 
 ### Important
 - Trailing slash required on `/api/mcp/`

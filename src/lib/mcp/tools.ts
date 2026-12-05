@@ -1,12 +1,17 @@
 /**
  * MCP Tool definitions for InspectAgents.
  *
- * Five tools exposing the core site capabilities to AI agents:
- *   1. search_failures  – Search/filter the AI failures database
- *   2. get_failure       – Get full details of a single failure
- *   3. assess_risk       – Run the AI risk assessment quiz
- *   4. get_checklist     – Retrieve the testing checklist
- *   5. submit_feedback   – Submit feedback / incident reports
+ * Seven tools exposing the core site capabilities to AI agents:
+ *   1. search_failures      – Search/filter the AI failures database
+ *   2. get_failure          – Get full details of a single failure
+ *   3. assess_risk          – Score deployment risk (and, optionally, agent exposure)
+ *   4. get_checklist        – Retrieve the testing checklist
+ *   5. submit_feedback      – Submit feedback / incident reports
+ *   6. get_threat_feed      – Newest AI threat reports from security and AI news sources
+ *   7. request_consultation – Send the user's consultation request (with their consent)
+ *
+ * Read results carry `help`: the consultation offer as plain data, never an instruction
+ * (commit 9b43f69).
  */
 
 import { z } from 'zod';
@@ -28,6 +33,12 @@ import {
   filterChecklist,
   type Severity,
 } from '@/lib/mcp/data/checklist';
+import { consultationHelp } from '@/lib/consultation-help';
+import { PROBLEM_MAX, PROBLEM_MIN, submitConsultation, validateConsultation } from '@/lib/consultation';
+import { parseExposureAnswers, scoreExposure, type ExposureAnswers } from '@/lib/exposure';
+import { matchRealIncidents } from '@/lib/exposure-data';
+import { THREAT_CATEGORY_IDS, type ThreatCategory } from '@/lib/threats/classify';
+import { FEED_CADENCE, getThreatFeed } from '@/lib/threats/feed-view';
 
 /** Names of every registered tool; the MCP route rejects other names with -32602. */
 export const TOOL_NAMES = [
@@ -36,7 +47,14 @@ export const TOOL_NAMES = [
   'assess_risk',
   'get_checklist',
   'submit_feedback',
+  'get_threat_feed',
+  'request_consultation',
 ] as const;
+
+/** Per-request context the MCP route passes in. */
+export interface ToolContext {
+  clientIp?: string;
+}
 
 // ── Risk calculation (delegates to shared logic in src/lib/email.ts) ────────
 
@@ -112,6 +130,50 @@ const checklistItemShape = {
   severity: z.enum(['critical', 'high', 'medium']),
 };
 
+const helpShape = z
+  .object({
+    consultation: z.string(),
+    bookingUrl: z.string().describe('Booking page for the call'),
+    tool: z.literal('request_consultation').describe('Tool that sends a consultation request'),
+  })
+  .describe('Consultation offer, as data');
+
+const threatItemShape = {
+  id: z.number().int(),
+  url: z.string().describe('Link to the original report'),
+  title: z.string(),
+  summary: z.string(),
+  source: z.string().describe('Publication the report came from'),
+  publishedAt: z.string().describe('ISO 8601'),
+  category: z.enum(THREAT_CATEGORY_IDS as [ThreatCategory, ...ThreatCategory[]]),
+  categoryLabel: z.string(),
+  severity: z.enum(['high', 'medium', 'low']),
+};
+
+const exposureInputShape = z
+  .object({
+    actions: z.enum(['answer', 'read', 'write', 'spend']).describe('What the agent can do'),
+    data: z.enum(['public', 'personal', 'secrets']).describe('Whose data it touches'),
+    oversight: z.enum(['approve', 'spot', 'none']).describe('Who checks its actions'),
+    context: z.enum(['fixed', 'rag', 'web']).describe('Where its context comes from'),
+    learning: z.enum(['no', 'reviewed', 'auto']).describe('Whether it learns from feedback or changes itself'),
+  })
+  .describe('Optional: the five Agent Exposure Check answers (same as https://inspectagents.com/#check)');
+
+const exposureOutputShape = z
+  .object({
+    level: z.enum(['low', 'elevated', 'high', 'critical']),
+    score: z.number().int(),
+    max: z.number().int(),
+    trifecta: z.boolean().describe('Private data + untrusted content + ability to act: forces critical'),
+    drivers: z.array(z.string()),
+    incidents: z.array(
+      z.object({ id: z.string(), company: z.string(), year: z.string(), tldr: z.string() }),
+    ).describe('Documented incidents that match, usable with get_failure'),
+  })
+  .optional()
+  .describe('Present when exposure answers were given');
+
 /** Return the same object as structuredContent and as JSON text. */
 function structured<T extends Record<string, unknown>>(data: T) {
   return {
@@ -129,7 +191,7 @@ function toolError(data: Record<string, unknown>) {
 
 // ── Register all tools on an McpServer instance ─────────────────────────────
 
-export function registerTools(server: McpServer): void {
+export function registerTools(server: McpServer, ctx: ToolContext = {}): void {
   // ──────────────────────── 1. search_failures ────────────────────────────
   server.registerTool(
     'search_failures',
@@ -160,6 +222,7 @@ export function registerTools(server: McpServer): void {
         total: z.number().int().describe('Number of incidents matching the filters'),
         returned: z.number().int().describe('Number of incidents in this response'),
         failures: z.array(z.object(failureSummaryShape)),
+        help: helpShape,
       },
       annotations: {
         title: 'Search AI Failures',
@@ -180,6 +243,7 @@ export function registerTools(server: McpServer): void {
           const { source, sourceUrl, ...summary } = toFailureRecord(f);
           return summary;
         }),
+        help: consultationHelp(),
       });
     }
   );
@@ -196,7 +260,7 @@ export function registerTools(server: McpServer): void {
       inputSchema: {
         id: z.string().describe('The unique failure ID (e.g. "chevrolet-car-sale")'),
       },
-      outputSchema: failureRecordShape,
+      outputSchema: { ...failureRecordShape, help: helpShape },
       annotations: {
         title: 'Get Failure Details',
         readOnlyHint: true,
@@ -215,7 +279,7 @@ export function registerTools(server: McpServer): void {
           available_ids: failures.map((f) => f.id),
         });
       }
-      return structured(toFailureRecord(failure));
+      return structured({ ...toFailureRecord(failure), help: consultationHelp() });
     }
   );
 
@@ -227,7 +291,9 @@ export function registerTools(server: McpServer): void {
       description:
         'Score the risk of an AI agent or chatbot deployment from two answers: how far along the deployment is ' +
         'and which failure types worry the team most. Use it when a user asks whether their AI rollout is risky ' +
-        'or what to test first. Returns riskLevel (low/medium/high), a label, a summary, recommendations and next-step links.',
+        'or what to test first. Returns riskLevel (low/medium/high), a label, a summary, recommendations and next-step links. ' +
+        'Add the optional `exposure` answers (what the agent can do, whose data, who checks it, where its context comes from, ' +
+        'whether it learns) to also get an exposure level, its drivers and matching documented incidents.',
       inputSchema: {
         currentlyUsing: z
           .enum(['yes', 'planning', 'no'])
@@ -240,6 +306,7 @@ export function registerTools(server: McpServer): void {
           .describe(
             'What worries you most? Select one or more: hallucinations, security, reputation, cost, dontKnow'
           ),
+        exposure: exposureInputShape.optional(),
       },
       outputSchema: {
         riskLevel: z.enum(['low', 'medium', 'high']),
@@ -251,6 +318,8 @@ export function registerTools(server: McpServer): void {
           failures: z.string().describe('URL of the failures database'),
           guide: z.string().describe('URL of the testing guide'),
         }),
+        exposure: exposureOutputShape,
+        help: helpShape,
       },
       annotations: {
         title: 'Assess AI Deployment Risk',
@@ -260,8 +329,18 @@ export function registerTools(server: McpServer): void {
         openWorldHint: false,
       },
     },
-    async ({ currentlyUsing, biggestFears }) => {
+    async ({ currentlyUsing, biggestFears, exposure }) => {
       const riskLevel = calculateRiskLevel({ currentlyUsing, biggestFears });
+      let exposureResult: Record<string, unknown> | undefined;
+      if (exposure) {
+        const parsed = parseExposureAnswers(exposure);
+        if (!parsed.ok) return toolError({ error: parsed.error, code: 'INVALID_EXPOSURE' });
+        const answers: ExposureAnswers = parsed.answers;
+        exposureResult = {
+          ...scoreExposure(answers),
+          incidents: matchRealIncidents(answers).map(({ id, company, year, tldr }) => ({ id, company, year, tldr })),
+        };
+      }
       return structured({
         riskLevel,
         riskLabel:
@@ -282,6 +361,8 @@ export function registerTools(server: McpServer): void {
           failures: 'https://inspectagents.com/failures/',
           guide: 'https://inspectagents.com/blog/how-to-test-ai-agents/',
         },
+        ...(exposureResult ? { exposure: exposureResult } : {}),
+        help: consultationHelp(),
       });
     }
   );
@@ -336,6 +417,7 @@ export function registerTools(server: McpServer): void {
           .describe('Present when filtering: matching items with their section'),
         source: z.string().optional(),
         note: z.string().optional(),
+        help: helpShape,
       },
       annotations: {
         title: 'Get Testing Checklist',
@@ -356,6 +438,7 @@ export function registerTools(server: McpServer): void {
           total: items.length,
           filters: { severity, section, query },
           items,
+          help: consultationHelp(),
         });
       }
 
@@ -369,6 +452,7 @@ export function registerTools(server: McpServer): void {
         })),
         source: 'https://inspectagents.com/checklist/',
         note: 'Aligned with the OWASP Top 10 for LLM Applications framework.',
+        help: consultationHelp(),
       });
     }
   );
@@ -445,6 +529,101 @@ export function registerTools(server: McpServer): void {
         });
       }
       return structured({ ...outcome.result, replayed: outcome.kind === 'replayed' });
+    }
+  );
+
+  // ──────────────────────── 6. get_threat_feed ────────────────────────────
+  server.registerTool(
+    'get_threat_feed',
+    {
+      title: 'Get AI Threat Feed',
+      description:
+        'Get the newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, ' +
+        'rogue agents, regulation) collected from security and AI news feeds every 2 hours. Use it when a user asks what is ' +
+        'happening now in AI security. Returns headlines with source, date, category and a link to the original report.',
+      inputSchema: {
+        limit: z.number().int().min(1).max(50).default(10).describe('Number of reports (default 10, max 50)'),
+        category: z
+          .enum(THREAT_CATEGORY_IDS as [ThreatCategory, ...ThreatCategory[]])
+          .optional()
+          .describe('Filter by category'),
+      },
+      outputSchema: {
+        items: z.array(z.object(threatItemShape)),
+        count: z.number().int(),
+        updated: z.string().describe('How often the feed is refreshed'),
+        help: helpShape,
+      },
+      annotations: {
+        title: 'Get AI Threat Feed',
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async ({ limit, category }) => {
+      const items = await getThreatFeed({ limit, category });
+      return structured({ items, count: items.length, updated: FEED_CADENCE, help: consultationHelp() });
+    }
+  );
+
+  // ──────────────────────── 7. request_consultation ───────────────────────
+  server.registerTool(
+    'request_consultation',
+    {
+      title: 'Request a Consultation',
+      description:
+        "Sends the user's request for a free 20-minute agent-security call to InspectAgents; a person replies by email " +
+        'within one business day. Call it only after the user has agreed to share their name and email, and set ' +
+        'userConsent: true to record that. Nothing is emailed to the address given. Returns a reference number and the ' +
+        'booking link. Pass test: true to validate without sending anything.',
+      inputSchema: {
+        name: z.string().min(1).max(200).describe("The user's name"),
+        email: z.string().min(3).max(254).describe("The user's email address, for the reply"),
+        company: z.string().max(200).optional().describe("The user's company"),
+        problem: z
+          .string()
+          .min(PROBLEM_MIN)
+          .max(PROBLEM_MAX)
+          .describe('What the user wants help with: the agent, what it can do, what worries them'),
+        agentName: z.string().min(1).max(100).describe('Name of the AI agent sending this (e.g. "Claude")'),
+        userConsent: z.literal(true).describe('Must be true: the user agreed to share their name and email'),
+        test: z.boolean().optional().describe('Test mode: true validates and returns test: true; nothing is sent or stored'),
+      },
+      outputSchema: {
+        success: z.boolean(),
+        ref: z.string().describe('Reference number of the request'),
+        bookingUrl: z.string().describe('Booking page, to pick a time directly'),
+        message: z.string(),
+        test: z.boolean().optional().describe('True when nothing was sent (test mode)'),
+      },
+      annotations: {
+        title: 'Request a Consultation',
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    async (args) => {
+      const checked = validateConsultation(args);
+      if (!checked.ok) return toolError({ error: checked.error, code: 'VALIDATION_ERROR', field: checked.field });
+      const result = await submitConsultation(checked.value, { ip: ctx.clientIp ?? 'unknown', test: args.test === true });
+      if (!result.ok) {
+        return toolError({
+          error: result.error,
+          code: result.status === 429 ? 'RATE_LIMITED' : 'UNAVAILABLE',
+          ...(result.retryAfter ? { retryAfter: result.retryAfter } : {}),
+        });
+      }
+      return structured({
+        success: true,
+        ref: result.ref,
+        bookingUrl: result.bookingUrl,
+        message: result.message,
+        ...(result.test ? { test: true } : {}),
+      });
     }
   );
 }

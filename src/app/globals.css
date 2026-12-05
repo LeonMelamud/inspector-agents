@@ -23,10 +23,28 @@
   --color-accent-800: #b44d12;
   --color-accent-900: #8d2b0b;
 
-  --font-display: Georgia, Cambria, Times New Roman, Times, serif;
-  --font-body:
-    system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial,
-    sans-serif;
+  /* "Threat console": near-black, signal red/amber for live threats, calm teal for handled */
+  --color-console-950: #07090d;
+  --color-console-900: #0b0f15;
+  --color-console-850: #10161e;
+  --color-console-800: #151d27;
+  --color-console-700: #1f2a37;
+  --color-console-600: #2d3b4c;
+  --color-console-400: #8796a8;
+  --color-console-200: #c9d3de;
+  --color-console-50: #eef2f6;
+  --color-signal-500: #ff4d4f;
+  --color-signal-400: #ff7072;
+  --color-warn-500: #f5a524;
+  --color-warn-400: #f7bb55;
+  --color-safe-500: #14b8a6;
+  --color-safe-400: #2dd4bf;
+  --color-safe-300: #5eead4;
+
+  --font-display: var(--font-geist-sans), system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+  --font-body: var(--font-geist-sans), system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /*
@@ -74,14 +92,7 @@
   body {
     color: rgb(var(--foreground-rgb));
     background: rgb(var(--background-rgb));
-    font-family:
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      'Helvetica Neue',
-      Arial,
-      sans-serif;
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -92,7 +103,8 @@
   h4,
   h5,
   h6 {
-    font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   /* ---------- reusable animations ---------- */
@@ -180,5 +192,29 @@
     border: 1px solid #666 !important;
     background: white !important;
     margin-top: 3px !important;
+  }
+}
+
+/* Motion is decoration only: everything is static for people who ask for less motion. */
+@utility animate-pulse-dot {
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+@utility animate-scan {
+  animation: scan 6s linear infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+@keyframes scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

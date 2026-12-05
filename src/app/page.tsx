@@ -1,168 +1,113 @@
 import dynamic from 'next/dynamic';
-import { Suspense } from 'react';
-import { HomePageClient, TrackedLink } from '@/components/HomePageClient';
-import { HomeStructuredData } from '@/components/HomeStructuredData';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CHECKLIST_ITEM_COUNT, INCIDENT_COUNT, getLatestIncidents } from '@/lib/site-stats';
+import { HomePageClient } from '@/components/HomePageClient';
+import { HomeStructuredData } from '@/components/HomeStructuredData';
+import { ExposureCheck } from '@/components/exposure/ExposureCheck';
+import { LiveStrip } from '@/components/home/LiveStrip';
+import { ServiceTiles } from '@/components/home/ServiceTiles';
+import { ProofCards } from '@/components/home/ProofCards';
+import { BookCallButton } from '@/components/BookCallButton';
+import { INCIDENT_POOL } from '@/lib/exposure-data';
 
-// Below-the-fold: lazy-loaded via dynamic imports (bundle-dynamic-imports)
-const WhoWeAre = dynamic(() => import('@/components/sections/WhoWeAre').then(m => ({ default: m.WhoWeAre })));
-const WhatWeOffer = dynamic(() => import('@/components/sections/WhatWeOffer').then(m => ({ default: m.WhatWeOffer })));
-const CaseStudies = dynamic(() => import('@/components/sections/CaseStudies').then(m => ({ default: m.CaseStudies })));
-const KeyRisks = dynamic(() => import('@/components/sections/KeyRisks').then(m => ({ default: m.KeyRisks })));
-const Stats = dynamic(() => import('@/components/sections/Stats').then(m => ({ default: m.Stats })));
-const CtaSection = dynamic(() => import('@/components/sections/CtaSection').then(m => ({ default: m.CtaSection })));
-const DemandGauge = dynamic(() => import('@/components/sections/DemandGauge').then(m => ({ default: m.DemandGauge })));
-const FaqSection = dynamic(() => import('@/components/sections/FaqSection').then(m => ({ default: m.FaqSection })));
-const ExternalResources = dynamic(() => import('@/components/sections/ExternalResources').then(m => ({ default: m.ExternalResources })));
-const Footer = dynamic(() => import('@/components/sections/Footer').then(m => ({ default: m.Footer })));
+const Footer = dynamic(() => import('@/components/sections/Footer').then((m) => ({ default: m.Footer })));
+
+// The live strip reads the threat feed: rebuilt at most every 10 minutes and after each feed run.
+export const revalidate = 600;
+
+const TITLE = 'Is your AI agent the next headline? Free Agent Exposure Check';
+const DESCRIPTION =
+  'Five questions, twenty seconds: see how exposed your AI agent is to prompt injection, data leaks and rogue actions, matched to real incidents. Then book a free 20-minute agent-security call.';
 
 export const metadata: Metadata = {
-  title: 'AI Agent Testing & Safety Platform - Prevent Chatbot Failures',
-  description: 'Prevent AI agent failures before they cost your business. Learn from real analyzed AI chatbot disasters including Chevrolet, Air Canada, and DPD incidents.',
-  alternates: {
-    canonical: 'https://inspectagents.com/',
-  },
+  title: { absolute: `${TITLE} | InspectAgents` },
+  description: DESCRIPTION,
+  alternates: { canonical: 'https://inspectagents.com/' },
   openGraph: {
-    title: 'AI Agent Testing & Safety Platform - Prevent Chatbot Failures',
-    description: 'Prevent AI agent failures before they cost your business. Learn from real analyzed AI chatbot disasters.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
     url: 'https://inspectagents.com',
-    images: [
-      {
-        url: 'https://inspectagents.com/images/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'InspectAgents - AI Agent Testing & Safety Platform',
-      },
-    ],
+    images: [{ url: 'https://inspectagents.com/images/og-image.png', width: 1200, height: 630, alt: 'InspectAgents' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AI Agent Testing & Safety Platform - Prevent Chatbot Failures',
-    description: 'Prevent AI agent failures before they cost your business.',
+    title: TITLE,
+    description: DESCRIPTION,
     images: ['https://inspectagents.com/images/og-image.png'],
     creator: '@inspectagents',
   },
 };
 
-function SectionSkeleton() {
-  return (
-    <div className="py-20 animate-pulse">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="max-w-6xl mx-auto space-y-4">
-          <div className="h-4 w-24 bg-gray-200 rounded-sm mx-auto" />
-          <div className="h-8 w-96 bg-gray-200 rounded-sm mx-auto" />
-          <div className="h-4 w-80 bg-gray-100 rounded-sm mx-auto" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
-  const latest = getLatestIncidents(3);
   return (
     <HomePageClient>
-      <main className="min-h-screen bg-white">
-
-      {/* HERO — above the fold, rendered inline for fastest LCP */}
-      <section className="relative bg-primary-900 text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
-        <div className="relative container mx-auto px-4 lg:px-8 py-16 md:py-20 lg:py-24">
-          <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem] gap-12 items-center max-w-6xl">
-            <div className="max-w-3xl">
-              <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-[1.08] tracking-tight text-white text-balance md:leading-(--text-5xl--line-height) lg:leading-(--text-6xl--line-height)">
-                Find out how your AI agent could fail, before your customers do
-              </h1>
-              <p className="text-lg md:text-xl text-primary-200 mb-10 leading-relaxed max-w-2xl md:leading-(--text-xl--line-height)">
-                Learn from {INCIDENT_COUNT} documented AI failures, then check your own agent with a 3-step risk quiz and a {CHECKLIST_ITEM_COUNT}-point pre-launch checklist. Free, no account.
+      <main className="min-h-screen bg-console-950 text-console-50">
+        {/* 1. Hero: the Exposure Check starts right here */}
+        <section className="relative overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,77,79,0.16),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgba(20,184,166,0.10),transparent_50%)]"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.5)_1px,transparent_1px)] [background-size:44px_44px]"
+            aria-hidden="true"
+          />
+          <div className="relative container mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <div>
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-signal-500/40 bg-signal-500/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.16em] text-signal-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-signal-500 animate-pulse-dot" aria-hidden="true" />
+                AI agents are being hacked right now
               </p>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-x-8 gap-y-5">
-                <TrackedLink
-                  href="/quiz/"
-                  trackingLabel="Check your AI risk"
-                  location="hero"
-                  className="inline-flex items-center justify-center gap-2 bg-accent-500 text-primary-900 px-8 py-3.5 rounded-full font-bold hover:bg-accent-400 transition-colors text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900"
-                >
-                  Check your AI risk
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-                </TrackedLink>
-                <TrackedLink
-                  href="/failures/"
-                  trackingLabel="Browse Failures Database"
-                  location="hero"
-                  type="internal"
-                  className="link-arrow text-primary-100 hover:text-white text-base"
-                >
-                  Browse the {INCIDENT_COUNT} incidents
-                </TrackedLink>
+              <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-balance md:text-6xl">
+                Your AI agent is the next headline.{' '}
+                <span className="text-warn-400">Find out how exposed it is.</span>
+              </h1>
+              <p className="mt-5 max-w-lg text-lg text-console-200">
+                Five taps. Twenty seconds. A result on screen, matched to real incidents. No email.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-console-400">
+                <span>✓ prompt injection</span>
+                <span>✓ data leaks</span>
+                <span>✓ rogue actions</span>
+                <span>✓ self-changing agents</span>
               </div>
-              <p className="mt-5 text-sm text-primary-300">3 steps · result on screen · no email needed to see it</p>
             </div>
-
-            <aside aria-labelledby="latest-incidents" className="rounded-lg border border-primary-700 bg-primary-800/60 p-5">
-              <h2 id="latest-incidents" className="text-sm font-bold text-accent-400 mb-4">Latest additions to the database</h2>
-              <ul className="space-y-4">
-                {latest.map((i) => (
-                  <li key={i.id}>
-                    <Link href={`/failures/${i.id}/`} className="group block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-400 rounded-sm">
-                      <span className="block text-xs text-primary-300 mb-0.5"><span className="tabular-nums">{i.year}</span> · {i.category} · {i.severity}</span>
-                      <span className="block text-sm font-semibold text-white leading-snug group-hover:underline underline-offset-4">{i.title}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </aside>
+            <div id="check" className="scroll-mt-24">
+              <ExposureCheck pool={INCIDENT_POOL} location="home" />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Below-the-fold sections — lazy loaded with Suspense boundaries */}
-      <Suspense fallback={<SectionSkeleton />}>
-        <CaseStudies />
-      </Suspense>
+        {/* 2. Live strip */}
+        <LiveStrip />
 
-      <Suspense fallback={<SectionSkeleton />}>
-        <CtaSection />
-      </Suspense>
+        {/* 3. We handle this */}
+        <ServiceTiles />
 
-      <Suspense fallback={<SectionSkeleton />}>
-        <WhatWeOffer />
-      </Suspense>
+        {/* 4. Proof */}
+        <ProofCards />
 
-      <Suspense fallback={<SectionSkeleton />}>
-        <KeyRisks />
-      </Suspense>
+        {/* 5. One booking CTA */}
+        <section className="relative overflow-hidden bg-console-950 py-20">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.14),transparent_60%)]" aria-hidden="true" />
+          <div className="relative container mx-auto max-w-3xl px-4 text-center">
+            <h2 className="text-3xl font-bold tracking-tight md:text-5xl">Bring your agent. Leave with the gaps.</h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-console-200">
+              A free 20-minute call about your agent: what it can touch, who can steer it, and what to fix first.
+            </p>
+            <div className="mt-8 flex flex-col items-center gap-3">
+              <BookCallButton location="home-final" />
+              <Link href="/threats/" className="text-sm text-console-400 hover:text-console-50">
+                Not yet? Watch the live threat feed →
+              </Link>
+            </div>
+          </div>
+        </section>
 
-      <Suspense fallback={<SectionSkeleton />}>
-        <Stats />
-      </Suspense>
-
-      <Suspense fallback={<SectionSkeleton />}>
-        <WhoWeAre />
-      </Suspense>
-
-      <Suspense fallback={<SectionSkeleton />}>
-        <DemandGauge />
-      </Suspense>
-
-      <Suspense fallback={<SectionSkeleton />}>
-        <FaqSection />
-      </Suspense>
-
-      <Suspense fallback={<SectionSkeleton />}>
-        <ExternalResources />
-      </Suspense>
-
-      <Suspense fallback={<SectionSkeleton />}>
         <Footer />
-      </Suspense>
-
-      <HomeStructuredData />
-    </main>
+        <HomeStructuredData />
+      </main>
     </HomePageClient>
   );
 }
-

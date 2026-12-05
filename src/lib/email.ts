@@ -1,7 +1,7 @@
 /**
  * Client-side email utilities for InspectAgents.
  *
- * Server-side Resend operations live in src/lib/resend.ts.
+ * Server-side sending goes through the n8n gateway (src/lib/n8n-gateway.ts, src/lib/visitor-emails.ts).
  * This file contains client-side helpers: quiz scoring, tag generation,
  * and the fetch wrapper used by React components to call /api/subscribe/.
  */

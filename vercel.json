@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "fetch-threat-feeds": { "schedule": "0 */2 * * *", "path": "/api/cron/fetch-feeds/", "requestMethod": "GET" },
+    "retry-unsent-leads": { "schedule": "30 */2 * * *", "path": "/api/cron/retry-leads/", "requestMethod": "GET" }
+  }
+}

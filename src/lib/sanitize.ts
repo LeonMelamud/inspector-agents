@@ -48,6 +48,17 @@ export function sanitizeInput(input: string | undefined | null): string {
 }
 
 /**
+ * Text kept as the visitor typed it, for storage and plain-text delivery: no HTML encoding
+ * (escape at output instead), null bytes and control characters other than newline and tab
+ * removed, trimmed, capped at max characters. Anything that is not a string becomes ''.
+ */
+export function plainText(input: unknown, max: number): string {
+  if (typeof input !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  return input.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
+}
+
+/**
  * Sanitize email address.
  * Lowercases + strips anything outside a valid email character set.
  */

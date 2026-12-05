@@ -177,12 +177,12 @@ Crawl-delay: 10
 # Endpoint: POST https://inspectagents.com/api/mcp/ (trailing slash required)
 # Required headers: Content-Type: application/json, Accept: application/json, text/event-stream
 # Transport: Streamable HTTP, JSON-RPC 2.0, stateless (no sessions)
-# Tools: search_failures, get_failure, assess_risk, get_checklist, submit_feedback
+# Tools: search_failures, get_failure, assess_risk, get_checklist, submit_feedback, get_threat_feed, request_consultation
 # Discovery: https://inspectagents.com/.well-known/mcp.json
 # Server Card: https://inspectagents.com/.well-known/mcp/server-card.json
 # Guide: https://inspectagents.com/mcp/
 # Docs MCP server (read-only, search_docs + get_doc): POST https://inspectagents.com/api/mcp/docs/
-# Test mode: submit_feedback with "test": true, or X-Test-Mode: true on REST POSTs, records nothing
+# Test mode: submit_feedback or request_consultation with "test": true, or X-Test-Mode: true on REST POSTs, records nothing
 # Full docs: https://inspectagents.com/llms-full.txt
 #
 # ===== Agent Mode =====

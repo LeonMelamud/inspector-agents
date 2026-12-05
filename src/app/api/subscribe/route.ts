@@ -1,73 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getEmailTags } from '@/lib/email';
-import {
-  sanitizeEmail,
-  sanitizeName,
-  sanitizeQuizAnswers,
-  sanitizeArray,
-  validateRiskLevel,
-} from '@/lib/sanitize';
+import { plainText, sanitizeEmail, sanitizeName, sanitizeQuizAnswers, sanitizeArray, validateRiskLevel } from '@/lib/sanitize';
 import { logger } from '@/lib/logger';
-import { createContact, sendWelcomeEmail, isConfigured } from '@/lib/resend';
-import { readIdempotencyKey } from '@/lib/idempotency';
+import { getClientIp, rateLimiters } from '@/lib/ratelimit';
+import { captureLead } from '@/lib/lead-capture';
+import { leadIpLimitResponse, requestPage } from '@/lib/lead-routes';
+import { fingerprint, lookupIdempotent, readIdempotencyKey, rememberIdempotent } from '@/lib/idempotency';
 import { TEST_MODE_RESPONSE_HEADERS, isTestModeRequest } from '@/lib/test-mode';
 
 /**
- * POST /api/subscribe
- * Subscribe user to email list with quiz data
- * 
- * Security features:
- * - Input sanitization
- * - Validated risk level enum
- * - Rate limiting handled by Resend
- * - Optional Idempotency-Key header: passed to Resend, which drops a repeated
- *   welcome email with the same key for 24 hours (contact creation is already
- *   idempotent: an existing contact is not duplicated)
- * - Test mode (X-Test-Mode: true or ?test=1): validates the input and returns
- *   { success, message, test: true } without creating a contact or sending email
+ * POST /api/subscribe/
+ * A quiz result or waitlist signup becomes a lead (stored, then forwarded to the owner through
+ * n8n). No email goes to the submitted address: only the contact form and the exposure report,
+ * which a visitor fills in on the page, send one.
+ *
+ * - Rate limits: 5 per 5 minutes per IP (memory) plus the durable per-IP daily cap
+ * - Optional Idempotency-Key: a repeat with the same key on the same instance within 24 hours
+ *   replays the first response without a second lead or email
+ * - Test mode (X-Test-Mode: true or ?test=1): validates and answers with test: true; nothing is
+ *   stored, forwarded or sent
  */
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
-  
+
   try {
     const idem = readIdempotencyKey(request);
     if (idem.error) {
       return NextResponse.json({ error: idem.error }, { status: 400 });
     }
 
-    const data = await request.json();
-    
-    // Sanitize all inputs
+    const data = await request.json().catch(() => null);
+    if (!data || typeof data !== 'object') {
+      return NextResponse.json({ error: 'Request body must be JSON.' }, { status: 400 });
+    }
+
     const email = sanitizeEmail(data.email);
     const firstName = sanitizeName(data.firstName);
-    const source = typeof data.source === 'string' ? data.source : '';
+    const source = plainText(data.source, 100);
     const quizAnswers = sanitizeQuizAnswers(data.quizAnswers);
     const riskLevel = validateRiskLevel(data.riskLevel);
     const topPainPoints = sanitizeArray(data.topPainPoints);
 
-    // Validate email is always required
     if (!email) {
-      logger.warn('Invalid subscription request - missing email');
-      return NextResponse.json(
-        { error: 'Missing required field: email' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Missing required field: email' }, { status: 400 });
     }
-
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       logger.security('invalid_email_attempt', { endpoint: '/api/subscribe' });
-      return NextResponse.json(
-        { error: 'Invalid email address' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid email address' }, { status: 400 });
     }
 
-    // Determine if this is a waitlist-only signup (no quiz data)
     const isWaitlistOnly = !riskLevel || Object.keys(quizAnswers).length === 0;
 
-    // Test mode: input is valid; create no contact, send no email, log nothing
     if (isTestModeRequest(request)) {
       return NextResponse.json(
         {
@@ -77,74 +60,54 @@ export async function POST(request: NextRequest) {
           ...(isWaitlistOnly ? {} : { riskLevel }),
           test: true,
         },
-        { headers: TEST_MODE_RESPONSE_HEADERS }
+        { headers: TEST_MODE_RESPONSE_HEADERS },
       );
     }
 
-    if (!isConfigured()) {
-      logger.warn('Resend not configured — subscription logged only', { email, source });
-      return NextResponse.json({
-        success: true,
-        message: 'Subscription recorded.',
-        source,
-      });
+    const fp = fingerprint({ email, firstName, source, quizAnswers, riskLevel, topPainPoints });
+    if (idem.key) {
+      const seen = lookupIdempotent('subscribe', idem.key, fp);
+      if (seen.kind === 'replay') {
+        return NextResponse.json(seen.body, { status: seen.status, headers: { 'Idempotent-Replayed': 'true' } });
+      }
+      if (seen.kind === 'conflict') {
+        return NextResponse.json({ error: 'Idempotency-Key was already used with a different body.' }, { status: 422 });
+      }
     }
 
-    // 1. Create contact (shared for both flows)
-    const contactId = await createContact({ email, firstName, source });
-
-    let response: NextResponse;
-
-    if (isWaitlistOnly) {
-      // Waitlist-only signup: contact created, done
-      logger.info('Waitlist signup', { email, source, contactId });
-
-      response = NextResponse.json({
-        success: true,
-        message: 'Successfully joined the waitlist!',
-        ...(contactId && { contactId }),
-        source,
-      });
-    } else {
-      // Quiz signup: contact created + send welcome email
-      const tags = getEmailTags(quizAnswers as any, riskLevel);
-
-      await sendWelcomeEmail({
-        email,
-        firstName: firstName || '',
-        riskLevel,
-        topPainPoints,
-        idempotencyKey: idem.key,
-      });
-
-      logger.info('Quiz subscription successful', { email, source, riskLevel, contactId });
-
-      response = NextResponse.json({
-        success: true,
-        message: 'Successfully subscribed!',
-        ...(contactId && { contactId }),
-        riskLevel,
-        tags,
-      });
+    const clientIp = getClientIp(request);
+    const burst = rateLimiters.subscribe.limit(clientIp);
+    if (!burst.success) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.', retryAfter: burst.retryAfter },
+        { status: 429, headers: rateLimiters.subscribe.headers(burst) },
+      );
     }
+    const limited = await leadIpLimitResponse(clientIp);
+    if (limited) return limited;
 
-    // Log request
-    const duration = Date.now() - startTime;
-    logger.apiRequest('/api/subscribe', 'POST', response.status, duration, {
-      provider: 'resend',
-      riskLevel,
+    const tags = isWaitlistOnly ? [] : getEmailTags(quizAnswers as never, riskLevel);
+    const captured = await captureLead({
+      source: isWaitlistOnly ? 'waitlist' : 'quiz',
+      name: firstName || null,
+      email,
+      page: requestPage(request),
+      payload: isWaitlistOnly ? { source } : { source, quizAnswers, riskLevel, topPainPoints, tags },
     });
+    if (!captured.ok) {
+      return NextResponse.json({ error: captured.error }, { status: 503 });
+    }
 
-    return response;
+    const body: Record<string, unknown> = isWaitlistOnly
+      ? { success: true, message: 'Successfully joined the waitlist!', source }
+      : { success: true, message: 'Successfully subscribed!', riskLevel, tags };
 
+    if (idem.key) rememberIdempotent('subscribe', idem.key, fp, 200, body);
+    logger.apiRequest('/api/subscribe', 'POST', 200, Date.now() - startTime, { riskLevel });
+    return NextResponse.json(body);
   } catch (error) {
-    const duration = Date.now() - startTime;
     logger.error('Subscription error', error instanceof Error ? error : new Error(String(error)));
-    logger.apiRequest('/api/subscribe', 'POST', 500, duration);
-    
-    return NextResponse.json(
-      { error: 'Internal server error. Please try again later.' },
-      { status: 500 }
-    );
+    logger.apiRequest('/api/subscribe', 'POST', 500, Date.now() - startTime);
+    return NextResponse.json({ error: 'Internal server error. Please try again later.' }, { status: 500 });
   }
 }

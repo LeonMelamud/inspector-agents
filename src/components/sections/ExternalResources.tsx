@@ -212,7 +212,7 @@ export function ExternalResources() {
               You don&apos;t have to read all {authorityResources.length + highTrafficArticles.length} of these first
             </h3>
             <p className="text-primary-200 max-w-xl mx-auto text-base sm:text-lg leading-relaxed mb-8 sm:leading-(--text-lg--line-height)">
-              Start with the 3-step risk quiz. It points you to the checks that matter for your setup, backed by {INCIDENT_COUNT} documented incidents and a {CHECKLIST_ITEM_COUNT}-point checklist.
+              Start with the 20-second Agent Exposure Check. It shows what drives your agent's risk, backed by {INCIDENT_COUNT} documented incidents and a {CHECKLIST_ITEM_COUNT}-point checklist.
             </p>
             <Link
               href="/quiz/"

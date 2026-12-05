@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.inspectagents/failures",
   "title": "InspectAgents",
-  "description": "Search documented AI chatbot and agent failures, assess deployment risk, read the risk checklist.",
-  "version": "1.0.1",
+  "description": "Search documented AI failures, assess deployment risk, read the risk checklist and AI threat feed.",
+  "version": "1.0.2",
   "websiteUrl": "https://inspectagents.com/mcp/",
   "icons": [
     {

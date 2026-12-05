@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>AI Research</title><id>urn:x</id><updated>2026-12-03T00:00:00Z</updated>
+<entry><title>Coding agent deleted a production database</title><link href="https://research.example.test/agent-db"/><id>urn:1</id><updated>2026-12-03T12:00:00Z</updated><summary>An AI agent ran a destructive command.</summary></entry>
+<entry><title>Hackers exploit prompt injection in Copilot to leak emails</title><link href="https://other.example.test/same-story"/><id>urn:2</id><updated>2026-12-02T11:00:00Z</updated><summary>Attackers abused an AI assistant.</summary></entry>
+</feed>

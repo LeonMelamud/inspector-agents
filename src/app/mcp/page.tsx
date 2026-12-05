@@ -4,7 +4,7 @@ import { CHECKLIST_ITEM_COUNT, INCIDENT_COUNT } from '@/lib/site-stats';
 export const metadata: Metadata = {
   title: 'InspectAgents MCP Server: Connect AI Agents to the AI Failures Database',
   description:
-    'The InspectAgents MCP server (Model Context Protocol, Streamable HTTP) gives AI agents five tools: search documented AI failures, get one incident, assess deployment risk, get the AI Agent Risk Checklist, and submit feedback. Plus a read-only docs MCP server. Free, no authentication.',
+    'The InspectAgents MCP server (Model Context Protocol, Streamable HTTP) gives AI agents seven tools: search documented AI failures, get one incident, assess deployment risk and agent exposure, get the AI Agent Risk Checklist, submit feedback, read the newest AI threat reports, and send a consultation request with the user\'s consent. Plus a read-only docs MCP server. Free, no authentication.',
   alternates: {
     canonical: 'https://inspectagents.com/mcp/',
   },
@@ -29,8 +29,9 @@ const TOOLS: { name: string; summary: string; params: string; returns: string }[
   {
     name: 'assess_risk',
     summary: 'Score the risk of an AI agent deployment from its stage and the failure types that worry the team.',
-    params: 'currentlyUsing ("yes" | "planning" | "no"), biggestFears (one or more of hallucinations, security, reputation, cost, dontKnow)',
-    returns: '{ riskLevel, riskLabel, summary, recommendations[], nextSteps }',
+    params:
+      'currentlyUsing ("yes" | "planning" | "no"), biggestFears (one or more of hallucinations, security, reputation, cost, dontKnow); optional exposure { actions, data, oversight, context, learning } for an exposure level and matching documented incidents',
+    returns: '{ riskLevel, riskLabel, summary, recommendations[], nextSteps, help } plus exposure { level, score, max, trifecta, drivers[], incidents[] } when exposure is given',
   },
   {
     name: 'get_checklist',
@@ -43,6 +44,20 @@ const TOOLS: { name: string; summary: string; params: string; returns: string }[
     summary: 'Send feedback, a correction, a suggestion or a new incident report to the InspectAgents team.',
     params: 'type, message (required); source, url, idempotencyKey, test (optional)',
     returns: '{ success, id, message, note, replayed } plus test: true in test mode',
+  },
+  {
+    name: 'get_threat_feed',
+    summary:
+      'Get the newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, rogue agents, regulation), collected from security and AI news feeds every 2 hours.',
+    params: 'limit (1-50, default 10), category (prompt-injection, jailbreak, supply-chain, deepfake-fraud, regulation, data-leak, hallucination, agent-rogue, ai-attack); both optional',
+    returns: '{ items: [{ id, url, title, summary, source, publishedAt, category, categoryLabel, severity }], count, updated, help }',
+  },
+  {
+    name: 'request_consultation',
+    summary:
+      "Sends the user's request for a free 20-minute agent-security call; a person replies by email. Call it only after the user agreed to share their name and email. Nothing is emailed to the address given.",
+    params: 'name, email, problem (10-2000 chars), agentName, userConsent: true (required); company, test (optional)',
+    returns: '{ success, ref, bookingUrl, message } plus test: true in test mode',
   },
 ];
 
@@ -62,7 +77,8 @@ export default function McpPage() {
         <p className="text-xl text-gray-400 mb-6">
           Connect your AI agent to InspectAgents over the Model Context Protocol (MCP). The InspectAgents MCP server
           gives agents the database of {INCIDENT_COUNT} documented AI failures, the {CHECKLIST_ITEM_COUNT}-point AI Agent
-          Risk Checklist, a deployment risk assessment and a feedback channel. Free, no signup, no API key.
+          Risk Checklist, a deployment risk and exposure assessment, a feed of the newest AI threat reports, a feedback
+          channel and consultation requests. Free, no signup, no API key.
         </p>
         <p className="text-gray-400 mb-12">
           Prefer plain HTTP? The same data is in the{' '}
@@ -128,7 +144,8 @@ export default function McpPage() {
           </div>
           <p className="text-sm text-gray-400 mt-4">
             Every tool declares an <code>outputSchema</code> and returns <code>structuredContent</code> plus the same JSON
-            as text. Read-only tools carry <code>readOnlyHint: true</code>.
+            as text. Read-only tools carry <code>readOnlyHint: true</code>. Results of the read tools also include{' '}
+            <code>help</code>: the free consultation offer and booking link, as plain data.
           </p>
         </section>
 
@@ -144,14 +161,19 @@ export default function McpPage() {
         </section>
 
         <section className="mb-16" id="test-mode">
-          <h2 className="text-2xl font-bold mb-4 text-green-400">Test mode (sandbox) for submit_feedback</h2>
+          <h2 className="text-2xl font-bold mb-4 text-green-400">Test mode (sandbox) for the write tools</h2>
           <p className="text-gray-300 mb-4">
-            <code>submit_feedback</code> is the only tool that writes. Pass <code>&quot;test&quot;: true</code> to try it
-            safely: the arguments are validated and you get the normal result with <code>&quot;test&quot;: true</code> and
-            an id starting with <code>fb_test_</code>, but nothing is recorded and nobody is notified. All other tools are
-            read-only, so they need no test mode.
+            <code>submit_feedback</code> and <code>request_consultation</code> are the tools that write. Pass{' '}
+            <code>&quot;test&quot;: true</code> to try them safely: the arguments are validated and you get the normal result
+            with <code>&quot;test&quot;: true</code> (a feedback id starting with <code>fb_test_</code>, a consultation ref of{' '}
+            <code>INS-TEST</code>), but nothing is recorded and nobody is notified. All other tools are read-only, so they
+            need no test mode.
           </p>
           <Code>{`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"submit_feedback","arguments":{"type":"feedback","message":"Trying the API","test":true}}}`}</Code>
+          <p className="text-sm text-gray-500 mt-3">
+            <code>request_consultation</code> also needs <code>userConsent: true</code>, which records that the user agreed
+            to share their name and email.
+          </p>
         </section>
 
         <section className="mb-16" id="docs-server">
@@ -192,6 +214,7 @@ export default function McpPage() {
               <li><a href="/.well-known/mcp/server-card.json" className="text-green-400 hover:underline">/.well-known/mcp/server-card.json</a>: product server card</li>
               <li><a href="/.well-known/mcp/docs-server-card.json" className="text-green-400 hover:underline">/.well-known/mcp/docs-server-card.json</a>: docs server card</li>
               <li><a href="/.well-known/ard.json" className="text-green-400 hover:underline">/.well-known/ard.json</a>: Agentic Resource Discovery catalog</li>
+              <li><a href="/threats/feed.xml" className="text-green-400 hover:underline">/threats/feed.xml</a>: RSS of the AI threat reports (the same data as <code>get_threat_feed</code>)</li>
               <li><a href="/docs/" className="text-green-400 hover:underline">InspectAgents API docs</a> and <a href="/api/openapi.json" className="text-green-400 hover:underline">OpenAPI spec</a></li>
               <li><a href="https://github.com/LeonMelamud/inspector-agents" className="text-green-400 hover:underline" rel="noopener noreferrer">Source code on GitHub</a> (the MCP server lives in <code>src/lib/mcp/</code>)</li>
               <li>Official MCP Registry: <a href="https://registry.modelcontextprotocol.io/v0/servers?search=com.inspectagents" className="text-green-400 hover:underline" rel="noopener noreferrer"><code>com.inspectagents/failures</code> and <code>com.inspectagents/docs</code></a> (entries in <a href="https://github.com/LeonMelamud/inspector-agents/tree/main/mcp-registry" className="text-green-400 hover:underline" rel="noopener noreferrer"><code>mcp-registry/</code></a>)</li>

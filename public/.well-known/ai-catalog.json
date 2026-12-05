@@ -10,7 +10,7 @@
       "displayName": "InspectAgents website",
       "type": "text/html",
       "url": "https://inspectagents.com/",
-      "description": "InspectAgents website: a public, source-cited database of documented AI chatbot and agent failures, the AI Agent Risk Checklist, and an AI deployment risk quiz.",
+      "description": "InspectAgents website: a public, source-cited database of documented AI chatbot and agent failures, the AI Agent Risk Checklist, and an Agent Exposure Check.",
       "tags": [
         "website"
       ]
@@ -20,7 +20,7 @@
       "displayName": "InspectAgents MCP server (product)",
       "type": "application/mcp-server-card+json",
       "url": "https://inspectagents.com/.well-known/mcp/server-card.json",
-      "description": "InspectAgents MCP server (Streamable HTTP, no auth): search documented AI failures, get one incident, assess deployment risk, get the risk checklist, submit feedback.",
+      "description": "InspectAgents MCP server (Streamable HTTP, no auth): search documented AI failures, get one incident, assess deployment risk and agent exposure, get the risk checklist, submit feedback, read the newest AI threat reports, send a user's consultation request with their consent.",
       "tags": [
         "mcp",
         "product"
@@ -30,7 +30,9 @@
         "get_failure",
         "assess_risk",
         "get_checklist",
-        "submit_feedback"
+        "submit_feedback",
+        "get_threat_feed",
+        "request_consultation"
       ]
     },
     {
@@ -53,7 +55,7 @@
       "displayName": "InspectAgents API (OpenAPI)",
       "type": "application/vnd.oai.openapi+json;version=3.1",
       "url": "https://inspectagents.com/api/openapi.json",
-      "description": "InspectAgents API (OpenAPI 3.1): versioned REST endpoints under /api/v1/ for failures, the checklist and feedback, plus the MCP endpoint.",
+      "description": "InspectAgents API (OpenAPI 3.1): versioned REST endpoints under /api/v1/ for failures, the checklist, feedback, AI threat reports and consultation requests, plus the MCP endpoint.",
       "tags": [
         "api",
         "rest",

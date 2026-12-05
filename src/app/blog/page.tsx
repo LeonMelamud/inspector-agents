@@ -209,7 +209,7 @@ export default function BlogPage() {
             href="/quiz"
             className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors shadow-lg"
           >
-            Take the AI Risk Quiz →
+            Run the Agent Exposure Check →
           </Link>
         </div>
       </section>

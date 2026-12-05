@@ -1,8 +1,8 @@
 /**
- * Client-safe quiz model: answer types, scoring, result copy and recommendations.
- * Shared by the quiz (/quiz) and the result page (/quiz/thank-you).
- * Scoring delegates to calculateRiskLevel in src/lib/email.ts so the site,
- * the welcome email and the MCP assess_risk tool agree.
+ * Client-safe model of the original risk quiz: answer types, scoring, result copy and
+ * recommendations, used by /quiz/thank-you. Scoring delegates to calculateRiskLevel in
+ * src/lib/email.ts so that page and the MCP assess_risk tool agree. /quiz itself is now the
+ * Agent Exposure Check (src/lib/exposure.ts).
  */
 import { calculateRiskLevel } from '@/lib/email';
 

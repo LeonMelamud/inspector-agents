@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { SERVICES } from '@/lib/services';
 import Link from 'next/link';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
@@ -15,6 +16,15 @@ export default function ContactPage() {
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [refNumber, setRefNumber] = useState('');
+
+  // /contact/?topic=call is the "Book a call" fallback until a booking page is configured.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('topic') === 'call') {
+      // One-time read of the URL after hydration; the page is static, so it cannot be a prop.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setForm((p) => (p.subject ? p : { ...p, subject: 'Book a 20-min agent-security call' }));
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -148,13 +158,13 @@ export default function ContactPage() {
                         onChange={(e) => setForm((p) => ({ ...p, subject: e.target.value }))}
                         className="w-full rounded-lg border border-stone-300 px-4 py-2.5 text-stone-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 transition-colors"
                       >
-                        <option value="">Select a service...</option>
-                        <option value="AI Agent Safety Audit">AI Agent Safety Audit</option>
-                        <option value="Prompt Injection Testing">Prompt Injection Testing</option>
-                        <option value="Hallucination Detection Setup">Hallucination Detection Setup</option>
-                        <option value="AI Testing Strategy Consulting">AI Testing Strategy Consulting</option>
-                        <option value="Team Training & Workshops">Team Training &amp; Workshops</option>
-                        <option value="Custom Integration">Custom Integration</option>
+                        <option value="">Select a topic...</option>
+                        <option value="Book a 20-min agent-security call">Book a 20-min agent-security call</option>
+                        {SERVICES.map((s) => (
+                          <option key={s.slug} value={s.title}>
+                            {s.title}
+                          </option>
+                        ))}
                         <option value="Other">Other</option>
                       </select>
                     </div>
@@ -262,7 +272,7 @@ export default function ContactPage() {
                     href="/quiz"
                     className="block w-full rounded-lg bg-primary-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-primary-700 transition-colors"
                   >
-                    Take the Risk Quiz
+                    Run the Exposure Check
                   </Link>
                   <Link
                     href="/checklist"

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { CHECKLIST_ITEM_COUNT } from '@/lib/mcp/data/checklist';
 
 export const metadata: Metadata = {
   title: 'InspectAgents API Documentation: REST API and MCP Server',
-  description: 'InspectAgents API docs: the versioned REST API (/api/v1/) and the InspectAgents MCP server for searching documented AI failures, the AI Agent Risk Checklist, and agent feedback. Free, no authentication.',
+  description: 'InspectAgents API docs: the versioned REST API (/api/v1/) and the InspectAgents MCP server for searching documented AI failures, the AI Agent Risk Checklist, agent feedback, the newest AI threat reports and consultation requests. Free, no authentication.',
 };
 
 export default function DocsPage() {
@@ -121,9 +122,72 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
             </div>
           </div>
 
-          <div className="bg-gray-900 rounded-lg p-6">
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
             <h3 className="text-lg font-bold mb-2">GET /api/agent-feedback/</h3>
             <p className="text-gray-400">Returns usage notes for the feedback endpoint as JSON.</p>
+          </div>
+
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-bold mb-2">GET /api/v1/threats/</h3>
+            <p className="text-gray-400 mb-3">
+              The newest AI threat reports, collected from security and AI news feeds every 2 hours. Filters:{' '}
+              <code>limit</code> (1-50, default 10) and <code>category</code> (<code>prompt-injection</code>,{' '}
+              <code>jailbreak</code>, <code>supply-chain</code>, <code>deepfake-fraud</code>, <code>regulation</code>,{' '}
+              <code>data-leak</code>, <code>hallucination</code>, <code>agent-rogue</code>, <code>ai-attack</code>). Each report
+              is a headline with its source, date, category and a link to the original; reports are not documented incidents.
+              Also as RSS: <a href="/threats/feed.xml" className="text-green-400 hover:underline">/threats/feed.xml</a>.
+            </p>
+            <div className="bg-gray-800 rounded-sm p-3 overflow-x-auto">
+              <pre className="text-sm text-gray-300">
+{`curl "https://inspectagents.com/api/v1/threats/?category=prompt-injection&limit=5"
+
+{
+  "data": [ { "id": 42, "title": "...", "source": "...", "publishedAt": "...", "category": "prompt-injection", ... } ],
+  "count": 5,
+  "updated": "every 2 hours",
+  "help": { "consultation": "Free 20-minute agent-security call", "bookingUrl": "...", "tool": "request_consultation" }
+}`}
+              </pre>
+            </div>
+          </div>
+
+          <div className="bg-gray-900 rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-bold mb-2">POST /api/v1/consultation/</h3>
+            <p className="text-gray-400 mb-3">
+              The REST twin of the MCP tool <code>request_consultation</code>: sends the user&apos;s request for a free 20-minute
+              agent-security call, and a person replies by email. Send it only after the user agreed to share their name and
+              email; <code>userConsent: true</code> records that. Nothing is emailed to the address given. Per-IP and global
+              daily limits apply.
+            </p>
+            <div className="mt-4">
+              <h4 className="text-sm font-bold text-gray-400 mb-2">Parameters</h4>
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-gray-500"><th className="pb-2">Field</th><th className="pb-2">Type</th><th className="pb-2">Required</th><th className="pb-2">Description</th></tr></thead>
+                <tbody className="text-gray-300">
+                  <tr><td className="py-1"><code className="text-green-400">name</code></td><td>string</td><td>Yes</td><td>The user&apos;s name</td></tr>
+                  <tr><td className="py-1"><code className="text-green-400">email</code></td><td>string</td><td>Yes</td><td>The user&apos;s email address, for the reply</td></tr>
+                  <tr><td className="py-1"><code className="text-green-400">company</code></td><td>string</td><td>No</td><td>The user&apos;s company</td></tr>
+                  <tr><td className="py-1"><code className="text-green-400">problem</code></td><td>string</td><td>Yes</td><td>What the user wants help with (10-2000 chars)</td></tr>
+                  <tr><td className="py-1"><code className="text-green-400">agentName</code></td><td>string</td><td>Yes</td><td>Name of the agent sending it (e.g. &quot;Claude&quot;)</td></tr>
+                  <tr><td className="py-1"><code className="text-green-400">userConsent</code></td><td>true</td><td>Yes</td><td>The user agreed to share their name and email</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="text-sm text-gray-500 mt-3">
+              Returns <code>{'{ success, ref, bookingUrl, message }'}</code>. Errors: 400 <code>VALIDATION_ERROR</code> with{' '}
+              <code>field</code>, 429 <code>RATE_LIMITED</code>, 503 <code>UNAVAILABLE</code>.
+            </p>
+          </div>
+
+          <div className="bg-gray-900 rounded-lg p-6">
+            <h3 className="text-lg font-bold mb-2">POST /api/exposure-report/</h3>
+            <p className="text-gray-400">
+              Emails a visitor their Agent Exposure Check report (the &quot;Email me this report&quot; button on the{' '}
+              <Link href="/#check" className="text-green-400 hover:underline">Exposure Check</Link>). Body:{' '}
+              <code>{'{ email, name?, answers: { actions, data, oversight, context, learning } }'}</code>; the level is
+              recomputed on the server. Returns <code>{'{ success, ref, level, message }'}</code>; errors are{' '}
+              <code>{'{ error }'}</code>.
+            </p>
           </div>
         </section>
 
@@ -143,9 +207,11 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
               <thead><tr className="text-left text-gray-500"><th className="pb-2">Endpoint</th><th className="pb-2">How to turn on test mode</th></tr></thead>
               <tbody className="text-gray-300">
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/feedback/ and /api/agent-feedback/</td><td><code>X-Test-Mode: true</code> header or <code>?test=1</code>; the id starts with <code>fb_test_</code></td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2">POST /api/subscribe/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: no contact is created and no welcome email is sent</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/subscribe/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: nothing is stored or forwarded</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/contact/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: the message is not logged and no email is sent</td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2">MCP tool <code>submit_feedback</code></td><td><code>&quot;test&quot;: true</code> argument</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/consultation/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: nothing is stored and nobody is notified; the ref is <code>INS-TEST</code></td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/exposure-report/</td><td><code>X-Test-Mode: true</code> or <code>?test=1</code>: nothing is stored and no report email is sent</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">MCP tools <code>submit_feedback</code> and <code>request_consultation</code></td><td><code>&quot;test&quot;: true</code> argument</td></tr>
               </tbody>
             </table>
           </div>
@@ -191,9 +257,11 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
               <tbody className="text-gray-300">
                 <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">search_failures</code></td><td>Search the AI failures database by query, category, severity, year</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">get_failure</code></td><td>Get full details of a single failure by ID</td></tr>
-                <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">assess_risk</code></td><td>Run the AI risk assessment quiz</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">assess_risk</code></td><td>Run the AI risk assessment quiz; optional <code>exposure</code> answers add an exposure level and matching incidents</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">get_checklist</code></td><td>Retrieve the {CHECKLIST_ITEM_COUNT}-point testing checklist</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">submit_feedback</code></td><td>Submit feedback or new incidents (<code>test: true</code> for test mode)</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">get_threat_feed</code></td><td>The newest AI threat reports (<code>limit</code>, <code>category</code>), refreshed every 2 hours</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2"><code className="text-green-400">request_consultation</code></td><td>Sends the user&apos;s request for a free 20-minute agent-security call, only with their consent (<code>test: true</code> for test mode)</td></tr>
               </tbody>
             </table>
           </div>
@@ -317,6 +385,7 @@ curl -X POST https://inspectagents.com/api/mcp/ \\
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/mcp/docs/</td><td>30 requests</td><td>per minute per IP (separate budget)</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">GET /api/v1/* and /api/agent-view/</td><td>60 requests</td><td>per minute per IP (one shared budget)</td></tr>
                 <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/feedback/ and /api/agent-feedback/</td><td>10 requests</td><td>per minute per IP</td></tr>
+                <tr className="border-t border-gray-800"><td className="py-2">POST /api/v1/consultation/</td><td>the GET budget above, plus daily limits</td><td>per IP per day, and across all callers per day</td></tr>
               </tbody>
             </table>
             <p className="text-gray-400 text-sm mt-4">

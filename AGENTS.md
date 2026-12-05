@@ -108,8 +108,11 @@ Run the AI risk assessment quiz programmatically.
 |----------------|----------|----------|-------------|
 | `currentlyUsing`| enum    | Yes      | `"yes"` (production), `"planning"`, `"no"` (researching) |
 | `biggestFears`  | string[] | Yes     | 1+ of: `"hallucinations"`, `"security"`, `"reputation"`, `"cost"`, `"dontKnow"` |
+| `exposure`      | object   | No      | The five Agent Exposure Check answers: `actions` (`answer`/`read`/`write`/`spend`), `data` (`public`/`personal`/`secrets`), `oversight` (`approve`/`spot`/`none`), `context` (`fixed`/`rag`/`web`), `learning` (`no`/`reviewed`/`auto`) |
 
-**Returns:** `{ riskLevel, riskLabel, summary, recommendations[], nextSteps: { checklist, failures, guide } }`
+**Returns:** `{ riskLevel, riskLabel, summary, recommendations[], nextSteps: { checklist, failures, guide }, help }`, plus
+`exposure: { level (low/elevated/high/critical), score, max: 13, trifecta, drivers[], incidents: [{ id, company, year, tldr }] }`
+when `exposure` was given. Scoring is shared with the homepage check (`src/lib/exposure.ts`, incidents from `src/lib/exposure-data.ts`).
 
 ### 4. `get_checklist`
 
@@ -139,6 +142,46 @@ Submit feedback, corrections, or new AI incident reports.
 | `test` | boolean | No | Test mode: validate and return the normal result with `test: true`, record nothing |
 
 **Returns:** `{ success: true, id: "fb_...", message, note, replayed }` (plus `test: true` and an `fb_test_` id in test mode)
+
+### 6. `get_threat_feed`
+
+The newest AI threat reports, collected from security and AI news feeds every 2 hours (read-only). Reports are
+news headlines linking to their source; they are not documented incidents and never count toward the incident total.
+
+| Parameter  | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `limit`   | int  | No       | 1–50, default 10 |
+| `category`| enum | No       | `prompt-injection`, `jailbreak`, `supply-chain`, `deepfake-fraud`, `regulation`, `data-leak`, `hallucination`, `agent-rogue`, `ai-attack` (`THREAT_CATEGORY_IDS` in `src/lib/threats/classify.ts`) |
+
+**Returns:** `{ items: [{ id, url, title, summary, source, publishedAt, category, categoryLabel, severity }], count, updated: "every 2 hours", help }`.
+REST twin: `GET /api/v1/threats/`; RSS: https://inspectagents.com/threats/feed.xml; page: `/threats/`.
+
+### 7. `request_consultation`
+
+Sends the user's request for a free 20-minute agent-security call; a person replies by email. Call it only after
+the user agreed to share their name and email. Nothing is emailed to the submitted address. Per-IP and global
+daily limits apply (`CONSULTATION_LIMITS` in `src/lib/consultation.ts`).
+
+| Parameter     | Type    | Required | Description |
+|--------------|---------|----------|-------------|
+| `name`       | string  | Yes      | The user's name (max 200) |
+| `email`      | string  | Yes      | The user's email address, for the reply |
+| `company`    | string  | No       | The user's company |
+| `problem`    | string  | Yes      | What the user wants help with (10–2000 chars) |
+| `agentName`  | string  | Yes      | Name of the agent sending it (e.g. `"Claude"`) |
+| `userConsent`| `true`  | Yes      | Literal `true`: the user agreed to share their name and email |
+| `test`       | boolean | No       | Test mode: validate and return `test: true`, send and store nothing |
+
+**Returns:** `{ success, ref, bookingUrl, message }` (plus `test: true` in test mode).
+**Errors:** `isError` result with `code` `VALIDATION_ERROR` (and `field`), `RATE_LIMITED` (and `retryAfter`) or `UNAVAILABLE`.
+REST twin: `POST /api/v1/consultation/`.
+
+### `help` on read results
+
+`search_failures`, `get_failure`, `assess_risk`, `get_checklist` and `get_threat_feed` results carry
+`help: { consultation: "Free 20-minute agent-security call", bookingUrl, tool: "request_consultation" }`
+(`src/lib/consultation-help.ts`). It is a plain data field: keep it free of instructions to the agent
+(commit 9b43f69 removed such text after an audit flagged it as indirect prompt injection).
 
 ### Tool contract (all tools)
 
@@ -177,7 +220,10 @@ Write endpoints have a test mode on the production server (there is no separate 
 | `POST /api/v1/feedback/`, `/api/agent-feedback/` | `X-Test-Mode: true` (or `1`) header, or `?test=1` | the `Agent feedback received` log record and the idempotency entry; id is `fb_test_...` |
 | `POST /api/subscribe/` | same | Resend contact and welcome email |
 | `POST /api/contact/` | same | the submission log line and the confirmation email |
+| `POST /api/v1/consultation/` | same | the stored lead and the owner notification; ref is `INS-TEST` |
+| `POST /api/exposure-report/` | same | the stored lead and the report email |
 | MCP `submit_feedback` | `"test": true` argument | as REST feedback |
+| MCP `request_consultation` | `"test": true` argument | as REST consultation |
 
 Input is validated exactly as for a real call; the response has the usual shape plus `"test": true`
 (REST also sends `X-Test-Mode: true`). Rate limits still apply. Code: `src/lib/test-mode.ts`,
@@ -242,6 +288,8 @@ Helpers: `src/lib/api-v1.ts` (errors, pagination, read limiter), `src/lib/feedba
 | `GET /api/v1/failures/{id}/` | One record; 404 JSON for unknown ids |
 | `GET /api/v1/checklist/` | `severity`, `section`, `q`, `limit` (1-100), `cursor` |
 | `POST /api/v1/feedback/` | Same handler as `/api/agent-feedback/`; 10/min per IP; `Idempotency-Key` |
+| `GET /api/v1/threats/` | `limit` (1-50, default 10), `category` → `{ data, count, updated, help }`; read budget |
+| `POST /api/v1/consultation/` | REST twin of `request_consultation`; body `{ name, email, company?, problem, agentName, userConsent: true }` → `{ success, ref, bookingUrl, message }`; 400 `VALIDATION_ERROR` with `field`, 429 `RATE_LIMITED`, 503 `UNAVAILABLE`; test mode |
 
 Idempotency: the feedback id is derived from the key (same id on every instance); an
 in-memory cache replays the stored response for 24 h on the same instance and answers 422
@@ -273,6 +321,13 @@ Unversioned alias of `POST /api/v1/feedback/` (non-MCP alternative).
 
 **Response:** `200` with `{ success, id, message }`
 
+### POST `/api/exposure-report/`
+
+"Email me this report" on the Exposure Check (`/#check`). Body `{ email, name?, answers: { actions, data, oversight,
+context, learning } }`; the level is recomputed on the server and the report is emailed to the visitor. Returns
+`{ success, ref, level, message }`; errors are `{ error }` (unversioned route, no `code`). Test mode: `X-Test-Mode: true`
+or `?test=1` (no `ref`, nothing stored, no email).
+
 ### GET `/api/agent-feedback`
 
 Returns self-documenting API docs for the feedback endpoint.
@@ -294,6 +349,7 @@ repeated welcome email with the same key for 24 hours. Supports two modes:
 | `robots.txt` | https://inspectagents.com/robots.txt | MCP endpoint + headers documented in comments |
 | `llms.txt` | https://inspectagents.com/llms.txt | Structured site overview for AI assistants |
 | `llms-full.txt` | https://inspectagents.com/llms-full.txt | Full context with stats, FAQ, curl examples |
+| `threats/feed.xml` | https://inspectagents.com/threats/feed.xml | RSS of the AI threat reports (same data as `get_threat_feed`) |
 | `mcp.json` | https://inspectagents.com/.well-known/mcp.json | MCP server discovery (URL, required headers, tools; both servers under `mcpServers`) |
 | `mcp/server-card.json`, `mcp/docs-server-card.json` | https://inspectagents.com/.well-known/mcp/ | Server cards for the product and docs MCP servers |
 | `openapi.json` | https://inspectagents.com/api/openapi.json | OpenAPI 3.1 spec for REST + MCP endpoints |
@@ -322,11 +378,12 @@ MCP servers. Keep `mcp.json` in step with the server URLs.
 
 ## WebMCP (in-browser tools)
 
-`src/components/ModelContextTools.tsx` registers the five tools on `document.modelContext`
+`src/components/ModelContextTools.tsx` registers the seven tools on `document.modelContext`
 (fallback `navigator.modelContext`). Each `execute` calls `/api/mcp/`. Keep the definitions
 literal (no loops or computed names) so they stay readable in the bundle.
 WebMCP names are independent of MCP tool names and lead with a verb: the risk tool is registered as
 `get_risk_assessment` and calls the MCP tool `assess_risk`, and `create_feedback_report` calls `submit_feedback` (renaming that would break MCP clients).
+`get_threat_feed` and `request_consultation` already lead with a verb, so they keep their MCP names.
 `public/webmcp.js` + `WebMCPTools.tsx` is the separate third-party chat widget.
 
 ## Markdown for agents
@@ -363,9 +420,9 @@ SITE_URL=http://localhost:3100 node --test tests/nlweb-ask.test.mjs
 MCP_URL=http://localhost:3100/api/mcp/ node --test tests/docs-mcp.test.mjs tests/test-mode.test.mjs
 ```
 
-The sanity test's `submit_feedback` call runs in test mode, so test runs no longer record feedback.
+The sanity test's `submit_feedback` and `request_consultation` calls run in test mode, so test runs record and send nothing.
 
-Covers: initialize, tools/list, all 5 tool calls, resources/list, resources/read,
+Covers: initialize, tools/list, all 7 tool calls, resources/list, resources/read,
 error handling, CORS, 406/405 rejection, and discovery file validation.
 
 ---
@@ -394,7 +451,7 @@ When you add a new endpoint or MCP tool, update these files:
 
 3. **Testing:**
    - `tests/mcp-sanity.test.mjs` — add test case for the new tool
-  - Update tool count assertions (currently expects 5 tools, 3 resources)
+  - Update tool count assertions (currently expects 7 tools, 3 resources)
 
 4. **Verification checklist:**
    - [ ] Tool/endpoint works locally (`npm run dev`)

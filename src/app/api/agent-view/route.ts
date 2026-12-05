@@ -49,7 +49,15 @@ export async function GET(request: NextRequest) {
           'Content-Type': 'application/json',
           'Accept': 'application/json, text/event-stream'
         },
-        tools: ['search_failures', 'get_failure', 'assess_risk', 'get_checklist', 'submit_feedback'],
+        tools: [
+          'search_failures',
+          'get_failure',
+          'assess_risk',
+          'get_checklist',
+          'submit_feedback',
+          'get_threat_feed',
+          'request_consultation',
+        ],
         discovery: 'https://inspectagents.com/.well-known/mcp.json',
         documentation: 'https://inspectagents.com/mcp/'
       },
@@ -61,12 +69,14 @@ export async function GET(request: NextRequest) {
       },
       rest: {
         feedbackEndpoint: 'POST https://inspectagents.com/api/v1/feedback/',
+        threatsEndpoint: 'GET https://inspectagents.com/api/v1/threats/',
+        consultationEndpoint: 'POST https://inspectagents.com/api/v1/consultation/',
         openapi: 'https://inspectagents.com/api/openapi.json',
         docs: 'https://inspectagents.com/docs/'
       },
       testMode: {
         description:
-          'Sandbox for the write endpoints: send X-Test-Mode: true (or ?test=1) to POST /api/v1/feedback/, /api/agent-feedback/, /api/subscribe/ or /api/contact/, or pass test: true to the MCP submit_feedback tool. Input is validated and the normal response comes back with test: true, but nothing is recorded and no email is sent.'
+          'Sandbox for the write endpoints: send X-Test-Mode: true (or ?test=1) to POST /api/v1/feedback/, /api/agent-feedback/, /api/v1/consultation/, /api/exposure-report/, /api/subscribe/ or /api/contact/, or pass test: true to the MCP submit_feedback or request_consultation tool. Input is validated and the normal response comes back with test: true, but nothing is recorded or sent and no email is sent.'
       },
       sourceCode: 'https://github.com/LeonMelamud/inspector-agents'
     },
