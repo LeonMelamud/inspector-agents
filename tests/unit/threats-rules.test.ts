@@ -23,6 +23,7 @@ describe('text helpers (ported from the Robots pipeline)', () => {
   });
   it('stripHtml leaves no markup behind: nested, spaced end tags, encoded brackets', () => {
     assert.equal(stripHtml('a<script>bad()</script >b'), 'a b');
+    assert.equal(stripHtml('a<script>bad()</script\t\n bar>b<style>x{}</style foo>c'), 'a b c');
     assert.equal(stripHtml('&lt;script&gt;alert(1)&lt;/script&gt; done'), 'script alert(1) /script done');
     for (const out of [
       stripHtml('<scr<script>x</script>ipt>alert(1)</script>'),

@@ -48,8 +48,8 @@ export function stripHtml(html: string): string {
   do {
     previous = text;
     text = text
-      .replace(/<script\b[\s\S]*?<\/script\s*>/gi, ' ')
-      .replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ')
+      .replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, ' ')
+      .replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, ' ')
       .replace(/<[^<>]*>/g, ' ');
   } while (text !== previous);
   return text
