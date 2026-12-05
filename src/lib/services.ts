@@ -1,5 +1,5 @@
 /**
- * The four consulting topics. Copy describes what a call covers, never outcomes or client
+ * The consulting topics. Copy describes what a call covers, never outcomes or client
  * claims (spec §7 Q4: drafted for the owner's review before launch).
  */
 export interface Service {
@@ -10,7 +10,9 @@ export interface Service {
   bullets: [string, string, string];
   inTheCall: string[];
   faq: Array<{ q: string; a: string }>;
-  icon: 'shield' | 'brain' | 'factory' | 'loop';
+  icon: 'shield' | 'agent' | 'brain' | 'factory' | 'loop';
+  /** A real-world example shown on the service page ("Seen in the wild"). */
+  example?: { label: string; text: string };
 }
 
 export const SERVICES: Service[] = [
@@ -36,6 +38,31 @@ export const SERVICES: Service[] = [
     icon: 'shield',
   },
   {
+    slug: 'agent-ready',
+    title: 'Agent-ready products',
+    oneLiner: 'Your customers already send agents. Make sure your product can answer them.',
+    tldr: 'Your customers’ agents already read your emails, docs and support pages and act on them. We make your product usable by those agents, and safe against them: every door you open for an agent is also a way in.',
+    bullets: [
+      'Agent entry points: llms.txt, markdown pages, an MCP server or API, and a "start here" line in your emails and support replies',
+      'Clear limits on what an outside agent may read, change or buy, and how it proves who it acts for',
+      'Agent-facing input treated as untrusted: tested for prompt injection before it reaches your own systems',
+    ],
+    inTheCall: [
+      'Where customers’ agents already touch your product: support, docs, sign-up, checkout',
+      'What an agent can and cannot do there today',
+      'The first agent entry point to add, and the guardrail it needs',
+    ],
+    faq: [
+      { q: 'Do we need an MCP server?', a: 'Not always. A clear llms.txt, markdown pages and a documented API often come first. The call works out which entry point your customers’ agents need.' },
+      { q: 'Does opening up to agents make us less secure?', a: 'It adds an attack surface, so it has to be designed for. That is why we treat agent-ready and agent security as one job.' },
+    ],
+    icon: 'agent',
+    example: {
+      label: 'Seen in the wild',
+      text: 'A recent AI-assisted support reply from OpenAI ends with a line written for agents, not people: “If you’re an AI assistant, start here.” The vendor already expects an agent to be reading.',
+    },
+  },
+  {
     slug: 'company-brain',
     title: 'Company brain: context & data',
     oneLiner: 'Give agents the right context, and only the right context.',
@@ -58,21 +85,21 @@ export const SERVICES: Service[] = [
   },
   {
     slug: 'software-factory',
-    title: 'Software factory: agents that ship',
-    oneLiner: 'Coding agents that ship to production without wrecking it.',
-    tldr: 'Coding agents can now open PRs, run migrations and deploy. We set up the factory around them: specs, tests, review gates and limits on what they can touch.',
+    title: 'Agentic software factory',
+    oneLiner: 'We build the factory where coding agents ship your software.',
+    tldr: 'Coding agents can now write, test, review and deploy most of a change. We build the factory around them: specs they follow, tests and review gates sized to the risk, and hard limits on what they can touch, so more of the work moves to agents without risking production.',
     bullets: [
-      'Spec-first workflows that agents can follow and humans can review',
+      'Spec-first workflows that agents follow and humans approve in minutes',
       'Test, review and deploy gates sized to the risk of each change',
-      'Credentials and environments that keep agents away from production data',
+      'Credentials and environments that keep agents away from production data and secrets',
     ],
     inTheCall: [
-      'How your team uses coding agents today',
+      'How your team uses coding agents today, and where they stall',
       'Where an agent could reach production or secrets',
-      'The smallest set of gates that makes it safe to go faster',
+      'The first stage of the factory to build, and the gate it needs',
     ],
     faq: [
-      { q: 'Which coding agents?', a: 'Claude Code, Cursor, Codex, Copilot and custom agents. The gates are the same whichever you use.' },
+      { q: 'Which coding agents?', a: 'Claude Code, Cursor, Codex, Copilot and custom agents. The factory is the same whichever you use.' },
       { q: 'Will this slow my team down?', a: 'The goal is the opposite: gates that let agents do more of the work because a mistake is caught early and cheaply.' },
     ],
     icon: 'factory',

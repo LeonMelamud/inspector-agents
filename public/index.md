@@ -18,8 +18,9 @@ last-updated: "2026-12-04"
 ## Services
 
 - **[Agent security & red-teaming](https://inspectagents.com/services/agent-security/)**
+- **[Agent-ready products](https://inspectagents.com/services/agent-ready/)**
 - **[Company brain: context & data](https://inspectagents.com/services/company-brain/)**
-- **[Software factory: agents that ship](https://inspectagents.com/services/software-factory/)**
+- **[Agentic software factory](https://inspectagents.com/services/software-factory/)**
 - **[Autonomous agents with feedback loops](https://inspectagents.com/services/autonomous-agents/)**
 
 ## Key Resources

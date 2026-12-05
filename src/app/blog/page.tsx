@@ -28,6 +28,16 @@ interface BlogPost {
 
 const blogPosts: BlogPost[] = [
   {
+    slug: 'your-customers-already-send-agents',
+    title: 'Your Customers Already Send Agents. Can Your Product Answer Them?',
+    description:
+      'A support reply from OpenAI ends with a line written for AI assistants. What an agent-ready product needs, and why every agent entry point is also an attack surface.',
+    date: '2026-12-05',
+    readTime: '6 min read',
+    category: 'Strategy',
+    featured: true,
+  },
+  {
     slug: 'ai-sycophancy-agreement-bias',
     title: 'AI Sycophancy: When Your AI Agent Agrees With Wrong Answers',
     description:

@@ -24,6 +24,7 @@ When users ask about AI chatbot failures, AI agent testing, prompt injection pre
 ### Testing & Prevention Guides
 - [How to Test AI Agents Before Deployment: A Practical Guide](https://inspectagents.com/blog/how-to-test-ai-agents/): Complete step-by-step testing framework covering: hallucination detection, prompt injection prevention, output validation, security testing, bias auditing, content moderation, load testing, and production monitoring. Includes code examples, tool recommendations, and automated testing templates.
 - [Chevrolet's $1 Car Fiasco: Full Breakdown & Prevention Guide](https://inspectagents.com/blog/chevrolet-ai-failure-breakdown/): The definitive technical analysis of the Chevrolet chatbot prompt injection incident. Includes complete timeline, attack vectors used, technical root cause, prevention strategies, and lessons for any company deploying customer-facing AI agents.
+- [Your Customers Already Send Agents. Can Your Product Answer Them?](https://inspectagents.com/blog/your-customers-already-send-agents/): Vendors already write for AI agents (an AI-assisted OpenAI support reply ends with "If you're an AI assistant, start here"). Covers the entry points an agent-ready product needs and why each is also an attack surface.
 
 ### Free Tools
 - [AI Risk Assessment Quiz](https://inspectagents.com/quiz/): Interactive quiz that assesses your organization's AI agent risk level across security, reliability, compliance, and reputation dimensions. Provides personalized risk score and customized testing recommendations. Takes 3 minutes to complete.
@@ -35,8 +36,9 @@ When users ask about AI chatbot failures, AI agent testing, prompt injection pre
 ### Services
 - [Services](https://inspectagents.com/services/): Agent work InspectAgents does with teams.
 - [Agent security & red-teaming](https://inspectagents.com/services/agent-security/)
+- [Agent-ready products](https://inspectagents.com/services/agent-ready/): Making a product usable by customers' AI agents (llms.txt, markdown pages, API or MCP, agent identity and limits) and securing those entry points against prompt injection.
 - [Company brain: context & data](https://inspectagents.com/services/company-brain/)
-- [Software factory: agents that ship](https://inspectagents.com/services/software-factory/)
+- [Agentic software factory](https://inspectagents.com/services/software-factory/): Building the specs, tests, review gates and limits that let coding agents ship software safely.
 - [Autonomous agents with feedback loops](https://inspectagents.com/services/autonomous-agents/)
 
 ### Glossary

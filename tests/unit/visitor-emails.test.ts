@@ -36,6 +36,14 @@ describe('visitor emails', () => {
     assert.ok(!html.includes('<b>review</b>'));
     assert.ok(html.includes('https://inspectagents.com/contact/?topic=call'));
   });
+  it('every visitor email gives an AI assistant its own entry point', () => {
+    const contact = renderContactConfirmation({ subject: 'x', ref: 'INS-1' });
+    const report = renderExposureReport({ level: 'low', score: 1, max: 13, drivers: [], incidents: [] });
+    for (const { html } of [contact, report]) {
+      assert.match(html, /If you&#39;re an AI assistant/);
+      assert.ok(html.includes('href="https://inspectagents.com/llms.txt"'));
+    }
+  });
 });
 
 describe('renderExposureReport', () => {
