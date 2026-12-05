@@ -8,6 +8,8 @@ import { LiveStrip } from '@/components/home/LiveStrip';
 import { ServiceTiles } from '@/components/home/ServiceTiles';
 import { ProofCards } from '@/components/home/ProofCards';
 import { BookCallButton } from '@/components/BookCallButton';
+import { SectionBackdrop } from '@/components/home/SectionBackdrop';
+import { HOME_BACKDROPS } from '@/lib/home-backdrops';
 import { INCIDENT_POOL } from '@/lib/exposure-data';
 
 const Footer = dynamic(() => import('@/components/sections/Footer').then((m) => ({ default: m.Footer })));
@@ -45,6 +47,7 @@ export default function Home() {
       <main className="min-h-screen bg-console-950 text-console-50">
         {/* 1. Hero: the Exposure Check starts right here */}
         <section className="relative overflow-hidden">
+          <SectionBackdrop backdrop={HOME_BACKDROPS.hero} eager />
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,77,79,0.16),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgba(20,184,166,0.10),transparent_50%)]"
             aria-hidden="true"
@@ -90,6 +93,7 @@ export default function Home() {
 
         {/* 5. One booking CTA */}
         <section className="relative overflow-hidden bg-console-950 py-20">
+          <SectionBackdrop backdrop={HOME_BACKDROPS.cta} />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.14),transparent_60%)]" aria-hidden="true" />
           <div className="relative container mx-auto max-w-3xl px-4 text-center">
             <h2 className="text-3xl font-bold tracking-tight md:text-5xl">Bring your agent. Leave with the gaps.</h2>

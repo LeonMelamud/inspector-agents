@@ -3,14 +3,17 @@ import Link from 'next/link';
 import { failures } from '@/app/failures/data';
 import { toCandidate } from '@/lib/exposure-data';
 import { INCIDENT_COUNT } from '@/lib/site-stats';
+import { SectionBackdrop } from '@/components/home/SectionBackdrop';
+import { HOME_BACKDROPS } from '@/lib/home-backdrops';
 
 const FAMOUS = ['chevrolet-car-sale', 'replit-agent-deletes-prod-db', 'postmark-mcp-email-exfiltration'];
 
 export function ProofCards() {
   const cards = FAMOUS.map((id) => failures.find((f) => f.id === id)).filter((f) => f !== undefined).map(toCandidate);
   return (
-    <section aria-labelledby="proof" className="bg-console-900 py-16 md:py-20">
-      <div className="container mx-auto max-w-6xl px-4">
+    <section aria-labelledby="proof" className="relative overflow-hidden bg-console-900 py-16 md:py-20">
+      <SectionBackdrop backdrop={HOME_BACKDROPS.proof} />
+      <div className="relative container mx-auto max-w-6xl px-4">
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-signal-400">The record</p>
