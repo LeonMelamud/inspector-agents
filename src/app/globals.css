@@ -218,3 +218,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Printable pages on the dark theme print as black on white. */
+@media print {
+  .print-light,
+  .print-light * {
+    color: #111 !important;
+    background: #fff !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+  }
+}

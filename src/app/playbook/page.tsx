@@ -255,27 +255,27 @@ function GuideCard({ guide }: { guide: PlaybookGuide }) {
     <Tag
       href={guide.href}
       {...extra}
-      className="group block bg-white rounded-lg border border-stone-200 shadow-xs hover:shadow-md transition-shadow p-6"
+      className="group block bg-console-900 rounded-lg border border-console-700 shadow-xs hover:shadow-md transition-shadow p-6"
     >
       <div className="flex items-center gap-3 mb-3">
-        <span className="inline-block px-3 py-1 text-xs font-medium text-primary-700 bg-primary-50 rounded-full">
+        <span className="inline-block px-3 py-1 text-xs font-medium text-console-200 bg-console-850 rounded-full">
           {guide.category}
         </span>
         {guide.badge && (
-          <span className="inline-block px-3 py-1 text-xs font-bold text-accent-700 bg-accent-50 rounded-full">
+          <span className="inline-block px-3 py-1 text-xs font-bold text-accent-700 bg-console-850 rounded-full">
             {guide.badge}
           </span>
         )}
         {isExternal && (
-          <span className="inline-block px-2 py-0.5 text-[10px] font-medium text-stone-500 bg-stone-100 rounded-full">
+          <span className="inline-block px-2 py-0.5 text-[10px] font-medium text-console-400 bg-console-850 rounded-full">
             External ↗
           </span>
         )}
       </div>
-      <h3 className="text-lg font-bold text-stone-900 mb-2 group-hover:text-primary-600 transition-colors">
+      <h3 className="text-lg font-bold text-console-50 mb-2 group-hover:text-safe-400 transition-colors">
         {guide.title}
       </h3>
-      <p className="text-stone-600 text-sm leading-relaxed">{guide.description}</p>
+      <p className="text-console-200 text-sm leading-relaxed">{guide.description}</p>
     </Tag>
   );
 }
@@ -284,9 +284,9 @@ function GuideCard({ guide }: { guide: PlaybookGuide }) {
 
 export default function PlaybookPage() {
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-console-950">
       {/* Hero */}
-      <section className="relative bg-primary-900 text-white overflow-hidden">
+      <section className="relative bg-console-900 text-white overflow-hidden">
         <div
           className="absolute inset-0 opacity-5"
           style={{
@@ -302,7 +302,7 @@ export default function PlaybookPage() {
             <h1 className="font-display text-4xl md:text-5xl font-bold mb-6 leading-tight text-white md:leading-(--text-5xl--line-height)">
               AI Agent Safety Playbook
             </h1>
-            <p className="text-lg text-primary-200 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-lg text-console-200 leading-relaxed max-w-2xl mx-auto">
               Actionable guides, operating policies, and step-by-step testing procedures —
               all informed by <strong className="text-white">documented real-world AI failures</strong>.
               Stop reading about what goes wrong. Start implementing what works.
@@ -312,12 +312,12 @@ export default function PlaybookPage() {
       </section>
 
       {/* Quick Start Path */}
-      <section className="py-16 bg-white border-b border-stone-200">
+      <section className="py-16 bg-console-900 border-b border-console-700">
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
-          <h2 className="text-2xl font-bold text-stone-900 mb-2 text-center">
+          <h2 className="text-2xl font-bold text-console-50 mb-2 text-center">
             Quick Start Path
           </h2>
-          <p className="text-stone-600 text-center mb-10 max-w-xl mx-auto">
+          <p className="text-console-200 text-center mb-10 max-w-xl mx-auto">
             New here? Follow these four steps to go from zero to a tested, safe AI agent deployment.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -325,16 +325,16 @@ export default function PlaybookPage() {
               <Link
                 key={item.step}
                 href={item.href}
-                className="group relative bg-stone-50 rounded-lg border border-stone-200 p-6 hover:border-primary-300 hover:shadow-md transition-all"
+                className="group relative bg-console-900 rounded-lg border border-console-700 p-6 hover:border-console-600 hover:shadow-md transition-all"
               >
-                <div className="bg-primary-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm mb-4">
+                <div className="bg-teal-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm mb-4">
                   {item.step}
                 </div>
-                <h3 className="font-bold text-stone-900 mb-2 group-hover:text-primary-600 transition-colors">
+                <h3 className="font-bold text-console-50 mb-2 group-hover:text-safe-400 transition-colors">
                   {item.title}
                 </h3>
-                <p className="text-stone-600 text-sm mb-4">{item.description}</p>
-                <span className="text-primary-600 text-sm font-medium group-hover:text-primary-700">
+                <p className="text-console-200 text-sm mb-4">{item.description}</p>
+                <span className="text-safe-400 text-sm font-medium group-hover:text-console-200">
                   {item.cta} →
                 </span>
               </Link>
@@ -346,8 +346,8 @@ export default function PlaybookPage() {
       {/* Prevention Guides (internal) */}
       <section id="guides" className="py-16">
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
-          <h2 className="text-2xl font-bold text-stone-900 mb-2">Prevention Guides</h2>
-          <p className="text-stone-600 mb-8">
+          <h2 className="text-2xl font-bold text-console-50 mb-2">Prevention Guides</h2>
+          <p className="text-console-200 mb-8">
             In-depth guides from InspectAgents, built on lessons from real-world AI incidents.
           </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -359,21 +359,21 @@ export default function PlaybookPage() {
       </section>
 
       {/* Operating Policies */}
-      <section className="py-16 bg-white border-t border-b border-stone-200">
+      <section className="py-16 bg-console-900 border-t border-b border-console-700">
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
           <div className="flex items-start justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-bold text-stone-900 mb-2">
+              <h2 className="text-2xl font-bold text-console-50 mb-2">
                 Operating Policies &amp; Templates
               </h2>
-              <p className="text-stone-600 max-w-2xl">
+              <p className="text-console-200 max-w-2xl">
                 Reusable operating contracts that define evidence boundaries, verification rules, and fail-closed behavior
                 for your AI agents. Curated from the{' '}
                 <a
                   href="https://www.andyagentlab.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary-600 hover:text-primary-700 font-medium underline decoration-primary-200 hover:decoration-primary-400"
+                  className="text-safe-400 hover:text-console-200 font-medium underline decoration-console-600 hover:decoration-safe-400"
                 >
                   AI Agents Playbook
                 </a>{' '}
@@ -394,10 +394,10 @@ export default function PlaybookPage() {
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
           <div className="flex items-start justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-bold text-stone-900 mb-2">
+              <h2 className="text-2xl font-bold text-console-50 mb-2">
                 Testing &amp; Verification Procedures
               </h2>
-              <p className="text-stone-600 max-w-2xl">
+              <p className="text-console-200 max-w-2xl">
                 Step-by-step procedures for fact-checking, quality gates, and verification workflows.
                 Copy-paste-ready prompt templates included.
               </p>
@@ -412,14 +412,14 @@ export default function PlaybookPage() {
       </section>
 
       {/* Agent Security Deep Dives */}
-      <section className="py-16 bg-white border-t border-b border-stone-200">
+      <section className="py-16 bg-console-900 border-t border-b border-console-700">
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
           <div className="flex items-start justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-bold text-stone-900 mb-2">
+              <h2 className="text-2xl font-bold text-console-50 mb-2">
                 Agent Security Deep Dives
               </h2>
-              <p className="text-stone-600 max-w-2xl">
+              <p className="text-console-200 max-w-2xl">
                 Technical articles on trust boundaries, attack surfaces, and control-plane failures in
                 tool-using AI agent systems.
               </p>
@@ -436,16 +436,16 @@ export default function PlaybookPage() {
       {/* How it all fits together */}
       <section className="py-16">
         <div className="container mx-auto px-4 lg:px-8 max-w-3xl">
-          <h2 className="text-2xl font-bold text-stone-900 mb-6 text-center">
+          <h2 className="text-2xl font-bold text-console-50 mb-6 text-center">
             How the Playbook Fits Together
           </h2>
-          <div className="bg-white rounded-xl border border-stone-200 shadow-xs p-8">
+          <div className="bg-console-900 rounded-xl border border-console-700 shadow-xs p-8">
             <div className="space-y-6">
               <div className="flex items-start gap-4">
                 <span className="text-2xl shrink-0">📋</span>
                 <div>
-                  <h3 className="font-bold text-stone-900 mb-1">Policies define the rules</h3>
-                  <p className="text-stone-600 text-sm">
+                  <h3 className="font-bold text-console-50 mb-1">Policies define the rules</h3>
+                  <p className="text-console-200 text-sm">
                     Operating contracts that set evidence boundaries, citation requirements, and fail-closed behavior.
                     Your AI agent&apos;s constitution.
                   </p>
@@ -454,8 +454,8 @@ export default function PlaybookPage() {
               <div className="flex items-start gap-4">
                 <span className="text-2xl shrink-0">🔧</span>
                 <div>
-                  <h3 className="font-bold text-stone-900 mb-1">Procedures implement the rules</h3>
-                  <p className="text-stone-600 text-sm">
+                  <h3 className="font-bold text-console-50 mb-1">Procedures implement the rules</h3>
+                  <p className="text-console-200 text-sm">
                     Step-by-step guides with copy-paste prompt templates. Follow the procedure, get a tested output.
                   </p>
                 </div>
@@ -463,8 +463,8 @@ export default function PlaybookPage() {
               <div className="flex items-start gap-4">
                 <span className="text-2xl shrink-0">✅</span>
                 <div>
-                  <h3 className="font-bold text-stone-900 mb-1">Checklists verify the results</h3>
-                  <p className="text-stone-600 text-sm">
+                  <h3 className="font-bold text-console-50 mb-1">Checklists verify the results</h3>
+                  <p className="text-console-200 text-sm">
                     The {CHECKLIST_ITEM_COUNT}-point checklist and verification gates ensure nothing slips through before deployment.
                   </p>
                 </div>
@@ -472,8 +472,8 @@ export default function PlaybookPage() {
               <div className="flex items-start gap-4">
                 <span className="text-2xl shrink-0">🔍</span>
                 <div>
-                  <h3 className="font-bold text-stone-900 mb-1">Failures teach what to watch for</h3>
-                  <p className="text-stone-600 text-sm">
+                  <h3 className="font-bold text-console-50 mb-1">Failures teach what to watch for</h3>
+                  <p className="text-console-200 text-sm">
                     Our failures database shows exactly what goes wrong when these practices are skipped. Learn from others&apos; mistakes.
                   </p>
                 </div>
@@ -484,12 +484,12 @@ export default function PlaybookPage() {
       </section>
 
       {/* External Resources */}
-      <section className="py-16 bg-stone-100 border-t border-stone-200">
+      <section className="py-16 bg-console-850 border-t border-console-700">
         <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
-          <h2 className="text-2xl font-bold text-stone-900 mb-2 text-center">
+          <h2 className="text-2xl font-bold text-console-50 mb-2 text-center">
             Community Resources
           </h2>
-          <p className="text-stone-600 text-center mb-10 max-w-xl mx-auto">
+          <p className="text-console-200 text-center mb-10 max-w-xl mx-auto">
             Open-source playbooks and references from the AI safety community.
           </p>
           <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
@@ -497,56 +497,56 @@ export default function PlaybookPage() {
               href="https://www.andyagentlab.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-white rounded-lg border border-stone-200 p-6 hover:shadow-md transition-shadow"
+              className="group bg-console-900 rounded-lg border border-console-700 p-6 hover:shadow-md transition-shadow"
             >
-              <h3 className="font-bold text-stone-900 mb-2 group-hover:text-primary-600 transition-colors">
+              <h3 className="font-bold text-console-50 mb-2 group-hover:text-safe-400 transition-colors">
                 AI Agents Playbook ↗
               </h3>
-              <p className="text-stone-600 text-sm mb-3">
+              <p className="text-console-200 text-sm mb-3">
                 Public, versioned knowledge base for building reliable AI agents.
                 Policies, prompt templates, how-to procedures, and security articles.
               </p>
-              <p className="text-stone-500 text-xs">by Tamar Peretz • andyagentlab.com</p>
+              <p className="text-console-400 text-xs">by Tamar Peretz • andyagentlab.com</p>
             </a>
             <a
               href="https://github.com/Tamarper63/ai-agents-playbook"
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-white rounded-lg border border-stone-200 p-6 hover:shadow-md transition-shadow"
+              className="group bg-console-900 rounded-lg border border-console-700 p-6 hover:shadow-md transition-shadow"
             >
-              <h3 className="font-bold text-stone-900 mb-2 group-hover:text-primary-600 transition-colors">
+              <h3 className="font-bold text-console-50 mb-2 group-hover:text-safe-400 transition-colors">
                 ai-agents-playbook (GitHub) ↗
               </h3>
-              <p className="text-stone-600 text-sm mb-3">
+              <p className="text-console-200 text-sm mb-3">
                 Source repo for the AI Agents Playbook. Browse raw policy files,
                 prompt templates (.system.txt / .user.txt), and contribute.
               </p>
-              <p className="text-stone-500 text-xs">github.com/Tamarper63</p>
+              <p className="text-console-400 text-xs">github.com/Tamarper63</p>
             </a>
           </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="bg-linear-to-br from-primary-800 to-primary-900 py-16">
+      <section className="bg-linear-to-br from-console-900 to-console-950 py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
             Ready to Ship a Safer AI Agent?
           </h2>
-          <p className="text-primary-100 text-lg mb-8 max-w-xl mx-auto">
+          <p className="text-console-200 text-lg mb-8 max-w-xl mx-auto">
             Start with the quiz to identify your biggest risks, then follow the playbook to fix them —
             all before your users find them first.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/quiz"
-              className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors shadow-lg"
+              className="inline-block bg-console-900 text-console-200 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-console-850 transition-colors shadow-lg"
             >
               Run the Agent Exposure Check →
             </Link>
             <Link
               href="/checklist"
-              className="inline-block bg-accent-500 text-primary-900 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-accent-400 transition-colors shadow-lg"
+              className="inline-block bg-accent-500 text-console-50 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-accent-400 transition-colors shadow-lg"
             >
               Get the {CHECKLIST_ITEM_COUNT}-Point Checklist
             </Link>
@@ -555,7 +555,7 @@ export default function PlaybookPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-stone-400 py-12">
+      <footer className="bg-console-900 text-console-400 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
@@ -589,7 +589,7 @@ export default function PlaybookPage() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-stone-800 mt-8 pt-8 text-sm text-center">
+          <div className="border-t border-console-700 mt-8 pt-8 text-sm text-center">
             <p>&copy; {new Date().getFullYear()} InspectAgents. All rights reserved.</p>
           </div>
         </div>

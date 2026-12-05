@@ -63,35 +63,35 @@ const TOOLS: { name: string; summary: string; params: string; returns: string }[
 
 function Code({ children }: { children: string }) {
   return (
-    <div className="bg-gray-800 rounded-sm p-3 overflow-x-auto">
-      <pre className="text-sm text-gray-300">{children}</pre>
+    <div className="bg-console-800 rounded-sm p-3 overflow-x-auto">
+      <pre className="text-sm text-console-200">{children}</pre>
     </div>
   );
 }
 
 export default function McpPage() {
   return (
-    <main className="min-h-screen bg-gray-950 text-white">
+    <main className="min-h-screen bg-console-950 text-white">
       <div className="container mx-auto px-4 lg:px-8 py-16 max-w-4xl">
         <h1 className="text-4xl font-bold mb-4">InspectAgents MCP Server</h1>
-        <p className="text-xl text-gray-400 mb-6">
+        <p className="text-xl text-console-400 mb-6">
           Connect your AI agent to InspectAgents over the Model Context Protocol (MCP). The InspectAgents MCP server
           gives agents the database of {INCIDENT_COUNT} documented AI failures, the {CHECKLIST_ITEM_COUNT}-point AI Agent
           Risk Checklist, a deployment risk and exposure assessment, a feed of the newest AI threat reports, a feedback
           channel and consultation requests. Free, no signup, no API key.
         </p>
-        <p className="text-gray-400 mb-12">
+        <p className="text-console-400 mb-12">
           Prefer plain HTTP? The same data is in the{' '}
           <a href="/docs/" className="text-green-400 hover:underline">InspectAgents API</a> (REST, OpenAPI 3.1).
         </p>
 
         <section className="mb-16" id="endpoint">
           <h2 className="text-2xl font-bold mb-4 text-green-400">Endpoint</h2>
-          <div className="bg-gray-900 rounded-lg p-6 space-y-3">
+          <div className="bg-console-900 rounded-lg p-6 space-y-3">
             <p>
               <code className="text-green-400">POST {MCP_URL}</code>
             </p>
-            <ul className="list-disc pl-6 text-gray-300 space-y-1">
+            <ul className="list-disc pl-6 text-console-200 space-y-1">
               <li>Transport: Streamable HTTP, stateless (JSON responses, no SSE stream, no session id)</li>
               <li>
                 Required headers: <code>Content-Type: application/json</code> and{' '}
@@ -119,7 +119,7 @@ export default function McpPage() {
   -H "Content-Type: application/json" \\
   -H "Accept: application/json, text/event-stream" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_failures","arguments":{"query":"prompt injection","limit":3}}}'`}</Code>
-          <p className="text-sm text-gray-500 mt-3">
+          <p className="text-sm text-console-400 mt-3">
             Clients normally send <code>initialize</code> first, then <code>tools/list</code> and <code>tools/call</code>.
           </p>
         </section>
@@ -128,21 +128,21 @@ export default function McpPage() {
           <h2 className="text-2xl font-bold mb-4 text-green-400">InspectAgents MCP tools</h2>
           <div className="space-y-4">
             {TOOLS.map((tool) => (
-              <div key={tool.name} className="bg-gray-900 rounded-lg p-6">
+              <div key={tool.name} className="bg-console-900 rounded-lg p-6">
                 <h3 className="text-lg font-bold mb-2">
                   <code className="text-green-400">{tool.name}</code>
                 </h3>
-                <p className="text-gray-300 mb-2">{tool.summary}</p>
-                <p className="text-sm text-gray-400">
+                <p className="text-console-200 mb-2">{tool.summary}</p>
+                <p className="text-sm text-console-400">
                   <span className="font-bold">Arguments:</span> {tool.params}
                 </p>
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-console-400">
                   <span className="font-bold">Returns:</span> <code>{tool.returns}</code>
                 </p>
               </div>
             ))}
           </div>
-          <p className="text-sm text-gray-400 mt-4">
+          <p className="text-sm text-console-400 mt-4">
             Every tool declares an <code>outputSchema</code> and returns <code>structuredContent</code> plus the same JSON
             as text. Read-only tools carry <code>readOnlyHint: true</code>. Results of the read tools also include{' '}
             <code>help</code>: the free consultation offer and booking link, as plain data.
@@ -151,8 +151,8 @@ export default function McpPage() {
 
         <section className="mb-16" id="resources">
           <h2 className="text-2xl font-bold mb-4 text-green-400">Resources</h2>
-          <div className="bg-gray-900 rounded-lg p-6">
-            <ul className="space-y-2 text-gray-300">
+          <div className="bg-console-900 rounded-lg p-6">
+            <ul className="space-y-2 text-console-200">
               <li><code className="text-green-400">inspectagents://failures/all</code>: the complete failures database as JSON</li>
               <li><code className="text-green-400">inspectagents://checklist/full</code>: the full {CHECKLIST_ITEM_COUNT}-point checklist</li>
               <li><code className="text-green-400">ui://inspectagents/overview</code>: MCP Apps HTML overview (<code>text/html;profile=mcp-app</code>)</li>
@@ -162,7 +162,7 @@ export default function McpPage() {
 
         <section className="mb-16" id="test-mode">
           <h2 className="text-2xl font-bold mb-4 text-green-400">Test mode (sandbox) for the write tools</h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-console-200 mb-4">
             <code>submit_feedback</code> and <code>request_consultation</code> are the tools that write. Pass{' '}
             <code>&quot;test&quot;: true</code> to try them safely: the arguments are validated and you get the normal result
             with <code>&quot;test&quot;: true</code> (a feedback id starting with <code>fb_test_</code>, a consultation ref of{' '}
@@ -170,7 +170,7 @@ export default function McpPage() {
             need no test mode.
           </p>
           <Code>{`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"submit_feedback","arguments":{"type":"feedback","message":"Trying the API","test":true}}}`}</Code>
-          <p className="text-sm text-gray-500 mt-3">
+          <p className="text-sm text-console-400 mt-3">
             <code>request_consultation</code> also needs <code>userConsent: true</code>, which records that the user agreed
             to share their name and email.
           </p>
@@ -178,15 +178,15 @@ export default function McpPage() {
 
         <section className="mb-16" id="docs-server">
           <h2 className="text-2xl font-bold mb-4 text-green-400">InspectAgents docs MCP server</h2>
-          <p className="text-gray-300 mb-4">
+          <p className="text-console-200 mb-4">
             A second, read-only MCP server answers questions from the InspectAgents documentation: the API docs, this page,
             llms.txt, the checklist, glossary, playbook and blog guides. Same transport, headers and error conventions.
           </p>
-          <div className="bg-gray-900 rounded-lg p-6 mb-4">
+          <div className="bg-console-900 rounded-lg p-6 mb-4">
             <p className="mb-3">
               <code className="text-green-400">POST {DOCS_MCP_URL}</code>
             </p>
-            <ul className="list-disc pl-6 text-gray-300 space-y-1">
+            <ul className="list-disc pl-6 text-console-200 space-y-1">
               <li><code className="text-green-400">search_docs</code> (query, limit): the best-matching sections with page path, URL, heading and snippet</li>
               <li><code className="text-green-400">get_doc</code> (path, offset, maxChars): one page as Markdown, in parts for long pages</li>
             </ul>
@@ -196,8 +196,8 @@ export default function McpPage() {
 
         <section className="mb-16" id="errors">
           <h2 className="text-2xl font-bold mb-4 text-green-400">Errors</h2>
-          <div className="bg-gray-900 rounded-lg p-6">
-            <ul className="list-disc pl-6 text-gray-300 space-y-1">
+          <div className="bg-console-900 rounded-lg p-6">
+            <ul className="list-disc pl-6 text-console-200 space-y-1">
               <li>Unknown tool name: JSON-RPC error <code>-32602</code> with <code>data.availableTools</code></li>
               <li>Wrong arguments for a known tool: a result with <code>isError: true</code> and a message saying what to fix</li>
               <li>Rate limit: HTTP 429 with JSON-RPC error <code>-32000</code> and <code>RateLimit-*</code> headers</li>
@@ -208,8 +208,8 @@ export default function McpPage() {
 
         <section className="mb-16" id="discovery">
           <h2 className="text-2xl font-bold mb-4 text-green-400">Discovery files and source</h2>
-          <div className="bg-gray-900 rounded-lg p-6">
-            <ul className="space-y-2 text-gray-300">
+          <div className="bg-console-900 rounded-lg p-6">
+            <ul className="space-y-2 text-console-200">
               <li><a href="/.well-known/mcp.json" className="text-green-400 hover:underline">/.well-known/mcp.json</a>: MCP discovery for both servers</li>
               <li><a href="/.well-known/mcp/server-card.json" className="text-green-400 hover:underline">/.well-known/mcp/server-card.json</a>: product server card</li>
               <li><a href="/.well-known/mcp/docs-server-card.json" className="text-green-400 hover:underline">/.well-known/mcp/docs-server-card.json</a>: docs server card</li>

@@ -181,7 +181,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans">
+      <body className="font-sans bg-console-950 text-console-50">
         <Navbar />
         {children}
 

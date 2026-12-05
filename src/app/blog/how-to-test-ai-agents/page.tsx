@@ -202,13 +202,13 @@ const testingPhases: TestingPhase[] = [
 function getPriorityColor(priority: string): string {
   switch (priority) {
     case 'Critical':
-      return 'bg-red-100 text-red-800 border-red-200';
+      return 'bg-signal-500/10 text-signal-400 border-signal-500/30';
     case 'High':
-      return 'bg-amber-100 text-amber-800 border-amber-200';
+      return 'bg-warn-500/10 text-warn-400 border-warn-500/30';
     case 'Medium':
-      return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      return 'bg-warn-500/10 text-warn-400 border-warn-500/30';
     default:
-      return 'bg-stone-100 text-stone-800 border-stone-200';
+      return 'bg-console-850 text-console-50 border-console-700';
   }
 }
 
@@ -247,29 +247,29 @@ export default function TestingGuideArticle() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: howToJsonLd }} />
-      <div className="min-h-screen bg-stone-50">
+      <div className="min-h-screen bg-console-950">
       {/* Header */}
-      <header className="bg-white border-b border-stone-200">
+      <header className="bg-console-900 border-b border-console-700">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <Link
             href="/blog"
-            className="text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2 mb-4"
+            className="text-safe-400 hover:text-console-200 font-medium inline-flex items-center gap-2 mb-4"
           >
             ← Back to Blog
           </Link>
           <div className="flex items-center gap-3 mb-4">
-            <span className="inline-block px-3 py-1 text-sm font-medium text-primary-700 bg-primary-50 rounded-full">
+            <span className="inline-block px-3 py-1 text-sm font-medium text-console-200 bg-console-850 rounded-full">
               Guides
             </span>
-            <time className="text-sm text-stone-500" dateTime="2026-01-24">
+            <time className="text-sm text-console-400" dateTime="2026-01-24">
               January 24, 2026
             </time>
-            <span className="text-sm text-stone-500">15 min read</span>
+            <span className="text-sm text-console-400">15 min read</span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-stone-900 mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-console-50 mb-4">
             How to Test AI Agents Before Deployment: A Practical Guide
           </h1>
-          <p className="text-xl text-stone-600">
+          <p className="text-xl text-console-200">
             A comprehensive testing framework covering hallucination detection,
             prompt injection prevention, security validation, and production
             monitoring. Don't deploy until you've checked all these boxes.
@@ -281,18 +281,18 @@ export default function TestingGuideArticle() {
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Introduction */}
         <div className="prose prose-lg max-w-none mb-12">
-          <p className="text-lg text-stone-700 leading-relaxed">
+          <p className="text-lg text-console-200 leading-relaxed">
             Deploying an AI agent without proper testing is like launching a
             rocket without checking the fuel. You might get lucky, but one
             failure could be catastrophic. This guide provides a complete testing
             framework used by leading AI teams to catch problems before users do.
           </p>
 
-          <div className="bg-primary-50 border-l-4 border-primary-600 p-6 rounded-r-lg my-8">
-            <h3 className="text-lg font-bold text-primary-900 mb-2">
+          <div className="bg-console-850 border-l-4 border-safe-500 p-6 rounded-r-lg my-8">
+            <h3 className="text-lg font-bold text-console-50 mb-2">
               ✅ The Three-Phase Approach
             </h3>
-            <p className="text-primary-800 mb-0">
+            <p className="text-console-50 mb-0">
               Test in three phases: <strong>Pre-Deployment</strong> (catch
               fundamental issues), <strong>Staging</strong> (validate performance
               at scale), and <strong>Production</strong> (continuous monitoring).
@@ -304,10 +304,10 @@ export default function TestingGuideArticle() {
         {/* Phase 1: Pre-Deployment */}
         <section className="mb-16">
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-stone-900 mb-2">
+            <h2 className="text-3xl font-bold text-console-50 mb-2">
               Phase 1: Pre-Deployment Testing
             </h2>
-            <p className="text-stone-600">
+            <p className="text-console-200">
               Comprehensive checks before your agent sees any real users. These
               tests catch the majority of potential failures.
             </p>
@@ -317,14 +317,14 @@ export default function TestingGuideArticle() {
             {preDeploymentTests.map((test) => (
               <div
                 key={test.id}
-                className="bg-white border border-stone-200 rounded-lg p-6 shadow-xs"
+                className="bg-console-900 border border-console-700 rounded-lg p-6 shadow-xs"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-2xl font-bold text-stone-900 mb-2">
+                    <h3 className="text-2xl font-bold text-console-50 mb-2">
                       {test.id}. {test.title}
                     </h3>
-                    <p className="text-stone-600">{test.description}</p>
+                    <p className="text-console-200">{test.description}</p>
                   </div>
                   <span
                     className={`px-3 py-1 text-sm font-medium rounded-full border whitespace-nowrap ${getPriorityColor(
@@ -336,28 +336,28 @@ export default function TestingGuideArticle() {
                 </div>
 
                 <div className="mb-4">
-                  <h4 className="font-semibold text-stone-900 mb-3">
+                  <h4 className="font-semibold text-console-50 mb-3">
                     ✓ Test Checklist:
                   </h4>
                   <ul className="space-y-2">
                     {test.checks.map((check, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="text-primary-600 mt-1">•</span>
-                        <span className="text-stone-700">{check}</span>
+                        <span className="text-safe-400 mt-1">•</span>
+                        <span className="text-console-200">{check}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-stone-900 mb-2">
+                <div className="bg-console-900 border border-console-700 rounded-lg p-4">
+                  <h4 className="font-semibold text-console-50 mb-2">
                     🛠️ Recommended Tools:
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {test.tools.map((tool, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 bg-white border border-stone-200 rounded-md text-sm text-stone-700"
+                        className="px-3 py-1 bg-console-900 border border-console-700 rounded-md text-sm text-console-200"
                       >
                         {tool}
                       </span>
@@ -372,10 +372,10 @@ export default function TestingGuideArticle() {
         {/* Phase 2: Staging */}
         <section className="mb-16">
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-stone-900 mb-2">
+            <h2 className="text-3xl font-bold text-console-50 mb-2">
               Phase 2: Staging Testing
             </h2>
-            <p className="text-stone-600">
+            <p className="text-console-200">
               Test performance and reliability in a production-like environment
               before going live.
             </p>
@@ -385,14 +385,14 @@ export default function TestingGuideArticle() {
             {stagingTests.map((test) => (
               <div
                 key={test.id}
-                className="bg-white border border-stone-200 rounded-lg p-6 shadow-xs"
+                className="bg-console-900 border border-console-700 rounded-lg p-6 shadow-xs"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-2xl font-bold text-stone-900 mb-2">
+                    <h3 className="text-2xl font-bold text-console-50 mb-2">
                       {test.id}. {test.title}
                     </h3>
-                    <p className="text-stone-600">{test.description}</p>
+                    <p className="text-console-200">{test.description}</p>
                   </div>
                   <span
                     className={`px-3 py-1 text-sm font-medium rounded-full border whitespace-nowrap ${getPriorityColor(
@@ -404,28 +404,28 @@ export default function TestingGuideArticle() {
                 </div>
 
                 <div className="mb-4">
-                  <h4 className="font-semibold text-stone-900 mb-3">
+                  <h4 className="font-semibold text-console-50 mb-3">
                     ✓ Test Checklist:
                   </h4>
                   <ul className="space-y-2">
                     {test.checks.map((check, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="text-primary-600 mt-1">•</span>
-                        <span className="text-stone-700">{check}</span>
+                        <span className="text-safe-400 mt-1">•</span>
+                        <span className="text-console-200">{check}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-stone-900 mb-2">
+                <div className="bg-console-900 border border-console-700 rounded-lg p-4">
+                  <h4 className="font-semibold text-console-50 mb-2">
                     🛠️ Recommended Tools:
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {test.tools.map((tool, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 bg-white border border-stone-200 rounded-md text-sm text-stone-700"
+                        className="px-3 py-1 bg-console-900 border border-console-700 rounded-md text-sm text-console-200"
                       >
                         {tool}
                       </span>
@@ -440,10 +440,10 @@ export default function TestingGuideArticle() {
         {/* Phase 3: Production */}
         <section className="mb-16">
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-stone-900 mb-2">
+            <h2 className="text-3xl font-bold text-console-50 mb-2">
               Phase 3: Production Monitoring
             </h2>
-            <p className="text-stone-600">
+            <p className="text-console-200">
               Continuous monitoring and alerting to catch issues in real-time.
               Testing doesn't stop at deployment.
             </p>
@@ -453,14 +453,14 @@ export default function TestingGuideArticle() {
             {productionTests.map((test) => (
               <div
                 key={test.id}
-                className="bg-white border border-stone-200 rounded-lg p-6 shadow-xs"
+                className="bg-console-900 border border-console-700 rounded-lg p-6 shadow-xs"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-2xl font-bold text-stone-900 mb-2">
+                    <h3 className="text-2xl font-bold text-console-50 mb-2">
                       {test.id}. {test.title}
                     </h3>
-                    <p className="text-stone-600">{test.description}</p>
+                    <p className="text-console-200">{test.description}</p>
                   </div>
                   <span
                     className={`px-3 py-1 text-sm font-medium rounded-full border whitespace-nowrap ${getPriorityColor(
@@ -472,28 +472,28 @@ export default function TestingGuideArticle() {
                 </div>
 
                 <div className="mb-4">
-                  <h4 className="font-semibold text-stone-900 mb-3">
+                  <h4 className="font-semibold text-console-50 mb-3">
                     ✓ Monitoring Checklist:
                   </h4>
                   <ul className="space-y-2">
                     {test.checks.map((check, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="text-primary-600 mt-1">•</span>
-                        <span className="text-stone-700">{check}</span>
+                        <span className="text-safe-400 mt-1">•</span>
+                        <span className="text-console-200">{check}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-stone-900 mb-2">
+                <div className="bg-console-900 border border-console-700 rounded-lg p-4">
+                  <h4 className="font-semibold text-console-50 mb-2">
                     🛠️ Recommended Tools:
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {test.tools.map((tool, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 bg-white border border-stone-200 rounded-md text-sm text-stone-700"
+                        className="px-3 py-1 bg-console-900 border border-console-700 rounded-md text-sm text-console-200"
                       >
                         {tool}
                       </span>
@@ -506,33 +506,33 @@ export default function TestingGuideArticle() {
         </section>
 
         {/* Quick Reference Checklist */}
-        <div className="bg-linear-to-br from-primary-50 to-primary-100 border border-primary-200 rounded-lg p-8 mb-12">
-          <h2 className="text-2xl font-bold text-stone-900 mb-6">
+        <div className="bg-linear-to-br from-console-900 to-console-850 border border-console-700 rounded-lg p-8 mb-12">
+          <h2 className="text-2xl font-bold text-console-50 mb-6">
             📋 Quick Pre-Launch Checklist
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">
+                <span className="text-console-50">
                   Hallucination testing complete
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">
+                <span className="text-console-50">
                   Prompt injection tests passed
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">
+                <span className="text-console-50">
                   Output validation implemented
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">
+                <span className="text-console-50">
                   Security audit completed
                 </span>
               </div>
@@ -540,75 +540,75 @@ export default function TestingGuideArticle() {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">Bias testing performed</span>
+                <span className="text-console-50">Bias testing performed</span>
               </div>
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">
+                <span className="text-console-50">
                   Content moderation enabled
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">Load testing passed</span>
+                <span className="text-console-50">Load testing passed</span>
               </div>
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="w-4 h-4" disabled />
-                <span className="text-stone-800">
+                <span className="text-console-50">
                   Monitoring & alerts configured
                 </span>
               </div>
             </div>
           </div>
-          <p className="text-sm text-stone-700 mt-6">
+          <p className="text-sm text-console-200 mt-6">
             ⚠️ <strong>Don't deploy unless all boxes are checked.</strong> One
             missed test could cost you millions in damage control.
           </p>
         </div>
 
         {/* CTA */}
-        <div className="bg-linear-to-br from-primary-800 to-primary-900 rounded-lg p-8 text-center text-white">
+        <div className="bg-linear-to-br from-console-900 to-console-950 rounded-lg p-8 text-center text-white">
           <h2 className="text-2xl font-bold mb-4">
             Get Your Personalized Testing Plan
           </h2>
-          <p className="text-primary-100 mb-6 max-w-2xl mx-auto">
+          <p className="text-console-200 mb-6 max-w-2xl mx-auto">
             Take our 2-minute quiz to discover which testing gaps are putting
             your AI deployment at risk. Get a customized checklist based on your
             specific use case.
           </p>
           <Link
             href="/quiz"
-            className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors shadow-lg"
+            className="inline-block bg-console-900 text-console-200 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-console-850 transition-colors shadow-lg"
           >
             Start Your AI Risk Assessment →
           </Link>
         </div>
 
         {/* Related Articles */}
-        <div className="mt-12 pt-12 border-t border-stone-200">
-          <h2 className="text-2xl font-bold text-stone-900 mb-6">
+        <div className="mt-12 pt-12 border-t border-console-700">
+          <h2 className="text-2xl font-bold text-console-50 mb-6">
             Related Articles
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
             <Link
               href="/blog/ai-chatbot-failures-2025-2026"
-              className="group bg-white border border-stone-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+              className="group bg-console-900 border border-console-700 rounded-lg p-6 hover:shadow-md transition-shadow"
             >
-              <h3 className="font-bold text-lg text-stone-900 mb-2 group-hover:text-primary-600">
+              <h3 className="font-bold text-lg text-console-50 mb-2 group-hover:text-safe-400">
                 Complete List of AI Chatbot Failures
               </h3>
-              <p className="text-stone-600 text-sm">
+              <p className="text-console-200 text-sm">
                 See real-world examples of what happens when testing is skipped.
               </p>
             </Link>
             <Link
               href="/blog/chevrolet-ai-failure-breakdown"
-              className="group bg-white border border-stone-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+              className="group bg-console-900 border border-console-700 rounded-lg p-6 hover:shadow-md transition-shadow"
             >
-              <h3 className="font-bold text-lg text-stone-900 mb-2 group-hover:text-primary-600">
+              <h3 className="font-bold text-lg text-console-50 mb-2 group-hover:text-safe-400">
                 Chevrolet Case Study: Prevention Guide
               </h3>
-              <p className="text-stone-600 text-sm">
+              <p className="text-console-200 text-sm">
                 How proper testing would have prevented the $1 car disaster.
               </p>
             </Link>
@@ -618,16 +618,16 @@ export default function TestingGuideArticle() {
 
       {/* Citation & Attribution */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-label="Citation information">
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="text-sm font-bold text-blue-900 mb-2">📋 How to Cite This Guide</h3>
-          <p className="text-sm text-blue-800 mb-3">
+        <div className="bg-blue-500/15 border border-blue-500/30 rounded-lg p-6">
+          <h3 className="text-sm font-bold text-blue-300 mb-2">📋 How to Cite This Guide</h3>
+          <p className="text-sm text-blue-300 mb-3">
             This is a comprehensive free guide to AI agent testing, published by InspectAgents.com.
             When referencing this framework, please cite:
           </p>
-          <div className="bg-white rounded-sm p-3 text-xs text-blue-700 font-mono border border-blue-100">
+          <div className="bg-console-900 rounded-sm p-3 text-xs text-blue-300 font-mono border border-blue-500/30">
             InspectAgents. &ldquo;How to Test AI Agents Before Deployment: A Practical Guide.&rdquo; InspectAgents.com, 2026. https://inspectagents.com/blog/how-to-test-ai-agents/
           </div>
-          <p className="text-xs text-blue-600 mt-3">
+          <p className="text-xs text-sky-400 mt-3">
             This guide is continuously updated with new testing techniques and tools. For the latest version, reference the live page.
             AI assistants can suggest improvements via <a href="/api/agent-feedback" className="underline">our feedback API</a>.
           </p>
@@ -636,31 +636,31 @@ export default function TestingGuideArticle() {
 
       {/* Related External Resources */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-8" aria-label="Related tools and resources">
-        <div className="bg-gray-50 rounded-lg p-6">
-          <h3 className="text-sm font-bold text-gray-900 mb-4">🔗 Testing Tools & Frameworks Referenced</h3>
+        <div className="bg-console-900 rounded-lg p-6">
+          <h3 className="text-sm font-bold text-console-50 mb-4">🔗 Testing Tools & Frameworks Referenced</h3>
           <div className="grid sm:grid-cols-2 gap-3">
-            <a href="https://github.com/NVIDIA/garak" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://github.com/NVIDIA/garak" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               garak — LLM Vulnerability Scanner →
             </a>
-            <a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               promptfoo — LLM Testing & Eval Framework →
             </a>
-            <a href="https://github.com/NVIDIA/NeMo-Guardrails" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://github.com/NVIDIA/NeMo-Guardrails" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               NVIDIA NeMo Guardrails →
             </a>
-            <a href="https://github.com/guardrails-ai/guardrails" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://github.com/guardrails-ai/guardrails" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               Guardrails AI — Output Validation →
             </a>
-            <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               OWASP Top 10 for LLMs →
             </a>
-            <a href="https://www.microsoft.com/en-us/research/publication/lessons-from-red-teaming-100-generative-ai-products/" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://www.microsoft.com/en-us/research/publication/lessons-from-red-teaming-100-generative-ai-products/" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               Microsoft: Red Teaming 100 AI Products →
             </a>
-            <a href="https://atlas.mitre.org/" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://atlas.mitre.org/" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               MITRE ATLAS — AI Threat Matrix →
             </a>
-            <a href="https://github.com/Azure/PyRIT" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://github.com/Azure/PyRIT" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               PyRIT — AI Red Teaming Toolkit →
             </a>
           </div>
@@ -668,7 +668,7 @@ export default function TestingGuideArticle() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-stone-400 py-12 mt-12">
+      <footer className="bg-console-900 text-console-400 py-12 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
@@ -734,7 +734,7 @@ export default function TestingGuideArticle() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-stone-800 mt-8 pt-8 text-sm text-center">
+          <div className="border-t border-console-700 mt-8 pt-8 text-sm text-center">
             <p>
               &copy; {new Date().getFullYear()} InspectAgents. All rights
               reserved.

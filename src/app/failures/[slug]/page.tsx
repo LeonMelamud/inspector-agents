@@ -59,7 +59,7 @@ export default async function FailurePage({
   });
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-console-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -84,9 +84,9 @@ export default async function FailurePage({
       />
 
       {/* Header */}
-      <div className="bg-linear-to-b from-primary-600 to-primary-700 text-white">
+      <div className="bg-linear-to-b from-console-850 to-console-950 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <nav className="text-sm text-primary-100 mb-6">
+          <nav className="text-sm text-console-200 mb-6">
             <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2">/</span>
             <Link href="/failures/" className="hover:text-white">AI Failures Database</Link>
@@ -100,7 +100,7 @@ export default async function FailurePage({
             </span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-4">{failure.title}</h1>
-          <div className="flex flex-wrap items-center gap-3 text-primary-50">
+          <div className="flex flex-wrap items-center gap-3 text-console-200">
             <span className="font-medium">{failure.company}</span>
             <span>•</span>
             <time dateTime={failure.date}>{formattedDate}</time>
@@ -110,29 +110,29 @@ export default async function FailurePage({
 
       {/* Body */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <article className="bg-white rounded-lg shadow-md border border-stone-200 p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-stone-900 mb-3">What Happened</h2>
-          <p className="text-stone-700 mb-6">{failure.description}</p>
+        <article className="bg-console-900 rounded-lg shadow-md border border-console-700 p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-console-50 mb-3">What Happened</h2>
+          <p className="text-console-200 mb-6">{failure.description}</p>
 
-          <h2 className="text-xl font-bold text-stone-900 mb-3">Impact</h2>
-          <p className="text-stone-700 mb-2">{failure.impact}</p>
+          <h2 className="text-xl font-bold text-console-50 mb-3">Impact</h2>
+          <p className="text-console-200 mb-2">{failure.impact}</p>
           {failure.cost && (
-            <p className="text-red-600 font-semibold mb-6">Cost: {failure.cost}</p>
+            <p className="text-signal-400 font-semibold mb-6">Cost: {failure.cost}</p>
           )}
 
-          <h2 className="text-xl font-bold text-stone-900 mb-3">How to Prevent This</h2>
+          <h2 className="text-xl font-bold text-console-50 mb-3">How to Prevent This</h2>
           <ul className="list-disc list-inside space-y-1 mb-6">
             {failure.prevention.map((tip, idx) => (
-              <li key={idx} className="text-stone-700">{tip}</li>
+              <li key={idx} className="text-console-200">{tip}</li>
             ))}
           </ul>
 
-          <div className="pt-4 border-t border-stone-200">
+          <div className="pt-4 border-t border-console-700">
             <a
               href={failure.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary-600 hover:text-primary-700 font-medium text-sm inline-flex items-center"
+              className="text-safe-400 hover:text-console-200 font-medium text-sm inline-flex items-center"
             >
               <span>Source: {failure.source}</span>
               <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -145,12 +145,12 @@ export default async function FailurePage({
         {/* Prev / Next */}
         <div className="flex justify-between gap-4 mt-8 text-sm">
           {prev ? (
-            <Link href={`/failures/${prev.id}/`} className="text-primary-600 hover:text-primary-700 font-medium">
+            <Link href={`/failures/${prev.id}/`} className="text-safe-400 hover:text-console-200 font-medium">
               ← {prev.title}
             </Link>
           ) : <span />}
           {next && (
-            <Link href={`/failures/${next.id}/`} className="text-primary-600 hover:text-primary-700 font-medium text-right">
+            <Link href={`/failures/${next.id}/`} className="text-safe-400 hover:text-console-200 font-medium text-right">
               {next.title} →
             </Link>
           )}
@@ -159,7 +159,7 @@ export default async function FailurePage({
         {/* Related */}
         {related.length > 0 && (
           <div className="mt-12">
-            <h2 className="text-2xl font-bold text-stone-900 mb-4">
+            <h2 className="text-2xl font-bold text-console-50 mb-4">
               More {failure.category} Failures
             </h2>
             <div className="grid gap-4">
@@ -167,10 +167,10 @@ export default async function FailurePage({
                 <Link
                   key={r.id}
                   href={`/failures/${r.id}/`}
-                  className="block bg-white rounded-lg shadow-xs hover:shadow-md transition-shadow border border-stone-200 p-4"
+                  className="block bg-console-900 rounded-lg shadow-xs hover:shadow-md transition-shadow border border-console-700 p-4"
                 >
-                  <h3 className="font-bold text-stone-900">{r.title}</h3>
-                  <p className="text-sm text-stone-600 mt-1">{r.company} • {new Date(r.date).getFullYear()}</p>
+                  <h3 className="font-bold text-console-50">{r.title}</h3>
+                  <p className="text-sm text-console-200 mt-1">{r.company} • {new Date(r.date).getFullYear()}</p>
                 </Link>
               ))}
             </div>
@@ -179,17 +179,17 @@ export default async function FailurePage({
       </div>
 
       {/* CTA */}
-      <div className="bg-linear-to-r from-primary-600 to-primary-700 text-white">
+      <div className="bg-linear-to-r from-console-850 to-console-950 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
           <h2 className="text-3xl font-bold mb-4">
             Don&apos;t Let Your Company Be the Next Case Study
           </h2>
-          <p className="text-xl text-primary-50 mb-6">
+          <p className="text-xl text-console-200 mb-6">
             Take our 2-minute quiz to identify your AI risks before they become failures.
           </p>
           <Link
             href="/quiz"
-            className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors shadow-lg"
+            className="inline-block bg-console-900 text-console-200 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-console-850 transition-colors shadow-lg"
           >
             Assess Your AI Risks Now →
           </Link>

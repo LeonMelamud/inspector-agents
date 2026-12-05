@@ -131,6 +131,20 @@ describe('threat ingest', { skip: !TEST_DATABASE_URL && 'TEST_DATABASE_URL not s
     const [{ n }] = await query<{ n: string }>("select count(*) as n from feed_items where status = 'PUBLISHED'");
     assert.equal(Number(n), 3);
   });
+
+  it('cleanupStale drops every item published more than 90 days ago (retention)', async () => {
+    const old = new Date(NOW.getTime() - 91 * 86_400_000);
+    const recent = new Date(NOW.getTime() - 89 * 86_400_000);
+    const [{ id: oldId }] = await query<{ id: string }>(
+      "select id from feed_items where status = 'PUBLISHED' order by id limit 1",
+    );
+    await query('update feed_items set published_at = $1 where id = $2', [old, oldId]);
+    await query("update feed_items set published_at = $1 where id <> $2 and status = 'PUBLISHED'", [recent, oldId]);
+    const removed = await cleanupStale(NOW);
+    assert.equal(removed.expiredItems, 1);
+    const [{ n }] = await query<{ n: string }>("select count(*) as n from feed_items where status = 'PUBLISHED'");
+    assert.equal(Number(n), 2);
+  });
 });
 
 describe('threat feed without a database', () => {

@@ -53,18 +53,18 @@ export default function FailuresPage() {
   }, [searchQuery, selectedCategory, selectedSeverity, dateFrom, dateTo]);
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-console-950">
       {/* Header */}
-      <div className="bg-linear-to-b from-primary-600 to-primary-700 text-white">
+      <div className="bg-linear-to-b from-console-850 to-console-950 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center">
             <h1 className="text-4xl sm:text-5xl font-bold mb-4">
               AI Failures Database
             </h1>
-            <p className="text-xl text-primary-50 max-w-3xl mx-auto mb-6">
+            <p className="text-xl text-console-200 max-w-3xl mx-auto mb-6">
               A comprehensive, searchable collection of real AI incidents, failures, and disasters. Learn from what went wrong.
             </p>
-            <div className="flex flex-wrap justify-center gap-8 text-primary-50">
+            <div className="flex flex-wrap justify-center gap-8 text-console-200">
               <div className="text-center">
                 <div className="text-3xl font-bold">{failures.length}</div>
                 <div className="text-sm">Documented Failures</div>
@@ -83,7 +83,7 @@ export default function FailuresPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white border-b border-stone-200 sticky top-0 z-10 shadow-xs" data-agent-tool="search_failures" data-agent-description="Search and filter AI failures database">
+      <div className="bg-console-900 border-b border-console-700 sticky top-0 z-10 shadow-xs" data-agent-tool="search_failures" data-agent-description="Search and filter AI failures database">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           {/* Search Bar */}
           <div className="mb-6">
@@ -95,9 +95,9 @@ export default function FailuresPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 data-agent-field="query"
                 data-agent-description="Free-text search across title, company, description, impact"
-                className="w-full px-4 py-3 pl-12 border-2 border-stone-300 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+                className="w-full px-4 py-3 pl-12 border-2 border-console-600 rounded-lg focus:ring-2 focus:ring-safe-500 focus:border-transparent"
               />
-              <svg className="absolute left-4 top-3.5 h-5 w-5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="absolute left-4 top-3.5 h-5 w-5 text-console-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
@@ -107,14 +107,14 @@ export default function FailuresPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {/* Category Filter */}
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">
+              <label className="block text-sm font-medium text-console-200 mb-2">
                 Category
               </label>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 data-agent-field="category"
-                className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+                className="w-full px-4 py-2 border border-console-600 rounded-lg focus:ring-2 focus:ring-safe-500 focus:border-transparent"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
@@ -125,14 +125,14 @@ export default function FailuresPage() {
 
             {/* Severity Filter */}
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">
+              <label className="block text-sm font-medium text-console-200 mb-2">
                 Severity
               </label>
               <select
                 value={selectedSeverity}
                 onChange={(e) => setSelectedSeverity(e.target.value)}
                 data-agent-field="severity"
-                className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+                className="w-full px-4 py-2 border border-console-600 rounded-lg focus:ring-2 focus:ring-safe-500 focus:border-transparent"
               >
                 <option value="all">All Severities</option>
                 {severities.map(sev => (
@@ -143,7 +143,7 @@ export default function FailuresPage() {
 
             {/* Date From Filter */}
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">
+              <label className="block text-sm font-medium text-console-200 mb-2">
                 From Date
               </label>
               <input
@@ -152,13 +152,13 @@ export default function FailuresPage() {
                 onChange={(e) => setDateFrom(e.target.value)}
                 min={dateRange.min}
                 max={dateTo || dateRange.max}
-                className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+                className="w-full px-4 py-2 border border-console-600 rounded-lg focus:ring-2 focus:ring-safe-500 focus:border-transparent"
               />
             </div>
 
             {/* Date To Filter */}
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">
+              <label className="block text-sm font-medium text-console-200 mb-2">
                 To Date
               </label>
               <input
@@ -167,13 +167,13 @@ export default function FailuresPage() {
                 onChange={(e) => setDateTo(e.target.value)}
                 min={dateFrom || dateRange.min}
                 max={dateRange.max}
-                className="w-full px-4 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+                className="w-full px-4 py-2 border border-console-600 rounded-lg focus:ring-2 focus:ring-safe-500 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Results Count */}
-          <div className="mt-4 text-sm text-stone-600">
+          <div className="mt-4 text-sm text-console-200">
             Showing <span className="font-semibold">{filteredFailures.length}</span> of {failures.length} failures
             {(searchQuery || selectedCategory !== 'all' || selectedSeverity !== 'all' || dateFrom || dateTo) && (
               <button
@@ -184,7 +184,7 @@ export default function FailuresPage() {
                   setDateFrom('');
                   setDateTo('');
                 }}
-                className="ml-4 text-primary-600 hover:text-primary-700 font-medium"
+                className="ml-4 text-safe-400 hover:text-console-200 font-medium"
               >
                 Clear all filters
               </button>
@@ -197,7 +197,7 @@ export default function FailuresPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {filteredFailures.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-stone-600 text-lg">No failures match your search criteria.</p>
+            <p className="text-console-200 text-lg">No failures match your search criteria.</p>
             <button
               onClick={() => {
                 setSearchQuery('');
@@ -206,7 +206,7 @@ export default function FailuresPage() {
                 setDateFrom('');
                 setDateTo('');
               }}
-              className="mt-4 text-primary-600 hover:text-primary-700 font-medium"
+              className="mt-4 text-safe-400 hover:text-console-200 font-medium"
             >
               Clear filters to see all failures
             </button>
@@ -217,17 +217,17 @@ export default function FailuresPage() {
               <div
                 key={failure.id}
                 id={failure.id}
-                className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow border border-stone-200 p-6"
+                className="bg-console-900 rounded-lg shadow-md hover:shadow-lg transition-shadow border border-console-700 p-6"
               >
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-2xl font-bold text-stone-900 mb-2">
-                      <Link href={`/failures/${failure.id}/`} className="hover:text-primary-700">
+                    <h3 className="text-2xl font-bold text-console-50 mb-2">
+                      <Link href={`/failures/${failure.id}/`} className="hover:text-console-200">
                         {failure.title}
                       </Link>
                     </h3>
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-stone-600">
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-console-200">
                       <span className="font-medium">{failure.company}</span>
                       <span>•</span>
                       <span>{new Date(failure.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
@@ -244,16 +244,16 @@ export default function FailuresPage() {
                 </div>
 
                 {/* Description */}
-                <p className="text-stone-700 mb-4">
+                <p className="text-console-200 mb-4">
                   {failure.description}
                 </p>
 
                 {/* Impact */}
                 <div className="mb-4">
-                  <h4 className="font-semibold text-stone-900 mb-2">Impact:</h4>
-                  <p className="text-stone-700">{failure.impact}</p>
+                  <h4 className="font-semibold text-console-50 mb-2">Impact:</h4>
+                  <p className="text-console-200">{failure.impact}</p>
                   {failure.cost && (
-                    <p className="text-red-600 font-semibold mt-2">
+                    <p className="text-signal-400 font-semibold mt-2">
                       💰 Cost: {failure.cost}
                     </p>
                   )}
@@ -261,21 +261,21 @@ export default function FailuresPage() {
 
                 {/* Prevention Tips */}
                 <div className="mb-4">
-                  <h4 className="font-semibold text-stone-900 mb-2">How to Prevent:</h4>
+                  <h4 className="font-semibold text-console-50 mb-2">How to Prevent:</h4>
                   <ul className="list-disc list-inside space-y-1">
                     {failure.prevention.map((tip, idx) => (
-                      <li key={idx} className="text-stone-700 text-sm">{tip}</li>
+                      <li key={idx} className="text-console-200 text-sm">{tip}</li>
                     ))}
                   </ul>
                 </div>
 
                 {/* Source */}
-                <div className="pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-4 border-t border-console-700 flex flex-wrap items-center justify-between gap-3">
                   <a
                     href={failure.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary-600 hover:text-primary-700 font-medium text-sm inline-flex items-center"
+                    className="text-safe-400 hover:text-console-200 font-medium text-sm inline-flex items-center"
                   >
                     <span>Source: {failure.source}</span>
                     <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -284,7 +284,7 @@ export default function FailuresPage() {
                   </a>
                   <Link
                     href={`/failures/${failure.id}/`}
-                    className="text-primary-600 hover:text-primary-700 font-semibold text-sm"
+                    className="text-safe-400 hover:text-console-200 font-semibold text-sm"
                   >
                     Read full analysis →
                   </Link>
@@ -296,35 +296,35 @@ export default function FailuresPage() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-linear-to-r from-primary-600 to-primary-700 text-white">
+      <div className="bg-linear-to-r from-console-850 to-console-950 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
           <h2 className="text-3xl font-bold mb-4">
             Don't Let Your Company Be the Next Case Study
           </h2>
-          <p className="text-xl text-primary-50 mb-6">
+          <p className="text-xl text-console-200 mb-6">
             Take our 2-minute quiz to identify your AI risks before they become failures.
           </p>
           <Link
             href="/quiz"
-            className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors shadow-lg"
+            className="inline-block bg-console-900 text-console-200 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-console-850 transition-colors shadow-lg"
           >
             Assess Your AI Risks Now →
           </Link>
-          <p className="mt-4 text-sm text-primary-100">
+          <p className="mt-4 text-sm text-console-200">
             Free • 2 minutes • No account required
           </p>
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-white">
+      <footer className="bg-console-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center text-stone-400">
+          <div className="text-center text-console-400">
             <p className="mb-2">
-              Database compiled and maintained by <Link href="/" className="text-primary-400 hover:text-primary-300">InspectAgents.com</Link>
+              Database compiled and maintained by <Link href="/" className="text-console-400 hover:text-console-400">InspectAgents.com</Link>
             </p>
             <p className="text-sm">
-              Know of an AI failure we should add? <a href="mailto:hello@inspectagents.com" className="text-primary-400 hover:text-primary-300">Contact us</a>
+              Know of an AI failure we should add? <a href="mailto:hello@inspectagents.com" className="text-console-400 hover:text-console-400">Contact us</a>
             </p>
           </div>
         </div>

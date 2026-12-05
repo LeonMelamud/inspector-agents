@@ -6,6 +6,9 @@ import { isDbConfigured, query } from '@/lib/db';
 import type { FeedSource } from '@/lib/threats/sources';
 import type { ThreatCategory, ThreatSeverity } from '@/lib/threats/classify';
 
+/** Threat reports older than this many days are deleted on each feed run. */
+export const FEED_RETENTION_DAYS = 90;
+
 export interface NewFeedItem {
   url: string;
   contentHash: string;
@@ -60,17 +63,26 @@ export async function enabledSourcesByStaleness(ids: string[]): Promise<string[]
  */
 export async function cleanupStale(
   now: Date = new Date(),
-  { rejectedDays = 45, rateEventDays = 2 }: { rejectedDays?: number; rateEventDays?: number } = {},
-): Promise<{ rejectedItems: number; rateEvents: number }> {
+  {
+    rejectedDays = 45,
+    rateEventDays = 2,
+    retentionDays = FEED_RETENTION_DAYS,
+  }: { rejectedDays?: number; rateEventDays?: number; retentionDays?: number } = {},
+): Promise<{ rejectedItems: number; expiredItems: number; rateEvents: number }> {
   const day = 86_400_000;
   const items = await query<{ id: string }>(
     "delete from feed_items where status = 'REJECTED' and fetched_at < $1 returning id",
     [new Date(now.getTime() - rejectedDays * day)],
   );
+  // Retention: news older than ~3 months is dropped. Ingest already ignores items older than
+  // its maxAgeDays (30), so a deleted item never comes back.
+  const expired = await query<{ id: string }>('delete from feed_items where published_at < $1 returning id', [
+    new Date(now.getTime() - retentionDays * day),
+  ]);
   const events = await query<{ key: string }>('delete from rate_events where at < $1 returning key', [
     new Date(now.getTime() - rateEventDays * day),
   ]);
-  return { rejectedItems: items.length, rateEvents: events.length };
+  return { rejectedItems: items.length, expiredItems: expired.length, rateEvents: events.length };
 }
 
 /** Insert one item; false when its URL or content hash is already stored. */
