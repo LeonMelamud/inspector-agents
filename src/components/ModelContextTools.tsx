@@ -197,7 +197,7 @@ export default function ModelContextTools() {
             },
           },
         },
-        annotations: { readOnlyHint: true, idempotentHint: true },
+        annotations: { readOnlyHint: true, idempotentHint: true, untrustedContentHint: true },
         execute: (input) => callSiteTool('get_threat_feed', input),
       }, options);
 

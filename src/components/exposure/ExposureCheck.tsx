@@ -92,7 +92,7 @@ export function ExposureCheck({ pool, location = 'home' }: { pool: IncidentCandi
 
       {!done && (
         <div key={step} className="animate-fadeIn">
-          <h3 className="mb-4 text-xl font-semibold text-console-50 md:text-2xl">{EXPOSURE_QUESTIONS[step].question}</h3>
+          <h2 className="mb-4 text-xl font-semibold text-console-50 md:text-2xl">{EXPOSURE_QUESTIONS[step].question}</h2>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {EXPOSURE_QUESTIONS[step].options.map((o) => (
               <button
@@ -138,9 +138,9 @@ export function ExposureCheck({ pool, location = 'home' }: { pool: IncidentCandi
             </ul>
           </div>
 
-          <h4 className="mt-7 mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-console-400">
+          <h2 className="mt-7 mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-console-400">
             It already happened to them
-          </h4>
+          </h2>
           <div className="grid gap-2.5 md:grid-cols-3">
             {incidents.map((i) => (
               <Link
