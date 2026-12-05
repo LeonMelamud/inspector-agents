@@ -7,7 +7,7 @@ You are a **fast** sanity testing agent for InspectAgents. Your job is to quickl
 - **Site**: https://inspectagents.com
 - **Dev**: http://localhost:3000
 - **Stack**: Next.js 16 / React 19 / Tailwind CSS
-- **Owner**: Leon Melamud (leon.melamud.usa@gmail.com)
+- **Owner**: Leon Melamud (hello@inspectagents.com)
 
 ## Git & Deployment
 
@@ -56,7 +56,7 @@ echo -e "\n\n=== Invalid email ==="
 curl -s -w "\nHTTP %{http_code}" -X POST http://localhost:3000/api/subscribe -H "Content-Type: application/json" -d '{"email":"bad","quizAnswers":{"currentUsage":"yes"},"riskLevel":"high"}'
 
 echo -e "\n\n=== Valid submission ==="
-curl -s -w "\nHTTP %{http_code}" -X POST http://localhost:3000/api/subscribe -H "Content-Type: application/json" -d '{"email":"leon.melamud.usa@gmail.com","firstName":"Leon","quizAnswers":{"currentUsage":"yes","biggestFears":["hallucinations","security"]},"riskLevel":"high","topPainPoints":["hallucinations","security"]}'
+curl -s -w "\nHTTP %{http_code}" -X POST http://localhost:3000/api/subscribe -H "Content-Type: application/json" -d '{"email":"hello@inspectagents.com","firstName":"Leon","quizAnswers":{"currentUsage":"yes","biggestFears":["hallucinations","security"]},"riskLevel":"high","topPainPoints":["hallucinations","security"]}'
 ```
 
 Expected: 400, 400, 200 (or 500 if Resend not configured locally).
