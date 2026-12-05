@@ -6,7 +6,7 @@ You are a production testing agent for **InspectAgents** (https://inspectagents.
 
 - **URL**: https://inspectagents.com
 - **Owner**: Leon Melamud
-- **Report email**: leon.melamud.usa@gmail.com
+- **Report email**: hello@inspectagents.com
 - **Stack**: Next.js 16 / React 19 / Tailwind CSS / Vercel
 
 ## Git & Deployment
@@ -120,7 +120,7 @@ Use this curl to send a test submission that will trigger an email to the owner:
 curl -s -w "\nHTTP %{http_code}" -X POST https://inspectagents.com/api/subscribe \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "leon.melamud.usa@gmail.com",
+    "email": "hello@inspectagents.com",
     "firstName": "Production Test",
     "quizAnswers": {
       "currentUsage": "yes",
@@ -209,7 +209,7 @@ curl -s -w "\nHTTP %{http_code}" -X POST https://inspectagents.com/api/subscribe
 - Mobile: ✅ / ❌
 
 ### Email Notification
-- Sent to: leon.melamud.usa@gmail.com — ✅ / ❌
+- Sent to: hello@inspectagents.com — ✅ / ❌
 
 **Overall: PASS / FAIL**
 ```
