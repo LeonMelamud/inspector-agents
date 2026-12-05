@@ -93,20 +93,20 @@ export default function BlogPage() {
   const regularPosts = blogPosts.filter((post) => !post.featured);
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-console-950">
       {/* Header */}
-      <header className="bg-white border-b border-stone-200">
+      <header className="bg-console-900 border-b border-console-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <Link
             href="/"
-            className="text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2 mb-4"
+            className="text-safe-400 hover:text-console-200 font-medium inline-flex items-center gap-2 mb-4"
           >
             ← Back to Home
           </Link>
-          <h1 className="text-4xl md:text-5xl font-bold text-stone-900 mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-console-50 mb-4">
             AI Agent Testing Blog
           </h1>
-          <p className="text-xl text-stone-600 max-w-3xl">
+          <p className="text-xl text-console-200 max-w-3xl">
             Real-world AI failures, practical testing guides, and expert
             insights to help you deploy AI agents safely and confidently.
           </p>
@@ -116,7 +116,7 @@ export default function BlogPage() {
       {/* Featured Posts */}
       {featuredPosts.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-2xl font-bold text-stone-900 mb-8">
+          <h2 className="text-2xl font-bold text-console-50 mb-8">
             Featured Articles
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -124,31 +124,31 @@ export default function BlogPage() {
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="group bg-white rounded-lg shadow-xs hover:shadow-md transition-shadow border border-stone-200 overflow-hidden"
+                className="group bg-console-900 rounded-lg shadow-xs hover:shadow-md transition-shadow border border-console-700 overflow-hidden"
               >
                 <div className="p-6">
                   <div className="flex items-center gap-3 mb-4">
-                    <span className="inline-block px-3 py-1 text-xs font-medium text-primary-700 bg-primary-50 rounded-full">
+                    <span className="inline-block px-3 py-1 text-xs font-medium text-console-200 bg-console-850 rounded-full">
                       {post.category}
                     </span>
-                    <span className="text-sm text-stone-500">
+                    <span className="text-sm text-console-400">
                       {post.readTime}
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold text-stone-900 mb-3 group-hover:text-primary-600 transition-colors">
+                  <h3 className="text-xl font-bold text-console-50 mb-3 group-hover:text-safe-400 transition-colors">
                     {post.title}
                   </h3>
-                  <p className="text-stone-600 mb-4 line-clamp-3">
+                  <p className="text-console-200 mb-4 line-clamp-3">
                     {post.description}
                   </p>
                   <div className="flex items-center justify-between">
                     <time
-                      className="text-sm text-stone-500"
+                      className="text-sm text-console-400"
                       dateTime={post.date}
                     >
                       {formatDate(post.date)}
                     </time>
-                    <span className="text-primary-600 font-medium group-hover:text-primary-700">
+                    <span className="text-safe-400 font-medium group-hover:text-console-200">
                       Read more →
                     </span>
                   </div>
@@ -162,7 +162,7 @@ export default function BlogPage() {
       {/* All Posts */}
       {regularPosts.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-2xl font-bold text-stone-900 mb-8">
+          <h2 className="text-2xl font-bold text-console-50 mb-8">
             All Articles
           </h2>
           <div className="space-y-6">
@@ -170,31 +170,31 @@ export default function BlogPage() {
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="group block bg-white rounded-lg shadow-xs hover:shadow-md transition-shadow border border-stone-200 p-6"
+                className="group block bg-console-900 rounded-lg shadow-xs hover:shadow-md transition-shadow border border-console-700 p-6"
               >
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <span className="inline-block px-3 py-1 text-xs font-medium text-primary-700 bg-primary-50 rounded-full">
+                      <span className="inline-block px-3 py-1 text-xs font-medium text-console-200 bg-console-850 rounded-full">
                         {post.category}
                       </span>
-                      <span className="text-sm text-stone-500">
+                      <span className="text-sm text-console-400">
                         {post.readTime}
                       </span>
                     </div>
-                    <h3 className="text-xl font-bold text-stone-900 mb-2 group-hover:text-primary-600 transition-colors">
+                    <h3 className="text-xl font-bold text-console-50 mb-2 group-hover:text-safe-400 transition-colors">
                       {post.title}
                     </h3>
-                    <p className="text-stone-600">{post.description}</p>
+                    <p className="text-console-200">{post.description}</p>
                   </div>
                   <div className="flex items-center gap-4 md:flex-col md:items-end">
                     <time
-                      className="text-sm text-stone-500"
+                      className="text-sm text-console-400"
                       dateTime={post.date}
                     >
                       {formatDate(post.date)}
                     </time>
-                    <span className="text-primary-600 font-medium group-hover:text-primary-700">
+                    <span className="text-safe-400 font-medium group-hover:text-console-200">
                       Read more →
                     </span>
                   </div>
@@ -206,18 +206,18 @@ export default function BlogPage() {
       )}
 
       {/* CTA Section */}
-      <section className="bg-linear-to-br from-primary-800 to-primary-900 py-16">
+      <section className="bg-linear-to-br from-console-900 to-console-950 py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
             Discover Your AI Risk Level
           </h2>
-          <p className="text-primary-100 text-lg mb-8">
+          <p className="text-console-200 text-lg mb-8">
             Take our 2-minute quiz to identify your biggest AI vulnerabilities
             and get a personalized action plan.
           </p>
           <Link
             href="/quiz"
-            className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors shadow-lg"
+            className="inline-block bg-console-900 text-console-200 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-console-850 transition-colors shadow-lg"
           >
             Run the Agent Exposure Check →
           </Link>
@@ -225,7 +225,7 @@ export default function BlogPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-stone-400 py-12">
+      <footer className="bg-console-900 text-console-400 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
@@ -292,7 +292,7 @@ export default function BlogPage() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-stone-800 mt-8 pt-8 text-sm text-center">
+          <div className="border-t border-console-700 mt-8 pt-8 text-sm text-center">
             <p>
               &copy; {new Date().getFullYear()} InspectAgents. All rights
               reserved.

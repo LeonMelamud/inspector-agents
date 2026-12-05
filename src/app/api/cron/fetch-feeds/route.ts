@@ -9,7 +9,8 @@ import { cleanupStale } from '@/lib/threats/store';
  * GET /api/cron/fetch-feeds/ — read every threat feed and store new items, then refresh the
  * pages that show them. Called every 2 hours by the Vercel schedule (vercel.json) with
  * `Authorization: Bearer <CRON_SECRET>`. Fails closed: 401 when the secret is unset or wrong.
- * Each run also drops stale rejected items and expired rate-limit rows (cleanupStale).
+ * Each run also applies retention (cleanupStale): reports older than 90 days, stale rejected items
+ * and expired rate-limit rows are deleted.
  */
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;

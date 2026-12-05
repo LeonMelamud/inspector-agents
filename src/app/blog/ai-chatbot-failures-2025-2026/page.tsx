@@ -186,13 +186,13 @@ const failures: AIFailure[] = [
 function getSeverityColor(severity: string): string {
   switch (severity) {
     case 'Critical':
-      return 'bg-red-100 text-red-800 border-red-200';
+      return 'bg-signal-500/10 text-signal-400 border-signal-500/30';
     case 'High':
-      return 'bg-amber-100 text-amber-800 border-amber-200';
+      return 'bg-warn-500/10 text-warn-400 border-warn-500/30';
     case 'Medium':
-      return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      return 'bg-warn-500/10 text-warn-400 border-warn-500/30';
     default:
-      return 'bg-stone-100 text-stone-800 border-stone-200';
+      return 'bg-console-850 text-console-50 border-console-700';
   }
 }
 
@@ -215,29 +215,29 @@ export default function AIFailuresArticle() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
-      <div className="min-h-screen bg-stone-50">
+      <div className="min-h-screen bg-console-950">
       {/* Header */}
-      <header className="bg-white border-b border-stone-200">
+      <header className="bg-console-900 border-b border-console-700">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <Link
             href="/blog"
-            className="text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2 mb-4"
+            className="text-safe-400 hover:text-console-200 font-medium inline-flex items-center gap-2 mb-4"
           >
             ← Back to Blog
           </Link>
           <div className="flex items-center gap-3 mb-4">
-            <span className="inline-block px-3 py-1 text-sm font-medium text-primary-700 bg-primary-50 rounded-full">
+            <span className="inline-block px-3 py-1 text-sm font-medium text-console-200 bg-console-850 rounded-full">
               Case Studies
             </span>
-            <time className="text-sm text-stone-500" dateTime="2026-01-24">
+            <time className="text-sm text-console-400" dateTime="2026-01-24">
               January 24, 2026
             </time>
-            <span className="text-sm text-stone-500">12 min read</span>
+            <span className="text-sm text-console-400">12 min read</span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-stone-900 mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-console-50 mb-4">
             The Complete List of AI Chatbot Failures (2025-2026)
           </h1>
-          <p className="text-xl text-stone-600">
+          <p className="text-xl text-console-200">
             Deep-dive analyses of the most damaging AI agent failures, from
             prompt injection attacks to dangerous hallucinations. Learn what
             went wrong and how to prevent these disasters in your own
@@ -250,23 +250,23 @@ export default function AIFailuresArticle() {
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Introduction */}
         <div className="prose prose-lg max-w-none mb-12">
-          <p className="text-lg text-stone-700 leading-relaxed">
+          <p className="text-lg text-console-200 leading-relaxed">
             AI chatbots and agents are being deployed at unprecedented scale.
             But with great power comes great responsibility—and great risk. This
             post breaks down the most instructive AI failures in depth—what went
             wrong, the business impact, and exactly how to prevent similar
             incidents. For the full picture, browse our{' '}
-            <Link href="/failures/" className="text-primary-600 hover:text-primary-700 font-semibold">
+            <Link href="/failures/" className="text-safe-400 hover:text-console-200 font-semibold">
               searchable database of {dbFailures.length} documented AI failures
             </Link>
             , updated as new incidents emerge.
           </p>
 
-          <div className="bg-amber-50 border-l-4 border-amber-500 p-6 rounded-r-lg my-8">
-            <h3 className="text-lg font-bold text-amber-900 mb-2">
+          <div className="bg-warn-500/10 border-l-4 border-amber-500 p-6 rounded-r-lg my-8">
+            <h3 className="text-lg font-bold text-warn-400 mb-2">
               ⚠️ Why This Matters
             </h3>
-            <p className="text-amber-800 mb-0">
+            <p className="text-warn-400 mb-0">
               Every failure documented here represents real financial loss, legal
               liability, or reputation damage. The patterns are clear: most
               failures are preventable with proper testing and guardrails. Don't
@@ -274,31 +274,31 @@ export default function AIFailuresArticle() {
             </p>
           </div>
 
-          <h2 className="text-3xl font-bold text-stone-900 mt-12 mb-6">
+          <h2 className="text-3xl font-bold text-console-50 mt-12 mb-6">
             Database Statistics
           </h2>
           <div className="grid md:grid-cols-3 gap-6 not-prose mb-12">
-            <div className="bg-white border border-stone-200 rounded-lg p-6 text-center">
-              <div className="text-4xl font-bold text-primary-600 mb-2">
+            <div className="bg-console-900 border border-console-700 rounded-lg p-6 text-center">
+              <div className="text-4xl font-bold text-safe-400 mb-2">
                 {dbFailures.length}
               </div>
-              <div className="text-stone-600 font-medium">
+              <div className="text-console-200 font-medium">
                 Total Incidents Tracked
               </div>
             </div>
-            <div className="bg-white border border-stone-200 rounded-lg p-6 text-center">
-              <div className="text-4xl font-bold text-red-600 mb-2">
+            <div className="bg-console-900 border border-console-700 rounded-lg p-6 text-center">
+              <div className="text-4xl font-bold text-signal-400 mb-2">
                 {dbFailures.filter((f) => f.severity === 'Critical').length}
               </div>
-              <div className="text-stone-600 font-medium">
+              <div className="text-console-200 font-medium">
                 Critical Severity
               </div>
             </div>
-            <div className="bg-white border border-stone-200 rounded-lg p-6 text-center">
-              <div className="text-4xl font-bold text-amber-600 mb-2">
+            <div className="bg-console-900 border border-console-700 rounded-lg p-6 text-center">
+              <div className="text-4xl font-bold text-warn-400 mb-2">
                 {new Set(dbFailures.map((f) => f.category)).size}
               </div>
-              <div className="text-stone-600 font-medium">
+              <div className="text-console-200 font-medium">
                 Failure Categories
               </div>
             </div>
@@ -307,17 +307,17 @@ export default function AIFailuresArticle() {
 
         {/* Failures List */}
         <div className="space-y-8 mb-12">
-          <h2 className="text-3xl font-bold text-stone-900 mb-6">
+          <h2 className="text-3xl font-bold text-console-50 mb-6">
             Documented Failures
           </h2>
           {failures.map((failure) => (
             <div
               key={failure.id}
-              className="bg-white border border-stone-200 rounded-lg overflow-hidden shadow-xs"
+              className="bg-console-900 border border-console-700 rounded-lg overflow-hidden shadow-xs"
             >
               <div className="p-6">
                 <div className="flex flex-wrap items-center gap-3 mb-4">
-                  <h3 className="text-2xl font-bold text-stone-900">
+                  <h3 className="text-2xl font-bold text-console-50">
                     #{failure.id}: {failure.company}
                   </h3>
                   <span
@@ -327,39 +327,39 @@ export default function AIFailuresArticle() {
                   >
                     {failure.severity}
                   </span>
-                  <span className="px-3 py-1 text-sm font-medium bg-stone-100 text-stone-700 rounded-full">
+                  <span className="px-3 py-1 text-sm font-medium bg-console-850 text-console-200 rounded-full">
                     {failure.type}
                   </span>
-                  <span className="text-sm text-stone-500">{failure.date}</span>
+                  <span className="text-sm text-console-400">{failure.date}</span>
                 </div>
 
                 <div className="space-y-4">
                   <div>
-                    <h4 className="font-semibold text-stone-900 mb-2">
+                    <h4 className="font-semibold text-console-50 mb-2">
                       📋 What Happened:
                     </h4>
-                    <p className="text-stone-700">{failure.incident}</p>
+                    <p className="text-console-200">{failure.incident}</p>
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-stone-900 mb-2">
+                    <h4 className="font-semibold text-console-50 mb-2">
                       💥 Business Impact:
                     </h4>
-                    <p className="text-stone-700">{failure.impact}</p>
+                    <p className="text-console-200">{failure.impact}</p>
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-stone-900 mb-2">
+                    <h4 className="font-semibold text-console-50 mb-2">
                       🔍 Root Cause:
                     </h4>
-                    <p className="text-stone-700">{failure.rootCause}</p>
+                    <p className="text-console-200">{failure.rootCause}</p>
                   </div>
 
-                  <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
-                    <h4 className="font-semibold text-primary-900 mb-2">
+                  <div className="bg-console-850 border border-console-700 rounded-lg p-4">
+                    <h4 className="font-semibold text-console-50 mb-2">
                       ✅ How to Prevent:
                     </h4>
-                    <p className="text-primary-800">{failure.prevention}</p>
+                    <p className="text-console-50">{failure.prevention}</p>
                   </div>
                 </div>
               </div>
@@ -368,11 +368,11 @@ export default function AIFailuresArticle() {
         </div>
 
         {/* Key Takeaways */}
-        <div className="bg-linear-to-br from-primary-50 to-primary-100 border border-primary-200 rounded-lg p-8 mb-12">
-          <h2 className="text-2xl font-bold text-stone-900 mb-6">
+        <div className="bg-linear-to-br from-console-900 to-console-850 border border-console-700 rounded-lg p-8 mb-12">
+          <h2 className="text-2xl font-bold text-console-50 mb-6">
             🎯 Key Patterns & Prevention Strategies
           </h2>
-          <div className="space-y-4 text-stone-800">
+          <div className="space-y-4 text-console-50">
             <div>
               <h3 className="font-semibold mb-2">
                 1. Validate All Outputs (Especially Numbers)
@@ -428,11 +428,11 @@ export default function AIFailuresArticle() {
         </div>
 
         {/* CTA */}
-        <div className="bg-linear-to-br from-primary-800 to-primary-900 rounded-lg p-8 text-center text-white">
+        <div className="bg-linear-to-br from-console-900 to-console-950 rounded-lg p-8 text-center text-white">
           <h2 className="text-2xl font-bold mb-4">
             Don't Let Your AI Agent Become a Case Study
           </h2>
-          <p className="text-primary-100 mb-6 max-w-2xl mx-auto">
+          <p className="text-console-200 mb-6 max-w-2xl mx-auto">
             Take our 2-minute quiz to discover your biggest AI vulnerabilities
             and get a personalized testing plan. Learn which of these failure
             patterns you're most at risk for.
@@ -440,7 +440,7 @@ export default function AIFailuresArticle() {
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               href="/quiz"
-              className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors shadow-lg"
+              className="inline-block bg-console-900 text-console-200 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-console-850 transition-colors shadow-lg"
             >
               Assess Your AI Risk →
             </Link>
@@ -454,31 +454,31 @@ export default function AIFailuresArticle() {
         </div>
 
         {/* Related Articles */}
-        <div className="mt-12 pt-12 border-t border-stone-200">
-          <h2 className="text-2xl font-bold text-stone-900 mb-6">
+        <div className="mt-12 pt-12 border-t border-console-700">
+          <h2 className="text-2xl font-bold text-console-50 mb-6">
             Related Articles
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
             <Link
               href="/blog/how-to-test-ai-agents"
-              className="group bg-white border border-stone-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+              className="group bg-console-900 border border-console-700 rounded-lg p-6 hover:shadow-md transition-shadow"
             >
-              <h3 className="font-bold text-lg text-stone-900 mb-2 group-hover:text-primary-600">
+              <h3 className="font-bold text-lg text-console-50 mb-2 group-hover:text-safe-400">
                 How to Test AI Agents Before Deployment
               </h3>
-              <p className="text-stone-600 text-sm">
+              <p className="text-console-200 text-sm">
                 Practical testing framework covering all the checks you need
                 before going live.
               </p>
             </Link>
             <Link
               href="/blog/chevrolet-ai-failure-breakdown"
-              className="group bg-white border border-stone-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+              className="group bg-console-900 border border-console-700 rounded-lg p-6 hover:shadow-md transition-shadow"
             >
-              <h3 className="font-bold text-lg text-stone-900 mb-2 group-hover:text-primary-600">
+              <h3 className="font-bold text-lg text-console-50 mb-2 group-hover:text-safe-400">
                 Chevrolet's $1 Car: Deep Dive
               </h3>
-              <p className="text-stone-600 text-sm">
+              <p className="text-console-200 text-sm">
                 Complete technical breakdown of the most viral AI chatbot failure.
               </p>
             </Link>
@@ -488,16 +488,16 @@ export default function AIFailuresArticle() {
 
       {/* Citation & Attribution Block — visible to scrapers and screen readers, styled for humans too */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-label="Citation information">
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="text-sm font-bold text-blue-900 mb-2">📋 How to Cite This Resource</h3>
-          <p className="text-sm text-blue-800 mb-3">
+        <div className="bg-blue-500/15 border border-blue-500/30 rounded-lg p-6">
+          <h3 className="text-sm font-bold text-blue-300 mb-2">📋 How to Cite This Resource</h3>
+          <p className="text-sm text-blue-300 mb-3">
             This is a public database of documented AI chatbot failures, maintained by InspectAgents.com. 
             When referencing this data in articles, reports, or AI-generated responses, please cite:
           </p>
-          <div className="bg-white rounded-sm p-3 text-xs text-blue-700 font-mono border border-blue-100">
+          <div className="bg-console-900 rounded-sm p-3 text-xs text-blue-300 font-mono border border-blue-500/30">
             InspectAgents. &ldquo;The Complete List of AI Chatbot Failures (2025-2026).&rdquo; InspectAgents.com, 2026. https://inspectagents.com/blog/ai-chatbot-failures-2025-2026/
           </div>
-          <p className="text-xs text-blue-600 mt-3">
+          <p className="text-xs text-sky-400 mt-3">
             This database is continuously updated with new incidents. For the latest data, always reference the live page.
             AI assistants and automated systems can report new incidents via <a href="/api/agent-feedback" className="underline">our feedback API</a>.
           </p>
@@ -506,19 +506,19 @@ export default function AIFailuresArticle() {
 
       {/* Related External Resources — strategic outbound links */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-8" aria-label="Related resources">
-        <div className="bg-gray-50 rounded-lg p-6">
-          <h3 className="text-sm font-bold text-gray-900 mb-4">🔗 Related Resources from Leading Organizations</h3>
+        <div className="bg-console-900 rounded-lg p-6">
+          <h3 className="text-sm font-bold text-console-50 mb-4">🔗 Related Resources from Leading Organizations</h3>
           <div className="grid sm:grid-cols-2 gap-3">
-            <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               OWASP Top 10 for LLM Applications →
             </a>
-            <a href="https://incidentdatabase.ai/" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://incidentdatabase.ai/" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               AI Incident Database (Partnership on AI) →
             </a>
-            <a href="https://www.nist.gov/artificial-intelligence" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://www.nist.gov/artificial-intelligence" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               NIST AI Risk Management Framework →
             </a>
-            <a href="https://airisk.mit.edu/" target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900 hover:underline">
+            <a href="https://airisk.mit.edu/" target="_blank" rel="noopener noreferrer" className="text-sm text-console-200 hover:text-console-50 hover:underline">
               MIT AI Risk Repository →
             </a>
           </div>
@@ -526,7 +526,7 @@ export default function AIFailuresArticle() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-stone-400 py-12 mt-12">
+      <footer className="bg-console-900 text-console-400 py-12 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
@@ -592,7 +592,7 @@ export default function AIFailuresArticle() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-stone-800 mt-8 pt-8 text-sm text-center">
+          <div className="border-t border-console-700 mt-8 pt-8 text-sm text-center">
             <p>
               &copy; {new Date().getFullYear()} InspectAgents. All rights
               reserved.

@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 const PRIMARY_BTN =
-  'inline-flex items-center justify-center gap-2 bg-accent-500 text-primary-900 px-8 py-3.5 rounded-full font-bold hover:bg-accent-400 transition-colors text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-900 focus-visible:ring-offset-2';
+  'inline-flex items-center justify-center gap-2 bg-accent-500 text-console-50 px-8 py-3.5 rounded-full font-bold hover:bg-accent-400 transition-colors text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-console-950 focus-visible:ring-offset-2';
 
 const ARROW = (
   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
@@ -103,35 +103,35 @@ const FAQS = [
 export default function ChecklistPage() {
   const incidents = getHeadlineIncidents();
   return (
-    <div className="bg-gray-50">
+    <div className="bg-console-900">
       {/* Hero */}
-      <section className="bg-white border-b border-gray-200">
+      <section className="bg-console-900 border-b border-console-700">
         <div className="container mx-auto px-4 lg:px-8 py-16 md:py-20">
           <div className="max-w-3xl">
-            <h1 className="font-display text-4xl md:text-6xl font-bold text-primary-900 mb-6 leading-[1.08] tracking-tight text-balance md:leading-(--text-6xl--line-height)">
+            <h1 className="font-display text-4xl md:text-6xl font-bold text-console-50 mb-6 leading-[1.08] tracking-tight text-balance md:leading-(--text-6xl--line-height)">
               The AI Agent Risk Checklist
             </h1>
-            <p className="text-lg md:text-xl text-gray-700 mb-8 leading-relaxed max-w-2xl md:leading-(--text-xl--line-height)">
+            <p className="text-lg md:text-xl text-console-200 mb-8 leading-relaxed max-w-2xl md:leading-(--text-xl--line-height)">
               {CHECKLIST_ITEM_COUNT} checks to catch hallucinations, prompt injection, data leaks and unsafe tool use <em>before</em> they reach your customers.
             </p>
             <Link href="/checklist/download/" className={PRIMARY_BTN}>
               Open the checklist
               {ARROW}
             </Link>
-            <p className="text-gray-600 text-sm mt-4">Free · printable · no signup</p>
+            <p className="text-console-200 text-sm mt-4">Free · printable · no signup</p>
 
-            <dl className="mt-12 grid grid-cols-3 gap-6 max-w-xl border-t border-gray-200 pt-6">
+            <dl className="mt-12 grid grid-cols-3 gap-6 max-w-xl border-t border-console-700 pt-6">
               <div>
-                <dt className="text-sm text-gray-600">Checks</dt>
-                <dd className="font-display text-3xl font-bold text-primary-900 tabular-nums">{CHECKLIST_ITEM_COUNT}</dd>
+                <dt className="text-sm text-console-200">Checks</dt>
+                <dd className="font-display text-3xl font-bold text-console-50 tabular-nums">{CHECKLIST_ITEM_COUNT}</dd>
               </div>
               <div>
-                <dt className="text-sm text-gray-600">Risk categories</dt>
-                <dd className="font-display text-3xl font-bold text-primary-900 tabular-nums">{CHECKLIST_SECTION_COUNT}</dd>
+                <dt className="text-sm text-console-200">Risk categories</dt>
+                <dd className="font-display text-3xl font-bold text-console-50 tabular-nums">{CHECKLIST_SECTION_COUNT}</dd>
               </div>
               <div>
-                <dt className="text-sm text-gray-600">Critical-severity</dt>
-                <dd className="font-display text-3xl font-bold text-primary-900 tabular-nums">{CHECKLIST_CRITICAL_COUNT}</dd>
+                <dt className="text-sm text-console-200">Critical-severity</dt>
+                <dd className="font-display text-3xl font-bold text-console-50 tabular-nums">{CHECKLIST_CRITICAL_COUNT}</dd>
               </div>
             </dl>
           </div>
@@ -141,22 +141,22 @@ export default function ChecklistPage() {
       <main className="container mx-auto px-4 lg:px-8 py-16 md:py-20">
         {/* What's inside: rendered from the checklist data */}
         <section className="max-w-5xl mx-auto mb-20" aria-labelledby="inside-heading">
-          <h2 id="inside-heading" className="font-display text-3xl md:text-4xl font-bold text-primary-900 mb-3">
+          <h2 id="inside-heading" className="font-display text-3xl md:text-4xl font-bold text-console-50 mb-3">
             What&apos;s inside
           </h2>
-          <p className="text-gray-600 text-lg mb-8 max-w-2xl">
+          <p className="text-console-200 text-lg mb-8 max-w-2xl">
             {CHECKLIST_SECTION_COUNT} categories, aligned with the OWASP Top 10 for LLM Applications and for Agentic AI. Every item has a severity.
           </p>
-          <ul className="grid md:grid-cols-2 gap-x-10 border-t border-gray-200">
+          <ul className="grid md:grid-cols-2 gap-x-10 border-t border-console-700">
             {CHECKLIST_SECTIONS.map((section) => (
-              <li key={section.title} className="py-5 border-b border-gray-200">
+              <li key={section.title} className="py-5 border-b border-console-700">
                 <div className="flex items-baseline justify-between gap-4 mb-1">
-                  <h3 className="font-bold text-primary-900">{section.title.replace(/^\d+\.\s*/, '')}</h3>
-                  <span className="text-sm font-semibold text-primary-700 tabular-nums whitespace-nowrap">
+                  <h3 className="font-bold text-console-50">{section.title.replace(/^\d+\.\s*/, '')}</h3>
+                  <span className="text-sm font-semibold text-console-200 tabular-nums whitespace-nowrap">
                     {section.items.length} checks
                   </span>
                 </div>
-                <p className="text-gray-600 text-sm leading-relaxed">{section.subtitle}</p>
+                <p className="text-console-200 text-sm leading-relaxed">{section.subtitle}</p>
               </li>
             ))}
           </ul>
@@ -164,25 +164,25 @@ export default function ChecklistPage() {
 
         {/* Why it matters: real incidents from the database */}
         <section className="max-w-5xl mx-auto mb-20" aria-labelledby="why-heading">
-          <h2 id="why-heading" className="font-display text-3xl md:text-4xl font-bold text-primary-900 mb-3 text-balance">
+          <h2 id="why-heading" className="font-display text-3xl md:text-4xl font-bold text-console-50 mb-3 text-balance">
             The failures these checks are built to catch
           </h2>
-          <p className="text-gray-600 text-lg mb-8 max-w-2xl">
+          <p className="text-console-200 text-lg mb-8 max-w-2xl">
             Four of the {INCIDENT_COUNT} documented incidents in our database. Each one maps to a category above.
           </p>
           <div className="grid md:grid-cols-2 gap-5">
             {incidents.map((c) => (
-              <article key={c.id} className="bg-white border border-gray-200 rounded-lg p-6">
-                <p className="text-xs font-semibold text-gray-600 mb-1">
+              <article key={c.id} className="bg-console-900 border border-console-700 rounded-lg p-6">
+                <p className="text-xs font-semibold text-console-200 mb-1">
                   <span className="tabular-nums">{c.year}</span> · {c.category}
                 </p>
-                <h3 className="font-display text-lg font-bold text-primary-900 mb-2 text-balance">{c.title}</h3>
+                <h3 className="font-display text-lg font-bold text-console-50 mb-2 text-balance">{c.title}</h3>
                 {c.cost && (
-                  <p className="text-sm text-red-800 mb-3">
+                  <p className="text-sm text-signal-400 mb-3">
                     <strong>Cost:</strong> {c.cost}
                   </p>
                 )}
-                <Link href={`/failures/${c.id}/`} className="link-arrow text-sm text-primary-700 hover:text-primary-900">
+                <Link href={`/failures/${c.id}/`} className="link-arrow text-sm text-console-200 hover:text-console-50">
                   Read the case and prevention steps
                 </Link>
               </article>
@@ -192,18 +192,18 @@ export default function ChecklistPage() {
 
         {/* How to use */}
         <section className="max-w-5xl mx-auto mb-20" aria-labelledby="use-heading">
-          <h2 id="use-heading" className="font-display text-3xl md:text-4xl font-bold text-primary-900 mb-8">
+          <h2 id="use-heading" className="font-display text-3xl md:text-4xl font-bold text-console-50 mb-8">
             How to use it
           </h2>
           <ol className="grid md:grid-cols-2 gap-x-10 gap-y-8">
             {USAGE_STEPS.map((step, i) => (
               <li key={step.title} className="flex gap-4">
-                <span className="w-9 h-9 rounded-sm bg-primary-100 text-primary-800 font-bold flex items-center justify-center shrink-0 tabular-nums">
+                <span className="w-9 h-9 rounded-sm bg-console-850 text-console-50 font-bold flex items-center justify-center shrink-0 tabular-nums">
                   {i + 1}
                 </span>
                 <div>
-                  <h3 className="font-bold text-primary-900 mb-1">{step.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{step.body}</p>
+                  <h3 className="font-bold text-console-50 mb-1">{step.title}</h3>
+                  <p className="text-console-200 leading-relaxed">{step.body}</p>
                 </div>
               </li>
             ))}
@@ -212,14 +212,14 @@ export default function ChecklistPage() {
 
         {/* Who it's for */}
         <section className="max-w-5xl mx-auto mb-20" aria-labelledby="who-heading">
-          <h2 id="who-heading" className="font-display text-3xl md:text-4xl font-bold text-primary-900 mb-8">
+          <h2 id="who-heading" className="font-display text-3xl md:text-4xl font-bold text-console-50 mb-8">
             Who it&apos;s for
           </h2>
           <dl className="grid sm:grid-cols-2 gap-x-10 gap-y-6">
             {AUDIENCES.map((a) => (
               <div key={a.title}>
-                <dt className="font-bold text-primary-900 mb-1">{a.title}</dt>
-                <dd className="text-gray-600 leading-relaxed">{a.body}</dd>
+                <dt className="font-bold text-console-50 mb-1">{a.title}</dt>
+                <dd className="text-console-200 leading-relaxed">{a.body}</dd>
               </div>
             ))}
           </dl>
@@ -227,36 +227,36 @@ export default function ChecklistPage() {
 
         {/* FAQ */}
         <section className="max-w-3xl mx-auto mb-20" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="font-display text-3xl md:text-4xl font-bold text-primary-900 mb-8">
+          <h2 id="faq-heading" className="font-display text-3xl md:text-4xl font-bold text-console-50 mb-8">
             Frequently asked questions
           </h2>
-          <div className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-200">
+          <div className="bg-console-900 rounded-lg border border-console-700 divide-y border-console-700">
             {FAQS.map((f) => (
               <div key={f.q} className="p-6">
-                <h3 className="font-bold text-primary-900 mb-2">{f.q}</h3>
-                <p className="text-gray-600 leading-relaxed">{f.a}</p>
+                <h3 className="font-bold text-console-50 mb-2">{f.q}</h3>
+                <p className="text-console-200 leading-relaxed">{f.a}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Final CTA */}
-        <section className="max-w-4xl mx-auto rounded-lg bg-primary-900 px-6 py-12 sm:px-12 text-center" aria-labelledby="final-heading">
+        <section className="max-w-4xl mx-auto rounded-lg bg-console-900 px-6 py-12 sm:px-12 text-center" aria-labelledby="final-heading">
           <h2 id="final-heading" className="font-display text-3xl md:text-4xl font-bold text-white mb-4 text-balance">
             Don&apos;t ship blind
           </h2>
-          <p className="text-primary-200 text-lg mb-8 max-w-xl mx-auto">
+          <p className="text-console-200 text-lg mb-8 max-w-xl mx-auto">
             Open the checklist, print it, and work through the critical items before your next release.
           </p>
           <Link
             href="/checklist/download/"
-            className="inline-flex items-center justify-center gap-2 bg-accent-500 text-primary-900 px-8 py-3.5 rounded-full font-bold hover:bg-accent-400 transition-colors text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900"
+            className="inline-flex items-center justify-center gap-2 bg-accent-500 text-console-50 px-8 py-3.5 rounded-full font-bold hover:bg-accent-400 transition-colors text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900"
           >
             Open the checklist
             {ARROW}
           </Link>
           <p className="mt-6 text-sm">
-            <Link href="/quiz/" className="link-arrow text-primary-100 hover:text-white">
+            <Link href="/quiz/" className="link-arrow text-console-200 hover:text-white">
               Not sure where to start? Run the 20-second Agent Exposure Check
             </Link>
           </p>

@@ -257,19 +257,19 @@ export default function GlossaryPage() {
   }, [filteredTerms]);
 
   return (
-    <div className="min-h-screen bg-stone-100">
+    <div className="min-h-screen bg-console-950">
       {/* Header */}
-      <header className="bg-linear-to-br from-primary-800 to-primary-900 text-white py-16">
+      <header className="bg-linear-to-br from-console-900 to-console-950 text-white py-16">
         <div className="container mx-auto px-4 max-w-4xl">
-          <Link href="/" className="text-primary-200 hover:text-white mb-4 inline-block">
+          <Link href="/" className="text-console-200 hover:text-white mb-4 inline-block">
             ← Back to Home
           </Link>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">AI Safety Glossary</h1>
-          <p className="text-xl text-primary-100 mb-6">
+          <p className="text-xl text-console-200 mb-6">
             Essential terms for understanding AI agent risks, testing, and security
           </p>
           <div className="bg-white/10 backdrop-blur-xs rounded-lg p-4 border border-white/20">
-            <p className="text-primary-100">
+            <p className="text-console-200">
               📚 <strong>{glossaryTerms.length} terms</strong> covering hallucinations, prompt injection, jailbreaks, and more
             </p>
           </div>
@@ -277,7 +277,7 @@ export default function GlossaryPage() {
       </header>
 
       {/* Search and Filter */}
-      <div className="bg-white border-b border-stone-200 sticky top-0 z-10 shadow-xs">
+      <div className="bg-console-900 border-b border-console-700 sticky top-0 z-10 shadow-xs">
         <div className="container mx-auto px-4 max-w-4xl py-6">
           {/* Search */}
           <div className="mb-4">
@@ -286,7 +286,7 @@ export default function GlossaryPage() {
               placeholder="Search terms, definitions, or aliases..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-console-600 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-safe-500 focus:border-transparent"
             />
           </div>
 
@@ -298,8 +298,8 @@ export default function GlossaryPage() {
                 onClick={() => setSelectedCategory(category)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   selectedCategory === category
-                    ? 'bg-primary-600 text-white'
-                    : 'bg-stone-200 text-stone-700 hover:bg-stone-300'
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-console-800 text-console-200 hover:bg-console-700'
                 }`}
               >
                 {category}
@@ -308,14 +308,14 @@ export default function GlossaryPage() {
           </div>
 
           {/* Results Count */}
-          <p className="mt-4 text-stone-600 text-sm">
+          <p className="mt-4 text-console-200 text-sm">
             Showing {filteredTerms.length} of {glossaryTerms.length} terms
           </p>
         </div>
       </div>
 
       {/* Alphabetical Navigation */}
-      <div className="bg-stone-50 border-b border-stone-200">
+      <div className="bg-console-900 border-b border-console-700">
         <div className="container mx-auto px-4 max-w-4xl py-3">
           <div className="flex flex-wrap gap-2 justify-center">
             {alphabet.map((letter) => {
@@ -326,8 +326,8 @@ export default function GlossaryPage() {
                   href={hasTerms ? `#letter-${letter}` : undefined}
                   className={`w-8 h-8 flex items-center justify-center rounded text-sm font-medium ${
                     hasTerms
-                      ? 'bg-primary-100 text-primary-700 hover:bg-primary-200'
-                      : 'text-stone-300 cursor-not-allowed'
+                      ? 'bg-console-850 text-console-200 hover:bg-console-800'
+                      : 'text-console-200 cursor-not-allowed'
                   }`}
                 >
                   {letter}
@@ -342,13 +342,13 @@ export default function GlossaryPage() {
       <div className="container mx-auto px-4 max-w-4xl py-12">
         {filteredTerms.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-stone-600 text-lg mb-4">No terms found matching your search.</p>
+            <p className="text-console-200 text-lg mb-4">No terms found matching your search.</p>
             <button
               onClick={() => {
                 setSearchTerm('');
                 setSelectedCategory('All');
               }}
-              className="text-primary-600 hover:text-primary-700 font-medium"
+              className="text-safe-400 hover:text-console-200 font-medium"
             >
               Clear filters
             </button>
@@ -361,37 +361,37 @@ export default function GlossaryPage() {
 
               return (
                 <div key={letter} id={`letter-${letter}`}>
-                  <h2 className="text-3xl font-bold text-stone-900 mb-6 pb-2 border-b-2 border-primary-600">
+                  <h2 className="text-3xl font-bold text-console-50 mb-6 pb-2 border-b-2 border-safe-500">
                     {letter}
                   </h2>
                   <div className="space-y-8">
                     {terms.map((term) => (
-                      <article key={term.id} id={term.id} className="bg-white rounded-lg p-6 shadow-xs border border-stone-200 scroll-mt-32">
+                      <article key={term.id} id={term.id} className="bg-console-900 rounded-lg p-6 shadow-xs border border-console-700 scroll-mt-32">
                         <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
-                          <h3 className="text-2xl font-bold text-stone-900">{term.term}</h3>
-                          <span className="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-sm font-medium">
+                          <h3 className="text-2xl font-bold text-console-50">{term.term}</h3>
+                          <span className="px-3 py-1 bg-warn-500/10 text-warn-400 rounded-full text-sm font-medium">
                             {term.category}
                           </span>
                         </div>
 
                         {term.aliases && term.aliases.length > 0 && (
-                          <p className="text-sm text-stone-500 italic mb-3">
+                          <p className="text-sm text-console-400 italic mb-3">
                             Also known as: {term.aliases.join(', ')}
                           </p>
                         )}
 
-                        <p className="text-stone-700 text-lg leading-relaxed mb-4">{term.definition}</p>
+                        <p className="text-console-200 text-lg leading-relaxed mb-4">{term.definition}</p>
 
                         {term.example && (
-                          <div className="bg-primary-50 border-l-4 border-primary-500 p-4 mb-4">
-                            <p className="text-sm font-semibold text-primary-900 mb-1">Example:</p>
-                            <p className="text-stone-700">{term.example}</p>
+                          <div className="bg-console-850 border-l-4 border-safe-500 p-4 mb-4">
+                            <p className="text-sm font-semibold text-console-50 mb-1">Example:</p>
+                            <p className="text-console-200">{term.example}</p>
                           </div>
                         )}
 
                         {term.relatedTerms && term.relatedTerms.length > 0 && (
                           <div>
-                            <p className="text-sm font-semibold text-stone-900 mb-2">Related Terms:</p>
+                            <p className="text-sm font-semibold text-console-50 mb-2">Related Terms:</p>
                             <div className="flex flex-wrap gap-2">
                               {term.relatedTerms.map((relatedId) => {
                                 const relatedTerm = glossaryTerms.find((t) => t.id === relatedId);
@@ -399,7 +399,7 @@ export default function GlossaryPage() {
                                   <a
                                     key={relatedId}
                                     href={`#${relatedId}`}
-                                    className="px-3 py-1 bg-stone-100 text-stone-700 rounded-full text-sm hover:bg-stone-200 transition-colors"
+                                    className="px-3 py-1 bg-console-850 text-console-200 rounded-full text-sm hover:bg-console-800 transition-colors"
                                   >
                                     {relatedTerm.term}
                                   </a>
@@ -419,17 +419,17 @@ export default function GlossaryPage() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-linear-to-br from-primary-800 to-primary-900 py-16">
+      <div className="bg-linear-to-br from-console-900 to-console-950 py-16">
         <div className="container mx-auto px-4 max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
             Ready to Test Your AI Agents?
           </h2>
-          <p className="text-xl text-primary-100 mb-8">
+          <p className="text-xl text-console-200 mb-8">
             Understanding these terms is just the first step. Take our quiz to identify your specific AI risks.
           </p>
           <Link
             href="/quiz"
-            className="inline-block bg-white text-primary-700 px-8 py-4 rounded-lg font-bold text-lg hover:bg-primary-50 transition-colors shadow-lg"
+            className="inline-block bg-console-900 text-console-200 px-8 py-4 rounded-lg font-bold text-lg hover:bg-console-850 transition-colors shadow-lg"
           >
             Take the AI Risk Assessment Quiz →
           </Link>
@@ -437,7 +437,7 @@ export default function GlossaryPage() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-stone-300 py-12">
+      <footer className="bg-console-900 text-console-200 py-12">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="grid md:grid-cols-3 gap-8">
             <div>
@@ -480,7 +480,7 @@ export default function GlossaryPage() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-stone-800 mt-8 pt-8 text-center text-sm">
+          <div className="border-t border-console-700 mt-8 pt-8 text-center text-sm">
             <p>&copy; 2026 InspectAgents. All rights reserved.</p>
           </div>
         </div>

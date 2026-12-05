@@ -1,23 +1,23 @@
 export function getSeverityColor(severity: string) {
   switch (severity) {
-    case 'Critical': return 'bg-red-100 text-red-800 border-red-300';
-    case 'High': return 'bg-orange-100 text-orange-800 border-orange-300';
-    case 'Medium': return 'bg-amber-100 text-amber-800 border-amber-300';
-    case 'Low': return 'bg-green-100 text-green-800 border-green-300';
-    default: return 'bg-stone-100 text-stone-800 border-stone-300';
+    case 'Critical': return 'bg-signal-500/10 text-signal-400 border-signal-500/30';
+    case 'High': return 'bg-warn-500/10 text-warn-400 border-warn-500/30';
+    case 'Medium': return 'bg-warn-500/10 text-warn-400 border-warn-500/30';
+    case 'Low': return 'bg-safe-500/10 text-safe-400 border-safe-500/30';
+    default: return 'bg-console-850 text-console-50 border-console-600';
   }
 }
 
 export function getCategoryColor(category: string) {
   const colors: { [key: string]: string } = {
-    'Hallucination': 'bg-purple-100 text-purple-800',
-    'Prompt Injection': 'bg-red-100 text-red-800',
-    'Security': 'bg-blue-100 text-blue-800',
-    'Bias': 'bg-pink-100 text-pink-800',
-    'Jailbreak': 'bg-orange-100 text-orange-800',
-    'Misinformation': 'bg-yellow-100 text-yellow-800',
-    'Privacy': 'bg-indigo-100 text-indigo-800',
-    'Safety': 'bg-red-100 text-red-800'
+    'Hallucination': 'bg-purple-500/15 text-purple-300',
+    'Prompt Injection': 'bg-signal-500/10 text-signal-400',
+    'Security': 'bg-blue-500/15 text-blue-300',
+    'Bias': 'bg-pink-500/15 text-pink-300',
+    'Jailbreak': 'bg-warn-500/10 text-warn-400',
+    'Misinformation': 'bg-warn-500/10 text-warn-400',
+    'Privacy': 'bg-indigo-500/15 text-indigo-300',
+    'Safety': 'bg-signal-500/10 text-signal-400'
   };
-  return colors[category] || 'bg-stone-100 text-stone-800';
+  return colors[category] || 'bg-console-850 text-console-50';
 }
