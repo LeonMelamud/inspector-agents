@@ -16,7 +16,10 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 export const metadata: Metadata = {
   metadataBase: new URL('https://inspectagents.com'),
   icons: {
-    icon: '/images/logo.png',
+    icon: [
+      { url: '/images/logo-icon.svg', type: 'image/svg+xml' },
+      { url: '/images/logo.png', type: 'image/png', sizes: '200x200' },
+    ],
     apple: '/images/logo-300.png',
   },
   title: {
