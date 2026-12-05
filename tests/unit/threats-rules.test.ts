@@ -21,6 +21,17 @@ describe('text helpers (ported from the Robots pipeline)', () => {
   it('stripHtml removes scripts, styles and tags', () => {
     assert.equal(stripHtml('<p>Hi <script>bad()</script><b>there</b></p><style>x{}</style>'), 'Hi there');
   });
+  it('stripHtml leaves no markup behind: nested, spaced end tags, encoded brackets', () => {
+    assert.equal(stripHtml('a<script>bad()</script >b'), 'a b');
+    assert.equal(stripHtml('&lt;script&gt;alert(1)&lt;/script&gt; done'), 'script alert(1) /script done');
+    for (const out of [
+      stripHtml('<scr<script>x</script>ipt>alert(1)</script>'),
+      stripHtml('&#60;img src=x onerror=alert(1)&#62;'),
+      stripHtml('<<b>script>x'),
+    ]) {
+      assert.doesNotMatch(out, /[<>]/, out);
+    }
+  });
   it('truncate cuts at a word boundary', () => {
     assert.equal(truncate('one two three', 9), 'one two...');
     assert.equal(truncate('short', 10), 'short');

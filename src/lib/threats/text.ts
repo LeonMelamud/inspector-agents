@@ -36,14 +36,26 @@ export function truncate(text: string, max: number): string {
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
 
+/**
+ * Plain text from feed HTML. Tags are removed until none are left (so nested or broken markup
+ * cannot reassemble into a tag), and any `<` or `>` left after decoding entities becomes a space:
+ * the result never contains markup, whatever renders it.
+ */
 export function stripHtml(html: string): string {
   if (!html) return '';
-  return html
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<[^>]+>/g, ' ')
+  let text = html;
+  let previous: string;
+  do {
+    previous = text;
+    text = text
+      .replace(/<script\b[\s\S]*?<\/script\s*>/gi, ' ')
+      .replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ')
+      .replace(/<[^<>]*>/g, ' ');
+  } while (text !== previous);
+  return text
     .replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/g, (_, e: string) => ENTITIES[e] ?? ' ')
     .replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n)))
+    .replace(/[<>]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

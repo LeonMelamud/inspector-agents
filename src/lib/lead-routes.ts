@@ -25,7 +25,9 @@ export function requestPage(request: Request): string | null {
   if (!referer) return null;
   try {
     const url = new URL(referer);
-    return url.hostname.endsWith('inspectagents.com') || url.hostname === 'localhost' ? url.pathname : null;
+    const host = url.hostname;
+    const own = host === 'inspectagents.com' || host.endsWith('.inspectagents.com') || host === 'localhost';
+    return own ? url.pathname : null;
   } catch {
     return null;
   }
