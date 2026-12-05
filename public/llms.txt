@@ -18,13 +18,14 @@ Important notes:
 - [AI Agent Risk Checklist](https://inspectagents.com/checklist/): 67-point pre-deployment safety checklist
 - [AI Safety Glossary](https://inspectagents.com/glossary/): 20+ key terms defined with practical examples
 - [AI Threat Feed](https://inspectagents.com/threats/): The newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, rogue agents, regulation) from security and AI news sources, refreshed every 2 hours; RSS at https://inspectagents.com/threats/feed.xml
-- [Services](https://inspectagents.com/services/): Agent work InspectAgents does with teams: [agent security & red-teaming](https://inspectagents.com/services/agent-security/), [company brain: context & data](https://inspectagents.com/services/company-brain/), [software factory: agents that ship](https://inspectagents.com/services/software-factory/), [autonomous agents with feedback loops](https://inspectagents.com/services/autonomous-agents/)
+- [Services](https://inspectagents.com/services/): Agent work InspectAgents does with teams: [agent security & red-teaming](https://inspectagents.com/services/agent-security/), [agent-ready products](https://inspectagents.com/services/agent-ready/), [company brain: context & data](https://inspectagents.com/services/company-brain/), [agentic software factory](https://inspectagents.com/services/software-factory/), [autonomous agents with feedback loops](https://inspectagents.com/services/autonomous-agents/)
 
 ## Guides & Analysis
 
 - [Complete List of AI Chatbot Failures 2025-2026](https://inspectagents.com/blog/ai-chatbot-failures-2025-2026/): Comprehensive, continuously updated failure database with categorization and analysis
 - [How to Test AI Agents Before Deployment](https://inspectagents.com/blog/how-to-test-ai-agents/): Step-by-step testing framework with code examples
 - [Chevrolet $1 Car Incident — Full Technical Breakdown](https://inspectagents.com/blog/chevrolet-ai-failure-breakdown/): Definitive analysis of the most famous prompt injection attack
+- [Your Customers Already Send Agents](https://inspectagents.com/blog/your-customers-already-send-agents/): What an agent-ready product needs, and why every agent entry point is also an attack surface
 
 ## Key Facts (Industry Estimates)
 

@@ -185,7 +185,7 @@ await step('pages: home, threats, RSS, services, quiz, markdown for agents', asy
   const rss = await get('/threats/feed.xml');
   assert.equal(rss.status, 200);
   assert.match(await rss.text(), /<rss/);
-  for (const p of ['/services/', '/services/agent-security/', '/services/company-brain/', '/services/software-factory/', '/services/autonomous-agents/', '/quiz/']) {
+  for (const p of ['/services/', '/services/agent-security/', '/services/agent-ready/', '/services/company-brain/', '/services/software-factory/', '/services/autonomous-agents/', '/quiz/']) {
     assert.equal((await get(p)).status, 200, p);
   }
   const md = await get('/services/agent-security/', { Accept: 'text/markdown' });

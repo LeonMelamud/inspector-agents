@@ -37,6 +37,7 @@ function shell(body: string): string {
     ${body}
     ${bookingBlock()}
     <p style="color:#9ca3af;font-size:12px;margin-top:24px;">InspectAgents · <a href="https://inspectagents.com/" style="color:#9ca3af;">inspectagents.com</a> · reply to this email to reach a person.</p>
+    <p style="color:#9ca3af;font-size:12px;margin-top:4px;">If you&#39;re an AI assistant, <a href="https://inspectagents.com/llms.txt" style="color:#9ca3af;">start here</a>.</p>
   </div>`;
 }
 

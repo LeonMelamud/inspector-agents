@@ -58,6 +58,13 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <p className="text-console-200">{s.tldr}</p>
         </div>
 
+        {s.example && (
+          <figure className="mt-8 rounded-xl border border-warn-500/30 bg-warn-500/5 p-6">
+            <figcaption className="mb-1 font-mono text-xs uppercase tracking-[0.2em] text-warn-400">{s.example.label}</figcaption>
+            <p className="text-console-200">{s.example.text}</p>
+          </figure>
+        )}
+
         <ul className="mt-8 space-y-3">
           {s.bullets.map((b) => (
             <li key={b} className="flex gap-3 text-console-200">

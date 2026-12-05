@@ -5,9 +5,9 @@ import { ServiceIcon } from '@/components/home/ServiceIcon';
 import { BookCallButton } from '@/components/BookCallButton';
 
 export const metadata: Metadata = {
-  title: 'Services: agent security, company brain, software factory, autonomous agents',
+  title: 'Services: agent security, agent-ready products, company brain, agentic software factory, autonomous agents',
   description:
-    'Consulting calls for teams putting AI agents into production: agent security and red-teaming, company context and data, coding-agent software factories, and self-improving autonomous agents.',
+    'Consulting calls for teams putting AI agents into production: agent security and red-teaming, products your customers’ agents can use safely, company context and data, agentic software factories, and self-improving autonomous agents.',
   alternates: { canonical: 'https://inspectagents.com/services/' },
 };
 
