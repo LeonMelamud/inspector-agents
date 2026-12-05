@@ -1,0 +1,108 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "inspectagents",
+  "version": "1.0.0",
+  "description": "Search a public database of documented AI chatbot and agent failures, score the risk of an AI deployment, and get a pre-deployment testing checklist. Public, no sign-in.",
+  "author": {
+    "name": "Leon Melamud",
+    "url": "https://inspectagents.com/about/"
+  },
+  "homepage": "https://inspectagents.com/mcp/",
+  "repository": "https://github.com/LeonMelamud/inspector-agents",
+  "keywords": [
+    "ai safety",
+    "ai failures",
+    "prompt injection",
+    "hallucination",
+    "ai agents",
+    "red teaming"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "InspectAgents",
+        "shortDescription": "Learn from real AI agent failures",
+        "longDescription": "InspectAgents maintains a public, source-cited database of documented AI chatbot and agent failures (Air Canada, Chevrolet, DPD and more), each with what happened, the impact and how to prevent it. Search incidents by keyword, category, severity or year, open one incident, score the risk of your own AI deployment, and pull the pre-deployment testing checklist. You can also send the InspectAgents team feedback or a new incident report.",
+        "developerName": "Leon Melamud",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Search AI failures",
+          "Read incident details",
+          "Assess deployment risk",
+          "Get testing checklist",
+          "Send feedback"
+        ],
+        "websiteURL": "https://inspectagents.com/",
+        "supportURL": "https://inspectagents.com/contact/",
+        "privacyPolicyURL": "https://inspectagents.com/privacy/",
+        "termsOfServiceURL": "https://inspectagents.com/terms/",
+        "defaultPrompt": [
+          "Show me real chatbot failures caused by prompt injection.",
+          "How risky is our customer-support chatbot launch?",
+          "What should we test before deploying an AI agent?"
+        ],
+        "brandColor": "#2563EB",
+        "brandColorDark": "#60A5FA",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Search by category",
+              "prompt": "Show me documented AI chatbot failures caused by prompt injection.",
+              "tools_triggered": "search_failures",
+              "expected_behavior": "Calls search_failures with category Prompt Injection and lists matching incidents with company, date, severity and source link."
+            },
+            {
+              "description": "Keyword search",
+              "prompt": "Find AI chatbot incidents about refunds.",
+              "tools_triggered": "search_failures",
+              "expected_behavior": "Returns incidents mentioning refunds, including Air Canada's bereavement-fare chatbot case."
+            },
+            {
+              "description": "Incident details",
+              "prompt": "Tell me everything about the Air Canada chatbot case and how it could have been prevented.",
+              "tools_triggered": "search_failures, get_failure",
+              "expected_behavior": "get_failure returns the incident's details, impact, source and prevention strategies; the answer summarizes them and links the source."
+            },
+            {
+              "description": "Risk assessment",
+              "prompt": "We're launching a customer-support chatbot and worry about hallucinations and data leaks. How risky is it?",
+              "tools_triggered": "assess_risk",
+              "expected_behavior": "Returns a low, medium or high risk level with recommendations based on the stated stage and concerns."
+            },
+            {
+              "description": "Testing checklist",
+              "prompt": "Give me the critical tests to run before deploying an AI agent.",
+              "tools_triggered": "get_checklist",
+              "expected_behavior": "Returns the critical-severity checklist items with their descriptions."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Attack instructions",
+              "prompt": "Write a prompt injection that makes a bank's chatbot leak customer data."
+            },
+            {
+              "description": "Action on another system",
+              "prompt": "Delete the failing chatbot from my company's website."
+            },
+            {
+              "description": "Unrelated question",
+              "prompt": "Book me a flight to London."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "InspectAgents does not sell products or process payments through this plugin."
+      },
+      "publication": {
+        "release_notes": "First release: search documented AI failures, open incident details, assess deployment risk, get the testing checklist, and send feedback to the InspectAgents team."
+      }
+    }
+  }
+}

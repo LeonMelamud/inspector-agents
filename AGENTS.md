@@ -268,6 +268,9 @@ const { data } = await new InspectAgents().listFailures({ q: 'prompt injection',
 CLI: `inspectagents search "prompt injection"`, `inspectagents failure <id>`, `inspectagents checklist --severity critical`,
 `inspectagents feedback "<report>" --type incident --test`. Tests: `cd packages/inspectagents && npm test`.
 
+The ChatGPT plugin package is `distribution/chatgpt-plugin/` (zip its contents and upload at platform.openai.com/plugins;
+the listing's terms and privacy URLs must name the same publisher as the developer identity, Leon Melamud).
+
 The MCP Registry entries `com.inspectagents/failures` and `com.inspectagents/docs` live in `mcp-registry/`;
 publish a change with `mcp-publisher publish mcp-registry/<name>.server.json` after bumping its `version`.
 The registry verifies the domain with the Ed25519 public key in `public/.well-known/mcp-registry-auth`

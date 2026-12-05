@@ -32,7 +32,7 @@ export default function TermsPage() {
 
             <h2 className="font-display text-2xl font-bold text-primary-900 mt-10 mb-4">1. Acceptance of Terms</h2>
             <p className="text-gray-600 leading-relaxed mb-6">
-              By accessing and using the InspectAgents website at inspectagents.com (the &ldquo;Site&rdquo;), you accept and agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our Site.
+              InspectAgents is run by Leon Melamud, an independent developer. By accessing and using the InspectAgents website at inspectagents.com (the &ldquo;Site&rdquo;), its API and its MCP servers, you accept and agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our Site.
             </p>
 
             <h2 className="font-display text-2xl font-bold text-primary-900 mt-10 mb-4">2. Description of Service</h2>
@@ -99,7 +99,7 @@ export default function TermsPage() {
 
             <h2 className="font-display text-2xl font-bold text-primary-900 mt-10 mb-4">12. Contact</h2>
             <p className="text-gray-600 leading-relaxed mb-6">
-              If you have questions about these Terms of Service, please reach out via our <a href="https://www.linkedin.com/in/leon-melamud" target="_blank" rel="noopener noreferrer" className="text-primary-700 hover:text-primary-900 underline">LinkedIn profile</a>.
+              If you have questions about these Terms of Service, email Leon Melamud at <a href="mailto:hello@inspectagents.com" className="text-primary-700 hover:text-primary-900 underline">hello@inspectagents.com</a> or reach out on <a href="https://www.linkedin.com/in/leon-melamud" target="_blank" rel="noopener noreferrer" className="text-primary-700 hover:text-primary-900 underline">LinkedIn</a>.
             </p>
 
             <div className="border-t border-gray-200 mt-12 pt-8">
