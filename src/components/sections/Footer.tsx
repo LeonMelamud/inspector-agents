@@ -13,7 +13,7 @@ export function Footer() {
             <p className="text-primary-300 text-sm leading-relaxed">Making AI agent testing accessible, practical, and transparent for every business.</p>
           </div>
           <div>
-            <h4 className="font-bold text-accent-400 text-sm tracking-wide uppercase mb-4">Resources</h4>
+            <h3 className="font-bold text-accent-400 text-sm tracking-wide uppercase mb-4">Resources</h3>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/quiz" className="text-primary-300 hover:text-white transition-colors">Agent Exposure Check</Link></li>
               <li><Link href="/failures" className="text-primary-300 hover:text-white transition-colors">Failures Database</Link></li>
@@ -28,7 +28,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-accent-400 text-sm tracking-wide uppercase mb-4">Company</h4>
+            <h3 className="font-bold text-accent-400 text-sm tracking-wide uppercase mb-4">Company</h3>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/about" className="text-primary-300 hover:text-white transition-colors">About</Link></li>
               <li><a href="https://www.linkedin.com/in/leon-melamud" className="text-primary-300 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
@@ -38,7 +38,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-accent-400 text-sm tracking-wide uppercase mb-4">Legal</h4>
+            <h3 className="font-bold text-accent-400 text-sm tracking-wide uppercase mb-4">Legal</h3>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/privacy" className="text-primary-300 hover:text-white transition-colors">Privacy Policy</Link></li>
               <li><Link href="/terms" className="text-primary-300 hover:text-white transition-colors">Terms of Service</Link></li>
