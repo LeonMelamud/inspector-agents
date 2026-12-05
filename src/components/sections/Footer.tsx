@@ -17,6 +17,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/quiz" className="text-primary-300 hover:text-white transition-colors">Agent Exposure Check</Link></li>
               <li><Link href="/failures" className="text-primary-300 hover:text-white transition-colors">Failures Database</Link></li>
+              <li><Link href="/threats" className="text-primary-300 hover:text-white transition-colors">Live Threats</Link></li>
               <li><Link href="/blog" className="text-primary-300 hover:text-white transition-colors">Blog</Link></li>
               <li><Link href="/glossary" className="text-primary-300 hover:text-white transition-colors">Glossary</Link></li>
               <li><Link href="/checklist" className="text-primary-300 hover:text-white transition-colors">Testing Checklist</Link></li>

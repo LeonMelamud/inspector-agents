@@ -7,15 +7,10 @@ import { track } from '@vercel/analytics';
 import { getBookingUrl } from '@/lib/booking';
 
 const NAV_LINKS = [
-  { href: '/threats', label: 'Live Threats' },
+  // Only what leads to a sale. Everything else (threats, blog, checklist, docs, GitHub, about) is in the footer.
   { href: '/services', label: 'Services' },
-  { href: '/failures', label: 'Failures Database' },
-  { href: '/checklist', label: 'Checklist' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/docs', label: 'API Docs' },
-  { href: '/about', label: 'About' },
-  // The public repo (AGENTS.md at its root): linked first in the page so agents find it
-  { href: 'https://github.com/LeonMelamud/inspector-agents', label: 'GitHub' },
+  { href: '/quiz', label: 'Exposure Check' },
+  { href: '/failures', label: 'AI Failures' },
 ] as const;
 
 export function Navbar() {
