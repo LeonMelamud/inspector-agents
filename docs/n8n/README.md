@@ -1,22 +1,27 @@
 # n8n gateway for InspectAgents: owner runbook
 
 The site sends every lead and every visitor email to one n8n webhook. n8n sends the mail from
-the owner's Gmail and logs a row in a Google Sheet. This repo is public: the webhook URL,
+the owner's Gmail and logs a row in an n8n data table. This repo is public: the webhook URL,
 the secret and every address live only in n8n and in Vercel environment variables.
 
-## 1. Mailbox: receive mail at @inspectagents.com (Cloudflare, 5 minutes)
+## 1. Mailbox: receive mail at @inspectagents.com (Resend receiving + n8n)
 
-1. Cloudflare dashboard → inspectagents.com → **Email** → **Email Routing** → *Get started* /
-   *Enable*. Accept the MX and TXT records it adds.
-2. **Destination addresses** → add your personal Gmail → click the link in the verification email.
-3. **Routing rules** → custom address `hello@inspectagents.com` → *Send to* your Gmail.
-4. **Catch-all** → *Send to* your Gmail (any address@inspectagents.com now reaches you; use it
-   for third-party sign-ups that require a company address).
-5. Check: `dig MX inspectagents.com +short` shows Cloudflare's `route*.mx.cloudflare.net`.
+The domain is already verified in Resend for sending; receiving uses the same Resend domain.
 
-Optional, to reply *as* hello@: Gmail → Settings → Accounts → *Send mail as* → add
-`hello@inspectagents.com`, SMTP server `smtp.resend.com`, port 465, user `resend`, password a
-Resend API key with sending access (the domain is already verified in Resend).
+1. Resend → Domains → inspectagents.com → enable **Receiving**. Resend asks for one record:
+   `MX  @  receive.forge.rmta.net  priority 10`. Add it in Cloudflare DNS (DNS only, not proxied).
+   It is the domain's only root MX, so every address @inspectagents.com is received by Resend.
+2. Resend → Inboxes → create `hello@inspectagents.com` (from name "InspectAgents"). Mail to it is
+   kept in that inbox; you can reply from there as hello@.
+3. n8n workflow "InspectAgents mailbox": **Webhook** (POST, a long random path, respond
+   immediately) → **IF** `body.type === 'email.received'` and `body.data.email_id` looks like an id →
+   **HTTP Request** GET `https://api.resend.com/emails/receiving/{email_id}` with a Resend API key →
+   **Gmail → Send** to your personal address, HTML = a From/To/Date header plus the original
+   HTML (or the escaped text), *Reply-To* = the original sender. The body always comes from the
+   Resend API by id, so a forged webhook call can only fetch a real email.
+4. Resend → Webhooks → add the n8n production URL for the event `email.received`.
+5. Check: `dig MX inspectagents.com +short` shows `receive.forge.rmta.net`; Resend → Domains
+   shows receiving *verified*; a mail to hello@ lands in your Gmail within a minute.
 
 ## 2. Secrets
 
