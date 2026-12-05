@@ -32,7 +32,7 @@ export default function PrivacyPage() {
 
             <h2 className="font-display text-2xl font-bold text-primary-900 mt-10 mb-4">1. Introduction</h2>
             <p className="text-gray-600 leading-relaxed mb-6">
-              InspectAgents (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website at inspectagents.com (the &ldquo;Site&rdquo;).
+              InspectAgents (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) is run by Leon Melamud, an independent developer, who is responsible for the information described here. We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website at inspectagents.com (the &ldquo;Site&rdquo;).
             </p>
 
             <h2 className="font-display text-2xl font-bold text-primary-900 mt-10 mb-4">2. Information We Collect</h2>
@@ -104,7 +104,7 @@ export default function PrivacyPage() {
 
             <h2 className="font-display text-2xl font-bold text-primary-900 mt-10 mb-4">11. Contact Us</h2>
             <p className="text-gray-600 leading-relaxed mb-6">
-              If you have questions about this Privacy Policy, please reach out via our <a href="https://www.linkedin.com/in/leon-melamud" target="_blank" rel="noopener noreferrer" className="text-primary-700 hover:text-primary-900 underline">LinkedIn profile</a>.
+              If you have questions about this Privacy Policy, email Leon Melamud at <a href="mailto:hello@inspectagents.com" className="text-primary-700 hover:text-primary-900 underline">hello@inspectagents.com</a> or reach out on <a href="https://www.linkedin.com/in/leon-melamud" target="_blank" rel="noopener noreferrer" className="text-primary-700 hover:text-primary-900 underline">LinkedIn</a>.
             </p>
 
             <div className="border-t border-gray-200 mt-12 pt-8">
