@@ -185,6 +185,14 @@ await step('pages: home, threats, RSS, services, quiz, markdown for agents', asy
   const rss = await get('/threats/feed.xml');
   assert.equal(rss.status, 200);
   assert.match(await rss.text(), /<rss/);
+  const hub = await get('/threats/prompt-injection/');
+  assert.equal(hub.status, 200, '/threats/prompt-injection/');
+  assert.match(await hub.text(), /"@type":"CollectionPage"/);
+  const hubRss = await get('/threats/prompt-injection/feed.xml');
+  assert.equal(hubRss.status, 200);
+  assert.match(await hubRss.text(), /<rss/);
+  assert.equal((await get('/threats/nope/')).status, 404);
+  assert.equal((await get('/threats/data-leak/', { Accept: 'text/markdown' })).status, 200, 'markdown for a topic hub');
   for (const p of ['/services/', '/services/agent-security/', '/services/agent-ready/', '/services/company-brain/', '/services/software-factory/', '/services/autonomous-agents/', '/quiz/']) {
     assert.equal((await get(p)).status, 200, p);
   }

@@ -13,6 +13,7 @@ last-updated: "2026-12-04"
 
 - **Agent Exposure Check** — five questions score what your agent can do, what it can reach and who can steer it, then match it to real documented incidents: https://inspectagents.com/#check
 - **Live threat feed** — AI attacks, jailbreaks, data leaks and agent incidents collected from security and AI news sources, refreshed every 2 hours: https://inspectagents.com/threats/ (RSS: https://inspectagents.com/threats/feed.xml)
+- **Threat topic pages** — explanation, defenses, documented incidents and newest reports per topic: [prompt injection](https://inspectagents.com/threats/prompt-injection/), [jailbreaks](https://inspectagents.com/threats/jailbreak/), [supply chain: MCP & plugins](https://inspectagents.com/threats/supply-chain/), [deepfake & fraud](https://inspectagents.com/threats/deepfake-fraud/), [regulation & lawsuits](https://inspectagents.com/threats/regulation/), [data leaks](https://inspectagents.com/threats/data-leak/), [hallucination harm](https://inspectagents.com/threats/hallucination/), [agents gone rogue](https://inspectagents.com/threats/agent-rogue/), [AI-powered attacks](https://inspectagents.com/threats/ai-attack/)
 - **Free 20-minute agent-security call** — https://inspectagents.com/contact/?topic=call
 
 ## Services
