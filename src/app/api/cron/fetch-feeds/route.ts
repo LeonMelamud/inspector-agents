@@ -4,7 +4,8 @@ import { isAuthorizedCron } from '@/lib/cron-auth';
 import { isDbConfigured } from '@/lib/db';
 import { ingestFeeds } from '@/lib/threats/ingest';
 import { cleanupStale, threatTopicStats } from '@/lib/threats/store';
-import { changedTopics, topicUrl } from '@/lib/threats/topics';
+import { changedTopics, pingTargets } from '@/lib/threats/topics';
+import { loadAllTopicSummaries } from '@/lib/threats/topic-view';
 import { pingIndexNow } from '@/lib/indexnow';
 
 /**
@@ -42,7 +43,8 @@ async function handle(request: Request) {
     const changed = await threatTopicStats()
       .then((stats) => changedTopics(stats, runStart))
       .catch(() => []);
-    indexNow = await pingIndexNow(['https://inspectagents.com/threats/', ...changed.map(topicUrl)]);
+    const summaries = await loadAllTopicSummaries();
+    indexNow = await pingIndexNow(pingTargets(changed, summaries.map((t) => ({ id: t.topic.id, indexable: t.indexable }))));
   }
   console.log(
     `[threats] ${summary.sourcesProcessed} feeds, ${summary.stored} stored, ${summary.rejected} rejected, ` +

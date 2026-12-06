@@ -18,6 +18,8 @@ export interface ThreatTopic {
   label: string;
   /** H1 and the start of the <title>. */
   heading: string;
+  /** Plain noun for visible headings ("Newest <noun> reports"); labels carry brackets and ampersands. */
+  noun: string;
   /** The question the answer block answers, used as its heading. */
   question: string;
   metaDescription: string;
@@ -37,6 +39,7 @@ type TopicText = Omit<ThreatTopic, 'id' | 'label'>;
 const TEXT: Record<ThreatCategory, TopicText> = {
   'prompt-injection': {
     heading: 'Prompt injection attacks: latest reports and documented incidents',
+    noun: 'prompt injection',
     question: 'What is prompt injection?',
     metaDescription: 'What prompt injection is, how attackers use it against AI agents, how to defend, plus the newest reports and documented incidents.',
     answer:
@@ -62,6 +65,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   jailbreak: {
     heading: 'AI jailbreaks: latest reports and documented incidents',
+    noun: 'jailbreak',
     question: 'What is an AI jailbreak?',
     metaDescription: 'How AI jailbreaks bypass model guardrails, why they matter for chatbots and agents, how to defend, plus the newest reports.',
     answer:
@@ -87,6 +91,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   'supply-chain': {
     heading: 'AI supply-chain attacks (MCP servers, plugins, packages): latest reports',
+    noun: 'AI supply-chain attack',
     question: 'What is an AI supply-chain attack?',
     metaDescription: 'Attacks through MCP servers, AI plugins, extensions, models and packages: how they work, how to defend, and the newest reports.',
     answer:
@@ -113,6 +118,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   'deepfake-fraud': {
     heading: 'AI deepfake fraud and voice-clone scams: latest reports',
+    noun: 'deepfake fraud',
     question: 'What is deepfake fraud?',
     metaDescription: 'How criminals use deepfake video, voice cloning and AI impersonation for fraud, how to defend, and the newest reports.',
     answer:
@@ -139,6 +145,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   regulation: {
     heading: 'AI regulation, lawsuits and fines: latest reports',
+    noun: 'AI regulation and lawsuit',
     question: 'Who is liable when AI causes harm?',
     metaDescription: 'Lawsuits, fines, court rulings and new rules for AI chatbots and agents: what they mean for deployers, plus the newest reports.',
     answer:
@@ -165,6 +172,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   'data-leak': {
     heading: 'AI data leaks: latest reports and documented incidents',
+    noun: 'AI data leak',
     question: 'What is an AI data leak?',
     metaDescription: 'How AI chatbots and agents leak personal data, secrets and conversations, how to prevent it, plus the newest reports and incidents.',
     answer:
@@ -191,6 +199,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   hallucination: {
     heading: 'AI hallucination harm: documented incidents and latest reports',
+    noun: 'AI hallucination',
     question: 'What is an AI hallucination?',
     metaDescription: 'When AI makes things up: invented citations, policies and facts that caused real harm. How to reduce it, plus documented incidents.',
     answer:
@@ -216,6 +225,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   'agent-rogue': {
     heading: 'AI agents gone rogue: latest reports and documented incidents',
+    noun: 'rogue agent',
     question: 'What does it mean when an AI agent goes rogue?',
     metaDescription: 'AI agents that deleted data, spent money or acted without approval: what went wrong, how to prevent it, plus the newest reports.',
     answer:
@@ -242,6 +252,7 @@ const TEXT: Record<ThreatCategory, TopicText> = {
   },
   'ai-attack': {
     heading: 'AI-powered cyberattacks: latest reports',
+    noun: 'AI-powered attack',
     question: 'What is an AI-powered cyberattack?',
     metaDescription: 'How attackers use AI for hacking, malware and exploits, and attacks on AI systems themselves: the newest reports and how to defend.',
     answer:
@@ -262,7 +273,8 @@ const TEXT: Record<ThreatCategory, TopicText> = {
         a: 'Yes. Agents are attacked through prompt injection, malicious tools and stolen credentials, and a compromised agent can be used to reach the data and systems it was trusted with.',
       },
     ],
-    failureCategories: ['Security'],
+    failureCategories: [],
+    failurePattern: /attack|\bhack|exploit|malware|espionage|weaponi[sz]|\bsteal|\bRCE\b|\bSSRF\b|\bCVE-/i,
     service: 'agent-security',
   },
 };
@@ -304,4 +316,13 @@ export function changedTopics(stats: TopicStat[], since: Date): ThreatCategory[]
   return stats
     .filter((s) => getThreatTopic(s.category) && s.latestFetchedAt && s.latestFetchedAt.getTime() >= since.getTime())
     .map((s) => s.category as ThreatCategory);
+}
+
+/**
+ * URLs to tell IndexNow about after a feed run: the feed page, plus the changed hubs that are
+ * indexable (a noindex hub is never submitted).
+ */
+export function pingTargets(changed: ThreatCategory[], summaries: Array<{ id: ThreatCategory; indexable: boolean }>): string[] {
+  const indexable = new Set(summaries.filter((s) => s.indexable).map((s) => s.id));
+  return [`${SITE}/threats/`, ...changed.filter((id) => indexable.has(id)).map(topicUrl)];
 }

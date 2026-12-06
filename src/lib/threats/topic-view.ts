@@ -1,35 +1,31 @@
 /**
- * Everything a topic hub page (and its metadata, RSS and sitemap entry) shows, read safely:
- * a missing database gives a hub with no reports, never an error.
+ * Topic hub data read safely (a missing database gives hubs with no reports, never an error),
+ * for the hub pages, the sitemap and the feed run's IndexNow ping.
  */
 import { cache } from 'react';
-import type { AIFailure } from '@/app/failures/types';
 import { FEED_RETENTION_DAYS } from '@/lib/threats/store';
 import { getThreatFeed } from '@/lib/threats/feed-view';
-import { getThreatTopic, isTopicIndexable, matchingFailures, type ThreatTopic } from '@/lib/threats/topics';
-import type { ThreatView } from '@/lib/threats/view';
+import { THREAT_TOPICS, getThreatTopic, type ThreatTopic } from '@/lib/threats/topics';
+import { summarizeTopic, type TopicSummary } from '@/lib/threats/topic-summary';
 
-export const HUB_REPORT_LIMIT = 30;
+/** Reports read per topic: the store's maximum. A topic at this many shows its count as "100+". */
+export const TOPIC_FETCH_LIMIT = 100;
 
-export interface TopicPageData {
-  topic: ThreatTopic;
-  reports: ThreatView[];
-  incidents: AIFailure[];
-  indexable: boolean;
-  /** Newest report's date, or null with no reports. */
-  updatedAt: string | null;
+export interface TopicPageData extends TopicSummary {
+  /** True when the read hit TOPIC_FETCH_LIMIT, so the real count may be higher. */
+  countCapped: boolean;
+}
+
+async function load(topic: ThreatTopic): Promise<TopicPageData> {
+  const fetched = await getThreatFeed({ category: topic.id, limit: TOPIC_FETCH_LIMIT, sinceDays: FEED_RETENTION_DAYS });
+  return { ...summarizeTopic(topic, fetched), countCapped: fetched.length >= TOPIC_FETCH_LIMIT };
 }
 
 export const loadTopicPage = cache(async (id: string): Promise<TopicPageData | null> => {
   const topic = getThreatTopic(id);
-  if (!topic) return null;
-  const reports = await getThreatFeed({ category: topic.id, limit: HUB_REPORT_LIMIT, sinceDays: FEED_RETENTION_DAYS });
-  const incidents = matchingFailures(topic.id);
-  return {
-    topic,
-    reports,
-    incidents,
-    indexable: isTopicIndexable(reports.length, incidents.length),
-    updatedAt: reports[0]?.publishedAt ?? null,
-  };
+  return topic ? load(topic) : null;
 });
+
+export async function loadAllTopicSummaries(): Promise<TopicPageData[]> {
+  return Promise.all(THREAT_TOPICS.map(load));
+}

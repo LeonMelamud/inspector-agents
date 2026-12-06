@@ -9,7 +9,10 @@ import {
   matchingFailures,
   TOPIC_INDEX_MIN,
   topicUrl,
+  pingTargets,
 } from '@/lib/threats/topics';
+import { summarizeTopic, HUB_REPORT_LIMIT } from '@/lib/threats/topic-summary';
+import { matchesCategoryRule } from '@/lib/threats/classify';
 import { jsonLdHtml } from '@/lib/json-ld';
 import { renderThreatRss } from '@/lib/threats/rss';
 import { pingIndexNow, INDEXNOW_KEY } from '@/lib/indexnow';
@@ -78,6 +81,58 @@ describe('threat topics', () => {
       since,
     );
     assert.deepEqual(changed, ['data-leak']);
+  });
+});
+
+describe('topic summaries (what a hub, the sitemap and IndexNow agree on)', () => {
+  const rogue = (n: number, title: string) => ({ ...item({ id: n, title, category: 'agent-rogue', categoryLabel: 'Agent gone rogue', summary: '' }) });
+
+  it('matchesCategoryRule is false for items that only reached a category as the fallback', () => {
+    assert.equal(matchesCategoryRule('agent-rogue', 'Anthropic, OpenAI confirm flaws in cryptography securing the internet'), false);
+    assert.equal(matchesCategoryRule('agent-rogue', 'Coding agent deleted a production database'), true);
+    assert.equal(matchesCategoryRule('nope', 'anything'), false);
+  });
+
+  it('drops fallback items, counts every matching report and shows at most HUB_REPORT_LIMIT', () => {
+    const reports = [
+      ...Array.from({ length: 35 }, (_, i) => rogue(i + 1, `Agent deleted files ${i}`)),
+      rogue(99, 'Anthropic confirms flaws in cryptography'),
+    ];
+    const s = summarizeTopic(getThreatTopic('agent-rogue')!, reports);
+    assert.equal(s.reportCount, 35, 'the count is not capped by the display limit');
+    assert.equal(s.reports.length, HUB_REPORT_LIMIT);
+    assert.ok(!s.reports.some((r) => r.id === 99), 'fallback item is not listed');
+    assert.equal(s.indexable, true);
+    assert.equal(s.updatedAt, reports[0].publishedAt);
+  });
+
+  it('a hub whose only reports are fallbacks is indexed only on its documented incidents', () => {
+    const s = summarizeTopic(getThreatTopic('agent-rogue')!, [rogue(1, 'Anthropic confirms flaws in cryptography')]);
+    assert.equal(s.reportCount, 0);
+    assert.equal(s.updatedAt, null);
+    assert.equal(s.indexable, isTopicIndexable(0, matchingFailures('agent-rogue').length));
+  });
+
+  it('pingTargets sends the feed page plus changed hubs that are indexable, never a noindex hub', () => {
+    const summaries = [
+      { id: 'data-leak' as const, indexable: true },
+      { id: 'jailbreak' as const, indexable: false },
+    ];
+    assert.deepEqual(pingTargets(['data-leak', 'jailbreak'], summaries), [
+      'https://inspectagents.com/threats/',
+      'https://inspectagents.com/threats/data-leak/',
+    ]);
+    assert.deepEqual(pingTargets([], summaries), ['https://inspectagents.com/threats/']);
+  });
+
+  it('every topic has a plain noun for visible headings (no brackets or ampersands from labels)', () => {
+    for (const t of THREAT_TOPICS) assert.match(t.noun, /^[A-Za-z][A-Za-z -]+$/, t.id);
+  });
+
+  it('AI-attack incidents are attacks, not every security failure', () => {
+    const ids = matchingFailures('ai-attack').map((f) => f.id);
+    assert.ok(!ids.includes('replit-agent-deletes-prod-db'));
+    assert.ok(ids.length >= 3);
   });
 });
 

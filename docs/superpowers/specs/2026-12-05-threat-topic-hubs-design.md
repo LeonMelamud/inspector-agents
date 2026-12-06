@@ -1,8 +1,10 @@
 # Threat topic hubs, structured data and IndexNow: design (short)
 
 Approved by Leon in chat, 2026-12-05: "You can merge and you can build a SEO plan. Don't ask me any more
-questions. Just build it with the best practices." The plan he approved was the one proposed earlier that day:
-topic hubs, structured data, sitemap freshness, and telling Bing about new pages after each news run (IndexNow).
+questions. Just build it with the best practices." That answered a message proposing topic hubs, structured data
+and sitemap freshness, and asking whether to also tell Bing about new pages after each news run (IndexNow). He did
+not answer the IndexNow question by name; including it is the builder's call under "best practices". It is one
+call in the cron route, so it is easy to remove.
 
 ## Intent
 The threat feed refreshes every 2 hours, but today it is one page (`/threats/`) whose content is other sites'
@@ -36,8 +38,11 @@ an agent asking "latest prompt injection attacks" or "AI deepfake fraud cases" l
 - C: only structured data on `/threats/`. Cheapest, but one URL can't match many topic queries.
 
 ## Design
-- `src/lib/threats/topics.ts`: per category: title, meta description, answer (40-60 words), defenses, FAQ,
-  matching failure categories, related service. `isTopicIndexable(reports, incidents)` (>= 5).
+- `src/lib/threats/topics.ts`: per category: title, noun, question, meta description, answer (40-60 words),
+  defenses, FAQ, matching failures (by category or title pattern), related service. `isTopicIndexable(reports, incidents)` (>= 5).
+- `src/lib/threats/topic-summary.ts`: `summarizeTopic()`, the one rule the hub, sitemap and IndexNow share. It drops
+  items that reached a category only as the classifier's fallback ('agent-rogue' when no rule matches), counts all
+  matching reports and lists at most 30.
 - `src/lib/threats/store.ts`: `threatTopicStats({ sinceDays, now })` → per category: published count, newest
   `published_at`, newest `fetched_at`.
 - `src/lib/threats/rss.ts`: `renderThreatRss()` shared by both feeds.
@@ -45,7 +50,8 @@ an agent asking "latest prompt injection attacks" or "AI deepfake fraud cases" l
 - `src/app/threats/[category]/page.tsx` (`dynamicParams = false`, `generateStaticParams` = 9 ids, `revalidate = 600`).
 - `src/lib/indexnow.ts`: `pingIndexNow(urls, { fetchImpl, env })`: no-op unless `VERCEL_ENV === 'production'`;
   5 s timeout; never throws. Key file `public/<key>.txt`.
-- Cron route: on `stored > 0`, `revalidatePath('/threats/[category]', 'page')` + feeds + sitemap, then ping.
+- Cron route: on `stored > 0`, `revalidatePath('/threats/[category]', 'page')` + feeds + sitemap, then ping
+  `/threats/` and the changed hubs that are indexable (`pingTargets`); a noindex hub is never submitted.
 - Markdown twins: `hasPageMarkdown` / `renderPageMarkdown` accept `/threats/<valid category>`.
 
 ## Left to the builder

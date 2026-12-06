@@ -1,5 +1,6 @@
-import { THREAT_TOPICS, getThreatTopic, topicUrl } from '@/lib/threats/topics';
-import { FEED_CADENCE, getThreatFeed } from '@/lib/threats/feed-view';
+import { THREAT_TOPICS, topicUrl } from '@/lib/threats/topics';
+import { FEED_CADENCE } from '@/lib/threats/feed-view';
+import { loadTopicPage } from '@/lib/threats/topic-view';
 import { renderThreatRss, RSS_HEADERS } from '@/lib/threats/rss';
 
 /** GET /threats/<topic>/feed.xml — RSS 2.0 of the newest 20 reports in one topic. */
@@ -11,9 +12,11 @@ export function generateStaticParams() {
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ category: string }> }) {
-  const topic = getThreatTopic((await params).category);
-  if (!topic) return new Response('Not found', { status: 404 });
-  const items = await getThreatFeed({ category: topic.id, limit: 20 });
+  const data = await loadTopicPage((await params).category);
+  if (!data) return new Response('Not found', { status: 404 });
+  const { topic } = data;
+  // Same reports as the hub page: items that reached the topic only as the classifier's fallback are left out.
+  const items = data.reports.slice(0, 20);
   const xml = renderThreatRss({
     items,
     title: `InspectAgents: ${topic.label} reports`,

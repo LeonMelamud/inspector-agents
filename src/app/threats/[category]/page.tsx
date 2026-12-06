@@ -44,7 +44,7 @@ function formatDate(iso: string): string {
 export default async function ThreatTopicPage({ params }: { params: Promise<{ category: string }> }) {
   const data = await loadTopicPage((await params).category);
   if (!data) notFound();
-  const { topic, reports, incidents, updatedAt } = data;
+  const { topic, reports, reportCount, countCapped, incidents, updatedAt } = data;
   const url = topicUrl(topic.id);
   const service = getService(topic.service);
   const others = THREAT_TOPICS.filter((t) => t.id !== topic.id);
@@ -63,7 +63,7 @@ export default async function ThreatTopicPage({ params }: { params: Promise<{ ca
       about: { '@type': 'Thing', name: topic.label },
       mainEntity: {
         '@type': 'ItemList',
-        name: `Newest ${topic.label} reports`,
+        name: `Newest ${topic.noun} reports`,
         numberOfItems: reports.length,
         itemListOrder: 'https://schema.org/ItemListOrderDescending',
         itemListElement: reports.map((r, i) => ({
@@ -115,7 +115,7 @@ export default async function ThreatTopicPage({ params }: { params: Promise<{ ca
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{topic.heading}</h1>
           <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm text-console-400">
             <span>
-              <strong className="text-xl text-console-50">{reports.length}</strong> reports in the last {FEED_RETENTION_DAYS} days
+              <strong className="text-xl text-console-50">{reportCount}{countCapped ? '+' : ''}</strong> reports in the last {FEED_RETENTION_DAYS} days
             </span>{' '}
             <span>
               <strong className="text-xl text-console-50">{incidents.length}</strong> documented incidents
@@ -142,7 +142,7 @@ export default async function ThreatTopicPage({ params }: { params: Promise<{ ca
         </section>
 
         <section aria-labelledby="reports" className="mt-14">
-          <h2 id="reports" className="text-2xl font-bold">Newest {topic.label.toLowerCase()} reports</h2>
+          <h2 id="reports" className="text-2xl font-bold">Newest {topic.noun} reports</h2>
           <p className="mt-1 text-sm text-console-400">
             From security and AI news sources, updated {FEED_CADENCE}. Headlines link to the original reports.
           </p>
@@ -197,7 +197,7 @@ export default async function ThreatTopicPage({ params }: { params: Promise<{ ca
         </section>
 
         <div className="mt-14 rounded-xl border border-safe-500/30 bg-safe-500/5 p-8 text-center">
-          <h2 className="text-2xl font-bold">Worried about {topic.label.toLowerCase()} in your agent?</h2>
+          <h2 className="text-2xl font-bold">Want to know where your agent is exposed?</h2>
           <p className="mx-auto mt-2 max-w-xl text-console-200">
             20 minutes with someone who builds and breaks agents for a living. Bring the agent, leave with the gaps.
           </p>
