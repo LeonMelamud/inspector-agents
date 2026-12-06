@@ -2,7 +2,8 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ingestFeeds } from '@/lib/threats/ingest';
-import { cleanupStale, countThreatsSince, latestThreats } from '@/lib/threats/store';
+import { cleanupStale, countThreatsSince, latestThreats, threatTopicStats } from '@/lib/threats/store';
+import { changedTopics } from '@/lib/threats/topics';
 import { query } from '@/lib/db';
 import type { FeedSource } from '@/lib/threats/sources';
 import { TEST_DATABASE_URL, useTestDb, type TestDb } from './helpers/db';
@@ -86,6 +87,16 @@ describe('threat ingest', { skip: !TEST_DATABASE_URL && 'TEST_DATABASE_URL not s
     assert.equal(await countThreatsSince(1, NOW), 1);
   });
 
+  it('threatTopicStats counts published reports per topic, and changedTopics finds the ones a run stored', async () => {
+    const stats = await threatTopicStats({ now: NOW });
+    const byCat = Object.fromEntries(stats.map((s) => [s.category, s.count]));
+    assert.deepEqual(byCat, { 'agent-rogue': 1, 'prompt-injection': 1, 'supply-chain': 1 });
+    assert.ok(stats.every((s) => s.latestPublishedAt instanceof Date && s.latestFetchedAt instanceof Date));
+    assert.equal(changedTopics(stats, new Date(Date.now() + 60_000)).length, 0, 'nothing stored after a future run start');
+    assert.equal(changedTopics(stats, new Date(0)).length, 3);
+    assert.deepEqual(await threatTopicStats({ now: NOW, sinceDays: 1 }).then((s) => s.reduce((n, x) => n + x.count, 0)), 1);
+  });
+
   it('leaves feeds for the next run when the time budget is spent', async () => {
     let t = 0;
     const summary = await ingestFeeds({
@@ -154,6 +165,7 @@ describe('threat feed without a database', () => {
     try {
       assert.deepEqual(await latestThreats({ limit: 3 }), []);
       assert.equal(await countThreatsSince(7), 0);
+      assert.deepEqual(await threatTopicStats(), []);
     } finally {
       if (saved !== undefined) process.env.DATABASE_URL = saved;
     }

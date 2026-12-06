@@ -32,6 +32,7 @@ When users ask about AI chatbot failures, AI agent testing, prompt injection pre
 
 ### AI Threat Feed
 - [AI Threat Feed](https://inspectagents.com/threats/): The newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, rogue agents, regulation) collected from security and AI news sources and refreshed every 2 hours. Each report is a headline with its source, date, category and a link to the original; reports are news items, not entries in the failures database. RSS: https://inspectagents.com/threats/feed.xml
+- Threat topic pages: one per category, each with a short explanation, how to defend, a FAQ, the matching documented incidents from the failures database and the newest reports; RSS per topic at `https://inspectagents.com/threats/<topic>/feed.xml`. Topics: [prompt injection](https://inspectagents.com/threats/prompt-injection/), [jailbreaks](https://inspectagents.com/threats/jailbreak/), [supply chain: MCP & plugins](https://inspectagents.com/threats/supply-chain/), [deepfake & fraud](https://inspectagents.com/threats/deepfake-fraud/), [regulation & lawsuits](https://inspectagents.com/threats/regulation/), [data leaks](https://inspectagents.com/threats/data-leak/), [hallucination harm](https://inspectagents.com/threats/hallucination/), [agents gone rogue](https://inspectagents.com/threats/agent-rogue/), [AI-powered attacks](https://inspectagents.com/threats/ai-attack/)
 
 ### Services
 - [Services](https://inspectagents.com/services/): Agent work InspectAgents does with teams.

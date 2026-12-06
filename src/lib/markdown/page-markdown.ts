@@ -9,6 +9,7 @@
 
 import { findFailure } from '@/lib/failures-search';
 import { PAGE_ROUTES } from '@/lib/site-routes';
+import { getThreatTopic } from '@/lib/threats/topics';
 import { extractMeta, frontmatter, htmlToMarkdown } from '@/lib/markdown/html-to-markdown';
 import { MARKDOWN_RENDER_HEADER } from '@/lib/markdown/negotiation';
 import { logger } from '@/lib/logger';
@@ -94,9 +95,16 @@ export function normalizePagePath(raw: string): string | null {
 
 /** True when `path` (normalized, not the homepage) has a Markdown version */
 export function hasPageMarkdown(path: string): boolean {
-  if (PAGE_ROUTES.has(path)) return true;
+  if (isRenderedPage(path)) return true;
   const m = /^\/failures\/([a-z0-9-]+)$/.exec(path);
   return Boolean(m && findFailure(m[1]));
+}
+
+/** Pages whose twin is converted from their own HTML: listed routes and the threat topic hubs. */
+function isRenderedPage(path: string): boolean {
+  if (PAGE_ROUTES.has(path)) return true;
+  const topic = /^\/threats\/([a-z0-9-]+)$/.exec(path);
+  return Boolean(topic && getThreatTopic(topic[1]));
 }
 
 /**
@@ -109,7 +117,7 @@ export async function renderPageMarkdown(origin: string, path: string): Promise<
     return failureMarkdown(failureMatch[1]) ?? { status: 404, body: notFoundMarkdown(`${path}/`) };
   }
 
-  if (!PAGE_ROUTES.has(path)) return { status: 404, body: notFoundMarkdown(`${path}/`) };
+  if (!isRenderedPage(path)) return { status: 404, body: notFoundMarkdown(`${path}/`) };
 
   // Render the page's own HTML and convert it
   const pageUrl = new URL(`${path}/`, origin);

@@ -5,6 +5,8 @@ import { FEED_CADENCE, getThreatFeed, getThreatStats, timeAgo } from '@/lib/thre
 import { FEED_SOURCES } from '@/lib/threats/sources';
 import { ThreatFeedList } from '@/components/threats/ThreatFeedList';
 import { BookCallButton } from '@/components/BookCallButton';
+import { jsonLdHtml } from '@/lib/json-ld';
+import { THREAT_TOPICS } from '@/lib/threats/topics';
 
 // Rebuilt at most every 10 minutes, and right after each feed run (revalidatePath).
 export const revalidate = 600;
@@ -21,8 +23,31 @@ export const metadata: Metadata = {
 export default async function ThreatsPage() {
   const [items, stats] = await Promise.all([getThreatFeed({ limit: 90 }), getThreatStats()]);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Live AI Threat Feed',
+    description: metadata.description,
+    url: 'https://inspectagents.com/threats/',
+    ...(items[0] ? { dateModified: items[0].publishedAt } : {}),
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: 'InspectAgents', url: 'https://inspectagents.com' },
+    hasPart: THREAT_TOPICS.map((t) => ({ '@type': 'CollectionPage', name: t.label, url: `https://inspectagents.com/threats/${t.id}/` })),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: Math.min(items.length, 30),
+      itemListOrder: 'https://schema.org/ItemListOrderDescending',
+      itemListElement: items.slice(0, 30).map((r, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: { '@type': 'NewsArticle', headline: r.title, url: r.url, datePublished: r.publishedAt, publisher: { '@type': 'Organization', name: r.source } },
+      })),
+    },
+  };
+
   return (
     <main className="min-h-screen bg-console-950 text-console-50">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <section className="border-b border-console-800 bg-[radial-gradient(ellipse_at_top,rgba(255,77,79,0.12),transparent_60%)]">
         <div className="container mx-auto max-w-5xl px-4 py-14">
           <p className="mb-3 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-signal-400">
@@ -42,6 +67,18 @@ export default async function ThreatsPage() {
       </section>
 
       <section className="container mx-auto max-w-5xl px-4 py-10">
+        <nav aria-label="Threat topics" className="mb-10">
+          <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-console-400">Browse by topic</h2>
+          <ul className="flex flex-wrap gap-2">
+            {THREAT_TOPICS.map((t) => (
+              <li key={t.id}>
+                <Link href={`/threats/${t.id}/`} className="inline-block rounded-md border border-console-700 bg-console-900 px-3 py-1.5 text-sm text-console-200 hover:border-console-600 hover:text-console-50">
+                  {t.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         {items.length === 0 ? (
           <div className="rounded-lg border border-dashed border-console-700 p-10 text-center">
             <p className="text-lg font-semibold">The feed is warming up.</p>

@@ -180,6 +180,22 @@ export async function countThreatsSince(days: number, now: Date = new Date()): P
   return Number(row.n);
 }
 
+/**
+ * Published reports per category in the last `sinceDays` days: count, newest article date, and when
+ * the newest one was stored (fetched_at, to tell which topics a feed run changed).
+ */
+export async function threatTopicStats({ sinceDays = FEED_RETENTION_DAYS, now = new Date() }: { sinceDays?: number; now?: Date } = {}): Promise<
+  Array<{ category: string; count: number; latestPublishedAt: Date | null; latestFetchedAt: Date | null }>
+> {
+  if (!isDbConfigured()) return [];
+  const rows = await query<{ category: string; n: string; latest_published: Date | null; latest_fetched: Date | null }>(
+    `select category, count(*) as n, max(published_at) as latest_published, max(fetched_at) as latest_fetched
+     from feed_items where status = 'PUBLISHED' and published_at >= $1 group by category`,
+    [new Date(now.getTime() - sinceDays * 864e5)],
+  );
+  return rows.map((r) => ({ category: r.category, count: Number(r.n), latestPublishedAt: r.latest_published, latestFetchedAt: r.latest_fetched }));
+}
+
 /** When the feed last stored anything (for the "updated" label). */
 export async function lastFetchedAt(): Promise<Date | null> {
   if (!isDbConfigured()) return null;

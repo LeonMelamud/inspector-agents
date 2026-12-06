@@ -38,6 +38,15 @@ const RULES: Array<[ThreatCategory, RegExp]> = [
   ['ai-attack', /\battack|\bhack|\bexploit|\bcompromis|\bmalware|\bbackdoor|\bransomware|zero[- ]day|\b0-day\b|\bsteal|\bstole/i],
 ];
 
+/**
+ * True when `text` matches the category's own keyword rule. False for items that reached
+ * 'agent-rogue' only as the fallback, so topic pages can leave those out.
+ */
+export function matchesCategoryRule(category: string, text: string): boolean {
+  const rule = RULES.find(([id]) => id === category);
+  return Boolean(rule && rule[1].test(text));
+}
+
 export function classifyThreat(text: string): ThreatCategory {
   for (const [id, re] of RULES) if (re.test(text)) return id;
   return 'agent-rogue';
