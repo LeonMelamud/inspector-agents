@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
 import { isAuthorizedCron } from '@/lib/cron-auth';
 import { isDbConfigured } from '@/lib/db';
 import { ingestFeeds } from '@/lib/threats/ingest';
@@ -7,6 +6,7 @@ import { cleanupStale, threatTopicStats } from '@/lib/threats/store';
 import { changedTopics, pingTargets } from '@/lib/threats/topics';
 import { loadAllTopicSummaries } from '@/lib/threats/topic-view';
 import { pingIndexNow } from '@/lib/indexnow';
+import { revalidateAfterFeedRun } from '@/lib/threats/revalidate';
 
 /**
  * GET /api/cron/fetch-feeds/ — read every threat feed and store new items, then refresh the
@@ -34,12 +34,7 @@ async function handle(request: Request) {
   });
   let indexNow: Awaited<ReturnType<typeof pingIndexNow>> | null = null;
   if (summary.stored > 0) {
-    revalidatePath('/threats');
-    revalidatePath('/threats/feed.xml');
-    revalidatePath('/threats/[category]', 'page');
-    revalidatePath('/threats/[category]/feed.xml', 'page');
-    revalidatePath('/sitemap.xml');
-    revalidatePath('/');
+    revalidateAfterFeedRun();
     const changed = await threatTopicStats()
       .then((stats) => changedTopics(stats, runStart))
       .catch(() => []);
