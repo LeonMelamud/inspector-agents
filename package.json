@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "export": "next build",
     "test:mcp": "node --test tests/mcp-sanity.test.mjs",
+    "test:a2a": "node --test tests/a2a.test.mjs",
     "test:unit": "node --import tsx --test \"tests/unit/*.test.ts\"",
     "db:migrate": "node --import tsx scripts/db-migrate.ts",
     "import:resend": "node --import tsx scripts/import-resend-contacts.ts"

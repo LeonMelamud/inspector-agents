@@ -249,6 +249,17 @@ Server card: https://inspectagents.com/.well-known/mcp/docs-server-card.json
 | Missing `Accept` header | 406 Not Acceptable | Add `Accept: application/json, text/event-stream` |
 | Using GET instead of POST | 405 Method Not Allowed | MCP uses POST for all JSON-RPC requests |
 
+## A2A Agent (Agent2Agent protocol)
+
+The same capabilities are available to A2A clients. The Agent Card lists the skills: search-ai-failures, assess-ai-risk, get-testing-checklist, get-threat-feed, submit-incident.
+
+- **Agent Card**: https://inspectagents.com/.well-known/agent-card.json
+- **Endpoint**: POST https://inspectagents.com/api/a2a/ (JSON-RPC 2.0, trailing slash)
+- **Versions**: A2A 1.0 (`SendMessage`, header `A2A-Version: 1.0`) and A2A 0.3 (`message/send`)
+- **Input**: a text part ("Find prompt injection incidents") or a data part naming the skill and its arguments (`{"skill": "search-ai-failures", "category": "Prompt Injection"}`)
+- **Output**: a completed task whose artifact holds a text answer and the structured result. No streaming or push notifications; tasks are not stored.
+- submit-incident takes a data part only (`type`, `message`); free text is never recorded. Add `"test": true` or `X-Test-Mode: true` to validate without recording.
+
 ## InspectAgents REST API (v1)
 
 Versioned in the URL path; every response carries `API-Version: 1`, RateLimit headers, and structured JSON errors. Full spec: https://inspectagents.com/api/openapi.json

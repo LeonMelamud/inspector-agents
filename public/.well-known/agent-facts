@@ -33,6 +33,7 @@
     "mcp_server_card": "https://inspectagents.com/.well-known/mcp/server-card.json",
     "mcp_docs_server_card": "https://inspectagents.com/.well-known/mcp/docs-server-card.json",
     "agent_card": "https://inspectagents.com/.well-known/agent-card.json",
+    "a2a_endpoint": "https://inspectagents.com/api/a2a/",
     "agent_skills": "https://inspectagents.com/.well-known/agent-skills/index.json",
     "schema_map": "https://inspectagents.com/.well-known/schemamap.xml"
   },

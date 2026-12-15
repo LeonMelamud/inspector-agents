@@ -74,7 +74,7 @@ function testResult(key?: string): FeedbackResult {
  */
 export function recordFeedback(
   input: FeedbackInput,
-  options: { channel: 'rest' | 'mcp'; idempotencyKey?: string; test?: boolean },
+  options: { channel: 'rest' | 'mcp' | 'a2a'; idempotencyKey?: string; test?: boolean },
 ): RecordOutcome {
   // Test mode: validated by the caller, never logged or remembered
   if (options.test) return { kind: 'test', result: testResult(options.idempotencyKey) };

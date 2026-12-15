@@ -17,7 +17,6 @@
 import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { failures } from '@/app/failures/data';
-import { calculateRiskLevel as calculateEmailRiskLevel } from '@/lib/email';
 import { recordFeedback } from '@/lib/feedback';
 import { validateIdempotencyKey } from '@/lib/idempotency';
 import {
@@ -35,8 +34,7 @@ import {
 } from '@/lib/mcp/data/checklist';
 import { consultationHelp } from '@/lib/consultation-help';
 import { PROBLEM_MAX, PROBLEM_MIN, submitConsultation, validateConsultation } from '@/lib/consultation';
-import { parseExposureAnswers, scoreExposure, type ExposureAnswers } from '@/lib/exposure';
-import { matchRealIncidents } from '@/lib/exposure-data';
+import { assessRisk, CURRENT_USAGE, RISK_FEARS } from '@/lib/risk-assessment';
 import { THREAT_CATEGORY_IDS, type ThreatCategory } from '@/lib/threats/classify';
 import { FEED_CADENCE, getThreatFeed } from '@/lib/threats/feed-view';
 
@@ -55,44 +53,6 @@ export const TOOL_NAMES = [
 export interface ToolContext {
   clientIp?: string;
 }
-
-// ── Risk calculation (delegates to shared logic in src/lib/email.ts) ────────
-
-function calculateRiskLevel(answers: {
-  currentlyUsing: string;
-  biggestFears: string[];
-}): 'low' | 'medium' | 'high' {
-  // Map MCP tool field names → email.ts field names
-  return calculateEmailRiskLevel({
-    currentUsage: answers.currentlyUsing,
-    biggestFears: answers.biggestFears,
-    email: '', // not needed for risk calculation
-  });
-}
-
-// ── Recommendation text by risk level ───────────────────────────────────────
-
-const RISK_RECOMMENDATIONS: Record<string, string[]> = {
-  high: [
-    'Immediately audit all production AI agents for prompt injection vulnerabilities',
-    'Implement output validation and content filtering on all chatbot responses',
-    'Set up real-time monitoring with kill-switch capability',
-    `Run the full ${CHECKLIST_ITEM_COUNT}-point InspectAgents checklist before any new deployment`,
-    'Consider a professional red-team assessment',
-  ],
-  medium: [
-    'Schedule a comprehensive security review of your AI deployment pipeline',
-    'Implement guardrails for hallucination detection and prompt injection',
-    'Set up monitoring dashboards for AI agent behavior',
-    'Use the InspectAgents checklist as a pre-deployment gate',
-  ],
-  low: [
-    'Review common AI failure patterns before your first deployment',
-    'Familiarize yourself with the InspectAgents failures database',
-    'Start with the AI Risk Checklist to build a testing plan',
-    'Consider prompt injection risks even at the research stage',
-  ],
-};
 
 // ── Output schemas (what structuredContent carries) ─────────────────────────
 
@@ -296,12 +256,12 @@ export function registerTools(server: McpServer, ctx: ToolContext = {}): void {
         'whether it learns) to also get an exposure level, its drivers and matching documented incidents.',
       inputSchema: {
         currentlyUsing: z
-          .enum(['yes', 'planning', 'no'])
+          .enum(CURRENT_USAGE)
           .describe(
             'Are you using AI agents in your business? "yes" = live in production, "planning" = deploying soon, "no" = just researching'
           ),
         biggestFears: z
-          .array(z.enum(['hallucinations', 'security', 'reputation', 'cost', 'dontKnow']))
+          .array(z.enum(RISK_FEARS))
           .min(1)
           .describe(
             'What worries you most? Select one or more: hallucinations, security, reputation, cost, dontKnow'
@@ -330,40 +290,9 @@ export function registerTools(server: McpServer, ctx: ToolContext = {}): void {
       },
     },
     async ({ currentlyUsing, biggestFears, exposure }) => {
-      const riskLevel = calculateRiskLevel({ currentlyUsing, biggestFears });
-      let exposureResult: Record<string, unknown> | undefined;
-      if (exposure) {
-        const parsed = parseExposureAnswers(exposure);
-        if (!parsed.ok) return toolError({ error: parsed.error, code: 'INVALID_EXPOSURE' });
-        const answers: ExposureAnswers = parsed.answers;
-        exposureResult = {
-          ...scoreExposure(answers),
-          incidents: matchRealIncidents(answers).map(({ id, company, year, tldr }) => ({ id, company, year, tldr })),
-        };
-      }
-      return structured({
-        riskLevel,
-        riskLabel:
-          riskLevel === 'high'
-            ? '🔴 High Risk'
-            : riskLevel === 'medium'
-              ? '🟡 Medium Risk'
-              : '🟢 Low Risk',
-        summary:
-          riskLevel === 'high'
-            ? 'Your AI deployment has significant risk factors. Immediate action recommended.'
-            : riskLevel === 'medium'
-              ? 'You have moderate risk. Structured testing will help reduce exposure.'
-              : 'Your risk is currently low, but proactive testing is still recommended.',
-        recommendations: RISK_RECOMMENDATIONS[riskLevel],
-        nextSteps: {
-          checklist: 'https://inspectagents.com/checklist/',
-          failures: 'https://inspectagents.com/failures/',
-          guide: 'https://inspectagents.com/blog/how-to-test-ai-agents/',
-        },
-        ...(exposureResult ? { exposure: exposureResult } : {}),
-        help: consultationHelp(),
-      });
+      const outcome = assessRisk({ currentlyUsing, biggestFears, exposure });
+      if (!outcome.ok) return toolError({ error: outcome.error, code: 'INVALID_EXPOSURE' });
+      return structured(outcome.result);
     }
   );
 
