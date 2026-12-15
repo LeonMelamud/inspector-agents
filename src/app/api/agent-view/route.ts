@@ -89,6 +89,7 @@ export async function GET(request: NextRequest) {
       mcp_server_card: 'https://inspectagents.com/.well-known/mcp/server-card.json',
       docs_mcp_server_card: 'https://inspectagents.com/.well-known/mcp/docs-server-card.json',
       agent_card: 'https://inspectagents.com/.well-known/agent-card.json',
+      a2a_endpoint: 'https://inspectagents.com/api/a2a/',
       ai_plugin: 'https://inspectagents.com/.well-known/ai-plugin.json',
       api_catalog: 'https://inspectagents.com/.well-known/api-catalog',
       sitemap: 'https://inspectagents.com/sitemap.xml',

@@ -19,6 +19,7 @@ function jsonNotFound(path: string) {
         'POST /api/agent-feedback/': 'Unversioned alias of POST /api/v1/feedback/',
         'POST /api/mcp/': 'MCP JSON-RPC endpoint (trailing slash required)',
         'POST /api/mcp/docs/': 'Documentation MCP server: search_docs, get_doc (read-only)',
+        'POST /api/a2a/': 'A2A (Agent2Agent) JSON-RPC endpoint: SendMessage (1.0) or message/send (0.3)',
         'GET /?mode=agent': 'Machine-readable agent view of the site',
       },
       documentation: 'https://inspectagents.com/api/openapi.json',

@@ -1,15 +1,30 @@
 {
   "name": "InspectAgents",
-  "description": "AI agent testing and safety platform with documented chatbot failures, risk assessment tools, and deployment checklists.",
-  "url": "https://inspectagents.com",
-  "version": "1.0.0",
+  "description": "AI agent testing and safety platform with documented chatbot failures, risk assessment tools, deployment checklists and an AI threat feed.",
+  "supportedInterfaces": [
+    {
+      "url": "https://inspectagents.com/api/a2a/",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "https://inspectagents.com/api/a2a/",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "0.3"
+    }
+  ],
+  "url": "https://inspectagents.com/api/a2a/",
+  "preferredTransport": "JSONRPC",
+  "protocolVersion": "0.3.0",
+  "version": "1.1.0",
   "capabilities": {
-    "streaming": true,
+    "streaming": false,
     "pushNotifications": false,
-    "stateTransitionHistory": false
+    "stateTransitionHistory": false,
+    "extendedAgentCard": false
   },
-  "defaultInputModes": ["text"],
-  "defaultOutputModes": ["text"],
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
   "skills": [
     {
       "id": "search-ai-failures",
@@ -25,30 +40,43 @@
     {
       "id": "assess-ai-risk",
       "name": "AI Risk Assessment",
-      "description": "Run the AI risk assessment quiz programmatically to evaluate deployment readiness and get personalized recommendations.",
-      "tags": ["risk-assessment", "ai-testing", "deployment-readiness"]
+      "description": "Score the risk of an AI agent or chatbot deployment from how far along it is and what worries the team, with recommendations. Structured input: a data part with currentlyUsing (yes, planning, no) and biggestFears (hallucinations, security, reputation, cost, dontKnow).",
+      "tags": ["risk-assessment", "ai-testing", "deployment-readiness"],
+      "examples": [
+        "Assess the risk of our customer support chatbot: it is live in production and we worry about hallucinations and prompt injection"
+      ]
     },
     {
       "id": "get-testing-checklist",
       "name": "AI Agent Risk Checklist",
-      "description": "Retrieve the 67-point AI agent pre-deployment checklist covering hallucination, prompt injection, security, bias, and more.",
-      "tags": ["checklist", "testing", "pre-deployment"]
+      "description": "Retrieve the 67-point AI agent pre-deployment checklist covering hallucination, prompt injection, security, bias, and more, whole or filtered by section and severity.",
+      "tags": ["checklist", "testing", "pre-deployment"],
+      "examples": [
+        "Show the critical prompt injection checks from the pre-deployment checklist"
+      ]
+    },
+    {
+      "id": "get-threat-feed",
+      "name": "AI Threat Feed",
+      "description": "The newest AI threat reports (prompt injection, jailbreaks, supply-chain attacks, deepfake fraud, data leaks, rogue agents, regulation) from security and AI news sources, refreshed every 2 hours.",
+      "tags": ["threat-intelligence", "ai-security", "news"],
+      "examples": [
+        "What are the latest AI security threats?"
+      ]
     },
     {
       "id": "submit-incident",
       "name": "Submit AI Incident Report",
-      "description": "Submit new AI chatbot failures, corrections, or feedback to the InspectAgents database.",
-      "tags": ["incident-report", "feedback", "crowdsourcing"]
+      "description": "Submit new AI chatbot failures, corrections, or feedback to the InspectAgents database. Takes a data part with type (incident, correction, feedback, suggestion) and message; free text is never recorded. Add test: true to validate without recording.",
+      "tags": ["incident-report", "feedback", "crowdsourcing"],
+      "inputModes": ["application/json"]
     }
   ],
   "provider": {
     "organization": "InspectAgents",
     "url": "https://inspectagents.com"
   },
-  "documentationUrl": "https://inspectagents.com/llms-full.txt",
-  "authentication": {
-    "type": "none",
-    "description": "All endpoints are free and require no authentication"
-  },
+  "iconUrl": "https://inspectagents.com/images/logo-mark.svg",
+  "documentationUrl": "https://inspectagents.com/docs/",
   "supportsAuthenticatedExtendedCard": false
 }

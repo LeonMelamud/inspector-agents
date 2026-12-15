@@ -164,7 +164,7 @@ Crawl-delay: 10
 # /.well-known/mcp.json — MCP server discovery metadata
 # /.well-known/mcp/server-card.json — MCP server card
 # /.well-known/mcp/docs-server-card.json — docs MCP server card
-# /.well-known/agent-card.json — A2A Agent Card (Google Agent-to-Agent protocol)
+# /.well-known/agent-card.json — A2A Agent Card (Agent2Agent protocol); endpoint POST /api/a2a/ (A2A 1.0 and 0.3)
 # /.well-known/agent-facts — NANDA AgentFacts metadata for AI agent discovery
 # /.well-known/schemamap.xml — NLWeb Schema Map feed
 # /.well-known/ai-plugin.json — ChatGPT/OpenAI plugin manifest

@@ -157,6 +157,17 @@ A separate, read-only MCP server answers questions from the InspectAgents docs (
 - Using `/api/mcp` without trailing slash → 308 redirect (use `/api/mcp/`)
 - Missing `Accept` header → 406 Not Acceptable (must include `application/json, text/event-stream`)
 
+## A2A Agent (Agent2Agent protocol)
+
+The same capabilities are available to A2A clients. The Agent Card lists the skills: search-ai-failures, assess-ai-risk, get-testing-checklist, get-threat-feed, submit-incident.
+
+- **Agent Card**: https://inspectagents.com/.well-known/agent-card.json
+- **Endpoint**: POST https://inspectagents.com/api/a2a/ (JSON-RPC 2.0, trailing slash)
+- **Versions**: A2A 1.0 (`SendMessage`, header `A2A-Version: 1.0`) and A2A 0.3 (`message/send`)
+- **Input**: a text part ("Find prompt injection incidents") or a data part naming the skill and its arguments (`{"skill": "search-ai-failures", "category": "Prompt Injection"}`)
+- **Output**: a completed task whose artifact holds a text answer and the structured result. No streaming or push notifications; tasks are not stored.
+- submit-incident takes a data part only (`type`, `message`); free text is never recorded. Add `"test": true` or `X-Test-Mode: true` to validate without recording.
+
 ## Optional
 
 - [About InspectAgents](https://inspectagents.com/about/): Our mission to advance AI safety and accountability

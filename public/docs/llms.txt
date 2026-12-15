@@ -51,10 +51,11 @@ None required. All endpoints are free and publicly accessible.
 | Endpoint | Limit | Window |
 |----------|-------|--------|
 | POST /api/mcp/ | 30 requests | per minute per IP |
+| POST /api/a2a/ | 30 requests | per minute per IP |
 | POST /api/agent-feedback | 10 requests | per minute per IP |
 
 ## Discovery Files
 - OpenAPI: https://inspectagents.com/api/openapi.json
 - MCP: https://inspectagents.com/.well-known/mcp.json
-- Agent Card: https://inspectagents.com/.well-known/agent-card.json
+- Agent Card: https://inspectagents.com/.well-known/agent-card.json (A2A endpoint: POST https://inspectagents.com/api/a2a/)
 - Skills: https://inspectagents.com/.well-known/agent-skills/index.json
